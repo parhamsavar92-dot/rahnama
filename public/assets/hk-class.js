@@ -588,7 +588,7 @@
     var r = C.room || {}, box = $("#clsxPeople"); if (!box) return;
     var part = r.part || [];
     var cnt = $("#clsxCnt"); if (cnt) cnt.textContent = fa(part.filter(function (p) { return p.online; }).length) + " آنلاین";
-    var key = JSON.stringify(part.map(function (p) { return [p.id, p.name, p.online, p.hand, p.muted, p.teacher]; })) + "|" + (C.can.boss ? "1" : "0") + "|" + (C.me ? C.me.id : "");
+    var key = JSON.stringify(part.map(function (p) { return [p.id, p.name, p.online, p.hand, p.muted, p.teacher]; })) + "|" + (C.can.boss ? "1" : "0") + "|" + (C.me ? C.me.id : "") + "|" + ((r.timer && r.timer.running) ? "1" : "0") + "|" + (r.locked ? "1" : "0");
     if (!sig("people", key)) return;
     var meId = C.me ? C.me.id : "";
     box.innerHTML = part.length ? part.map(function (p) {
