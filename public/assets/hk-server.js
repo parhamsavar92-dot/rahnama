@@ -423,7 +423,7 @@
       timer: { base: 0, startedAt: 0, running: false },
       ann: null, picked: null, picks: [],
       wb: { v: 1, shapes: [], open: false },
-      slides: [], slideIdx: 0,
+      slides: [], slideIdx: 0, slidePage: 1,
       groups: [], gmsgs: {},
       seen: {}, att: {},
       rtcPeers: {}, rtcSignals: [],
@@ -450,6 +450,7 @@
     if (!rm.att) rm.att = {};
     if (!rm.seen) rm.seen = {};
     if (!rm.slides) rm.slides = [];
+    if (!rm.slidePage) rm.slidePage = 1;
     if (!rm.muted) rm.muted = {};
     if (!rm.hands) rm.hands = [];
     if (!rm.reactions) rm.reactions = {};
@@ -639,7 +640,7 @@
       timer: r.timer || { base: 0, startedAt: 0, running: false },
       ann: r.ann || null, picked: r.picked || null,
       wb: { v: (r.wb && r.wb.v) || 1, open: !!(r.wb && r.wb.open), shapes: wbShapes },
-      slides: r.slides || [], slideIdx: r.slideIdx || 0,
+      slides: r.slides || [], slideIdx: r.slideIdx || 0, slidePage: r.slidePage || 1,
       groups: groups, myGroup: myGroupId, gmsgs: gmsgs,
       part: part, voices: (r.voices || []).slice(-40),
       subject: r.subject || "", grade: r.grade || ""
@@ -715,6 +716,8 @@
       var key = d.support.keys.filter(function (k) { return String(k.code || "").toUpperCase() === tc; })[0];
       var staffCode = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim().toUpperCase() || "RAHNAMA-HAMKARAN";
       var teachCode = String((d.settings && d.settings.teachCode) || (CFG && CFG.teachCode) || "").trim().toUpperCase();
+      var deputyCode = String((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "").trim().toUpperCase();
+      var wantDeputy = !!deputyCode && tc === deputyCode;
       if (key) {
         if (key.active === false) return bad("این کد غیرفعال شده است.", 403);
         if (key.exp && +key.exp < now()) return bad("اعتبار این کد به پایان رسیده است.", 403);
@@ -723,11 +726,16 @@
         if (key.seats && key.members.length > key.seats) return bad("ظرفیت این کد پر شده است.", 403);
         u.schoolKey = key.code; u.classKey = key.code; u.schoolVerified = true;
         if (key.school) u.school = key.school;
-      } else if (!((teachCode && tc === teachCode) || tc === staffCode)) {
-        return bad("کد معلمی درست نیست.", 403);
+      } else if (!(wantDeputy || (teachCode && tc === teachCode) || tc === staffCode)) {
+        return bad("کد همکاران درست نیست.", 403);
+      }
+      /* نقش فقط روی همین پروفایل ثبت می‌شود؛ حساب یا پروفایل تازه‌ای ساخته نمی‌شود. */
+      if (wantDeputy && !key) {
+        u.role = "deputy"; u.roleFa = ROLE_FA.deputy || "ناظم"; u.teacherOk = true; u.deputyOk = true;
+      } else if (u.role === "student" || !u.role) {
+        u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر";
       }
       u.teacherOk = true;
-      if (u.role === "student") { u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر"; }
       touch(u); save(); audit("class.teachcode", u.email);
       return J({ ok: true, user: pub(u) });
     }
@@ -911,7 +919,9 @@
       } else if (actR === "send") {
         rRTC.rtcSignals.push({ from: pid, to: String(body.to || "").slice(0, 60), kind: String(body.kind || "").slice(0, 12), payload: body.payload, t: tR });
         if (rRTC.rtcSignals.length > 240) rRTC.rtcSignals = rRTC.rtcSignals.slice(-240);
-        bump(rRTC); save();
+        /* سیگنالینگ صدا/تصویر عمداً rev اتاق را بالا نمی‌برد تا هر ICE candidate
+           باعث پخش رویداد زنده و ارسال کل اتاق به همه نشود؛ فقط ذخیره می‌شود. */
+        save();
         return J({ ok: true });
       }
       /* پاسخ poll/join/state: صندوق پیام‌های خطاب به این همتا */
@@ -995,19 +1005,25 @@
         rSl.slides.push({ id: uid("sl"), f: fid, title: String(body.title || "اسلاید").slice(0, 80), by: u.name || "", t: now() });
         rSl.slides = rSl.slides.slice(-40);
         rSl.slideIdx = rSl.slides.length - 1;
+        rSl.slidePage = 1;
       } else if (actSl === "del") {
         if (!accSl.boss) return bad("حذف اسلاید فقط با دبیر است.", 403);
         rSl.slides = rSl.slides.filter(function (x) { return x.id !== String(body.id || ""); });
         rSl.slideIdx = Math.max(0, Math.min(rSl.slideIdx || 0, rSl.slides.length - 1));
+        rSl.slidePage = 1;
       } else if (actSl === "goto" || actSl === "next" || actSl === "prev") {
         if (!accSl.boss) return bad("جابه‌جایی اسلاید فقط با دبیر است.", 403);
         var nSl = rSl.slides.length;
         if (!nSl) return bad("اسلایدی وجود ندارد.", 400);
         var ix = actSl === "goto" ? (+body.idx || 0) : (actSl === "next" ? (rSl.slideIdx || 0) + 1 : (rSl.slideIdx || 0) - 1);
         rSl.slideIdx = Math.max(0, Math.min(nSl - 1, ix));
+        rSl.slidePage = 1;
+      } else if (actSl === "page") {
+        if (!accSl.boss) return bad("جابه‌جایی صفحهٔ PDF فقط با دبیر است.", 403);
+        rSl.slidePage = Math.max(1, Math.min(500, +body.page || 1));
       } else return bad("عملیات نامعتبر است.", 400);
       bump(rSl); save();
-      return J({ ok: true, slides: rSl.slides, slideIdx: rSl.slideIdx, rev: rSl.rev });
+      return J({ ok: true, slides: rSl.slides, slideIdx: rSl.slideIdx, slidePage: rSl.slidePage || 1, rev: rSl.rev });
     }
 
     /* ── دسته‌های گفت‌وگو (Breakout rooms) ─────────────────────────────── */

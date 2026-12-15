@@ -11,7 +11,7 @@
    مانده بود و روی اینترنت کند، به‌جای شبکه از نهان سرو می‌شد. با بالا بردن
    نسخه، همهٔ حافظه‌های نهان قدیمی در «activate» پاک می‌شوند و دارایی‌های
    تازه (با ?v=21) از صفر گرفته می‌شوند. */
-const VERSION = "g8-v116";
+const VERSION = "g9-v118";
 const CORE = VERSION + "-core";
 const PAGES = VERSION + "-pages";
 const RUNTIME = VERSION + "-runtime";
@@ -152,6 +152,11 @@ const FULL_ASSETS = [
   "assets/hk3d.js",
   "assets/hk-auth.js",
   "assets/hk-class.js",
+  "assets/v9.css",
+  "assets/class-room-v9.css",
+  "assets/owner-class.js",
+  "assets/grades-official.js",
+  "assets/my-grades.js",
   "assets/hk-class-live.js",
   "assets/hk-student-panel.js",
   "assets/hk-editor.js",

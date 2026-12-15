@@ -184,6 +184,8 @@ export function createEngine(LS, CFG) {
     aiHourlyLimit: 10,
     aiDailyLimit: 200,
     aiStyle: "",
+    /* کدهای همکاران کلاس مجازی — از پنل مالک قابل تغییر */
+    staffCode: "", teachCode: "", deputyCode: "", clsMinutes: 60, clsWbOpen: false,
     announcement: { active: false, level: "info", text: "" },
     features: {
       klass: true, exam: true, flashcards: true, ai: true, consult: true, report: true,
@@ -454,7 +456,7 @@ export function createEngine(LS, CFG) {
       timer: { base: 0, startedAt: 0, running: false },
       ann: null, picked: null, picks: [],
       wb: { v: 1, shapes: [], open: false },
-      slides: [], slideIdx: 0,
+      slides: [], slideIdx: 0, slidePage: 1,
       groups: [], gmsgs: {},
       seen: {}, att: {},
       rtcPeers: {}, rtcSignals: [],
@@ -481,6 +483,7 @@ export function createEngine(LS, CFG) {
     if (!rm.att) rm.att = {};
     if (!rm.seen) rm.seen = {};
     if (!rm.slides) rm.slides = [];
+    if (!rm.slidePage) rm.slidePage = 1;
     if (!rm.muted) rm.muted = {};
     if (!rm.hands) rm.hands = [];
     if (!rm.reactions) rm.reactions = {};
@@ -670,7 +673,7 @@ export function createEngine(LS, CFG) {
       timer: r.timer || { base: 0, startedAt: 0, running: false },
       ann: r.ann || null, picked: r.picked || null,
       wb: { v: (r.wb && r.wb.v) || 1, open: !!(r.wb && r.wb.open), shapes: wbShapes },
-      slides: r.slides || [], slideIdx: r.slideIdx || 0,
+      slides: r.slides || [], slideIdx: r.slideIdx || 0, slidePage: r.slidePage || 1,
       groups: groups, myGroup: myGroupId, gmsgs: gmsgs,
       part: part, voices: (r.voices || []).slice(-40),
       subject: r.subject || "", grade: r.grade || ""
@@ -746,6 +749,8 @@ export function createEngine(LS, CFG) {
       var key = d.support.keys.filter(function (k) { return String(k.code || "").toUpperCase() === tc; })[0];
       var staffCode = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim().toUpperCase() || "RAHNAMA-HAMKARAN";
       var teachCode = String((d.settings && d.settings.teachCode) || (CFG && CFG.teachCode) || "").trim().toUpperCase();
+      var deputyCode = String((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "").trim().toUpperCase();
+      var wantDeputy = !!deputyCode && tc === deputyCode;
       if (key) {
         if (key.active === false) return bad("این کد غیرفعال شده است.", 403);
         if (key.exp && +key.exp < now()) return bad("اعتبار این کد به پایان رسیده است.", 403);
@@ -754,11 +759,16 @@ export function createEngine(LS, CFG) {
         if (key.seats && key.members.length > key.seats) return bad("ظرفیت این کد پر شده است.", 403);
         u.schoolKey = key.code; u.classKey = key.code; u.schoolVerified = true;
         if (key.school) u.school = key.school;
-      } else if (!((teachCode && tc === teachCode) || tc === staffCode)) {
-        return bad("کد معلمی درست نیست.", 403);
+      } else if (!(wantDeputy || (teachCode && tc === teachCode) || tc === staffCode)) {
+        return bad("کد همکاران درست نیست.", 403);
+      }
+      /* نقش فقط روی همین پروفایل ثبت می‌شود؛ حساب یا پروفایل تازه‌ای ساخته نمی‌شود. */
+      if (wantDeputy && !key) {
+        u.role = "deputy"; u.roleFa = ROLE_FA.deputy || "ناظم"; u.teacherOk = true; u.deputyOk = true;
+      } else if (u.role === "student" || !u.role) {
+        u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر";
       }
       u.teacherOk = true;
-      if (u.role === "student") { u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر"; }
       touch(u); save(); audit("class.teachcode", u.email);
       return J({ ok: true, user: pub(u) });
     }
@@ -942,7 +952,9 @@ export function createEngine(LS, CFG) {
       } else if (actR === "send") {
         rRTC.rtcSignals.push({ from: pid, to: String(body.to || "").slice(0, 60), kind: String(body.kind || "").slice(0, 12), payload: body.payload, t: tR });
         if (rRTC.rtcSignals.length > 240) rRTC.rtcSignals = rRTC.rtcSignals.slice(-240);
-        bump(rRTC); save();
+        /* سیگنالینگ صدا/تصویر عمداً rev اتاق را بالا نمی‌برد تا هر ICE candidate
+           باعث پخش رویداد زنده و ارسال کل اتاق به همه نشود؛ فقط ذخیره می‌شود. */
+        save();
         return J({ ok: true });
       }
       /* پاسخ poll/join/state: صندوق پیام‌های خطاب به این همتا */
@@ -1026,19 +1038,25 @@ export function createEngine(LS, CFG) {
         rSl.slides.push({ id: uid("sl"), f: fid, title: String(body.title || "اسلاید").slice(0, 80), by: u.name || "", t: now() });
         rSl.slides = rSl.slides.slice(-40);
         rSl.slideIdx = rSl.slides.length - 1;
+        rSl.slidePage = 1;
       } else if (actSl === "del") {
         if (!accSl.boss) return bad("حذف اسلاید فقط با دبیر است.", 403);
         rSl.slides = rSl.slides.filter(function (x) { return x.id !== String(body.id || ""); });
         rSl.slideIdx = Math.max(0, Math.min(rSl.slideIdx || 0, rSl.slides.length - 1));
+        rSl.slidePage = 1;
       } else if (actSl === "goto" || actSl === "next" || actSl === "prev") {
         if (!accSl.boss) return bad("جابه‌جایی اسلاید فقط با دبیر است.", 403);
         var nSl = rSl.slides.length;
         if (!nSl) return bad("اسلایدی وجود ندارد.", 400);
         var ix = actSl === "goto" ? (+body.idx || 0) : (actSl === "next" ? (rSl.slideIdx || 0) + 1 : (rSl.slideIdx || 0) - 1);
         rSl.slideIdx = Math.max(0, Math.min(nSl - 1, ix));
+        rSl.slidePage = 1;
+      } else if (actSl === "page") {
+        if (!accSl.boss) return bad("جابه‌جایی صفحهٔ PDF فقط با دبیر است.", 403);
+        rSl.slidePage = Math.max(1, Math.min(500, +body.page || 1));
       } else return bad("عملیات نامعتبر است.", 400);
       bump(rSl); save();
-      return J({ ok: true, slides: rSl.slides, slideIdx: rSl.slideIdx, rev: rSl.rev });
+      return J({ ok: true, slides: rSl.slides, slideIdx: rSl.slideIdx, slidePage: rSl.slidePage || 1, rev: rSl.rev });
     }
 
     /* ── دسته‌های گفت‌وگو (Breakout rooms) ─────────────────────────────── */
@@ -1594,7 +1612,12 @@ export function createEngine(LS, CFG) {
         "maintenanceNote", "allowedGrades", "staffCode", "schoolKey",
         "classLimit", "announceBanner",
         /* سقف‌ها و لحن دستیار */
-        "aiHourlyLimit", "aiDailyLimit", "aiStyle"].forEach(function (k) { if (body[k] != null) s[k] = body[k]; });
+        "aiHourlyLimit", "aiDailyLimit", "aiStyle",
+        /* کلاس مجازی و کدهای همکاران */
+        "staffCode", "teachCode", "deputyCode", "clsMinutes", "clsWbOpen"].forEach(function (k) { if (body[k] != null) s[k] = body[k]; });
+      ["staffCode", "teachCode", "deputyCode"].forEach(function (k) { if (s[k] != null) s[k] = String(s[k]).trim().toUpperCase().slice(0, 40); });
+      if (s.clsMinutes != null) s.clsMinutes = Math.max(15, Math.min(240, parseInt(s.clsMinutes, 10) || 60));
+      if (s.clsWbOpen != null) s.clsWbOpen = !!s.clsWbOpen;
       if (s.aiHourlyLimit != null) s.aiHourlyLimit = Math.min(200, Math.max(1, parseInt(s.aiHourlyLimit, 10) || 10));
       if (s.aiDailyLimit != null) s.aiDailyLimit = Math.min(5000, Math.max(1, parseInt(s.aiDailyLimit, 10) || 200));
       if (s.aiStyle != null) s.aiStyle = String(s.aiStyle).slice(0, 600);
@@ -2175,15 +2198,19 @@ export function createEngine(LS, CFG) {
             if (dupNid) return bad("با این کد ملی قبلاً حساب ساخته شده است؛ وارد شوید.", 409);
           }
         }
-        var reqStaffCode = String(body.staffCode || body.code || "").trim();
-        var wantStaffCode = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim() || "rahnama-hamkaran";
+        var reqStaffCode = String(body.staffCode || body.code || "").trim().toUpperCase();
+        var wantStaffCode = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim().toUpperCase() || "RAHNAMA-HAMKARAN";
+        var wantTeachReg = String((d.settings && d.settings.teachCode) || (CFG && CFG.teachCode) || "").trim().toUpperCase();
+        var wantDeputyReg = String((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "").trim().toUpperCase();
         var initRole = "student";
         var initRoleFa = ROLE_FA.student;
         if (!ownerPair && ["teacher", "deputy"].indexOf(String(body.role || "").toLowerCase()) >= 0) {
-          if (reqStaffCode !== wantStaffCode) {
+          var okStaffReg = !!reqStaffCode && (reqStaffCode === wantStaffCode || (wantTeachReg && reqStaffCode === wantTeachReg) || (wantDeputyReg && reqStaffCode === wantDeputyReg));
+          if (!okStaffReg) {
             return bad("برای نقش دبیر یا ناظم باید «کد همکاران» درست را وارد کنی.", 403);
           }
-          initRole = String(body.role).toLowerCase();
+          /* کد ناظم → نقش ناظم؛ کد دبیر/همکاران → نقش دبیر */
+          initRole = (wantDeputyReg && reqStaffCode === wantDeputyReg) ? "deputy" : "teacher";
           initRoleFa = ROLE_FA[initRole] || initRole;
         }
 
@@ -2279,10 +2306,16 @@ export function createEngine(LS, CFG) {
           /* کد همکاران: اول از تنظیمات سایت (قابل تغییر در پنل مالک)، وگرنه پیش‌فرض.
        tools/build-engine.py این خط را برای موتور سرور به متغیر محیطی STAFF_CODE
        هم وصل می‌کند تا در میزبان هم قابل تنظیم باشد. */
-    var WANT_STAFF_CODE = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim() || "rahnama-hamkaran";
-    if (wr !== "student" && String(body.staffCode || "").trim() !== WANT_STAFF_CODE) {
+    var WANT_STAFF_CODE = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim().toUpperCase() || "RAHNAMA-HAMKARAN";
+    var WANT_TEACH_CODE = String((d.settings && d.settings.teachCode) || (CFG && CFG.teachCode) || "").trim().toUpperCase();
+    var WANT_DEPUTY_CODE = String((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "").trim().toUpperCase();
+    var codeInProf = String(body.staffCode || body.code || "").trim().toUpperCase();
+    var okStaffProf = !!codeInProf && (codeInProf === WANT_STAFF_CODE || (WANT_TEACH_CODE && codeInProf === WANT_TEACH_CODE) || (WANT_DEPUTY_CODE && codeInProf === WANT_DEPUTY_CODE));
+    if (wr !== "student" && !okStaffProf) {
             return J({ error: "برای نقش دبیر / ناظم / مدیر باید «کد همکاران» درست را وارد کنی.", needCode: true }, 403);
           }
+          /* اگر کد ناظم وارد شده، نقش ناظم بگیرد */
+          if (wr !== "student" && WANT_DEPUTY_CODE && codeInProf === WANT_DEPUTY_CODE) wr = "deputy";
           mu2.role = wr;
         }
         mu2.roleFa = ROLE_FA[mu2.role] || mu2.roleFa || "";

@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="assets/os.css?v=7.7">
   <link rel="stylesheet" href="assets/v7.css?v=7.7">
 <link rel="stylesheet" href="assets/v8.css?v=1">
+<link rel="stylesheet" href="assets/v9.css?v=9.0">
 </head>
 <body data-grade="8" data-base="" data-subject="report">
 <div id="readbar"></div>
@@ -74,6 +75,18 @@
         <a class="btn btn-ghost" href="jozve.html">ادامهٔ مطالعه</a>
         <button class="btn btn-ghost" data-rp-csv>دریافت فایل CSV</button>
         <button class="btn btn-ghost" data-rp-refresh>به‌روزرسانی کارنامه</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="officialGradesCard">
+    <div class="card">
+      <h4><span class="card-icon">🏅</span> کارنامهٔ رسمی — نمره‌های ثبت‌شدهٔ دبیران</h4>
+      <div id="officialGradesSummary" style="font-size:.88rem;font-weight:800;color:var(--brand);margin:0 0 10px"></div>
+      <div id="officialGrades"><div style="padding:14px;text-align:center;color:var(--muted);font-size:.86rem">در حال گرفتن نمره‌های رسمی…</div></div>
+      <div class="flex mt-2" style="gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="officialGradesRefresh" type="button">🔄 به‌روزرسانی نمره‌ها</button>
+        <a class="btn btn-primary btn-sm" href="my-grades.html" style="background:#10b981">📋 کارنامهٔ کامل نمرات</a>
       </div>
     </div>
   </section>
@@ -288,6 +301,7 @@
 <link rel="stylesheet" href="assets/options-plus.css?v=1">
 <script src="assets/options-plus.js?v=1" defer></script>
   <script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/grades-official.js?v=9.0" defer></script>
 </body>
 </html>
 

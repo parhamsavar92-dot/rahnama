@@ -1,5 +1,5 @@
 /* ==========================================================================
-   رهنما — کلاس مجازی  |  assets/hk-class.js  (نسخهٔ ۸ — Classroom Pro)
+   رهنما — کلاس مجازی  |  assets/hk-class.js  (نسخهٔ ۹ — Classroom Ultra (یک‌صفحه‌ای، زنده، صوتی))
    --------------------------------------------------------------------------
    الهام‌گرفته از بهترین بسترهای کلاس آنلاین (Croom):
    • لابی: ساخت کلاس، کد ورود، کد معلمی، درخواست کد، کلاس‌های من/تدریس
@@ -64,7 +64,7 @@
   var C = {
     me: null, mine: [], taught: [], sessions: [], isStaff: false, teacherOk: false,
     cls: null, session: null, room: null, rev: 0, can: {},
-    tab: "board", side: "chat",
+    tab: "wb", side: "chat", pdfZoom: "page-fit",
     alive: false, loopTimer: 0, hbTimer: 0, tick: 0,
     sending: false, dmTo: "", aiBusy: false, aiLast: "",
     sig: {},
@@ -202,8 +202,21 @@
   /* ═══════════════════════════ داده‌های لابی ═══════════════════════════ */
   function loadList() {
     return api("GET", "/api/class/list").then(function (r) {
-      C.mine = r.mine || [];
       C.taught = r.taught || [];
+      /* اگر کاربری با کد همکاران نقش دبیر/ناظم گرفته، کلاسش هم در «تدریس می‌کنم»
+         و هم در «کلاس‌های من» می‌آمد و دو بار نشان داده می‌شد؛ این‌جا یک‌بار
+         نگه داشته می‌شود تا «پروفایل/کارت» کسی که نقش گرفته چندتایی نشود. */
+      var taughtIds = {};
+      C.taught.forEach(function (c) { if (c && c.id) taughtIds[String(c.id)] = 1; });
+      var seenMine = {};
+      C.mine = (r.mine || []).filter(function (c) {
+        if (!c || !c.id) return false;
+        var k = String(c.id);
+        if (taughtIds[k] || seenMine[k]) return false;
+        seenMine[k] = 1; return true;
+      });
+      var seenTaught = {};
+      C.taught = C.taught.filter(function (c) { if (!c || !c.id) return false; var k = String(c.id); if (seenTaught[k]) return false; seenTaught[k] = 1; return true; });
       C.sessions = r.sessions || [];
       C.isStaff = !!r.isStaff;
       C.teacherOk = !!r.teacherOk || !!(r.me && r.me.teacherOk) || C.isStaff;
@@ -298,13 +311,13 @@
 
   /* ═══════════════════════════ اتاق کلاس ═══════════════════════════ */
   var TABS = [
-    { id: "board", ic: "📝", label: "تختهٔ متنی" },
-    { id: "wb", ic: "🎨", label: "وایت‌برد" },
-    { id: "slides", ic: "🖼", label: "اسلاید" },
-    { id: "poll", ic: "📊", label: "نظرسنجی و آزمون" },
-    { id: "groups", ic: "👥", label: "گروه‌ها" },
-    { id: "att", ic: "✅", label: "حضور و غیاب" },
-    { id: "ai", ic: "✨", label: "دستیار هوشمند" }
+    { id: "wb", ic: "🎨", short: "تخته", label: "وایت‌برد ترسیمی" },
+    { id: "slides", ic: "📄", short: "PDF", label: "PDF و اسلاید درس" },
+    { id: "board", ic: "📝", short: "متنی", label: "تختهٔ متنی" },
+    { id: "poll", ic: "📊", short: "نظرسنجی", label: "نظرسنجی و آزمون" },
+    { id: "groups", ic: "👥", short: "گروه‌ها", label: "گروه‌ها" },
+    { id: "att", ic: "✅", short: "حضور", label: "حضور و غیاب" },
+    { id: "ai", ic: "✨", short: "هوشمند", label: "دستیار هوشمند" }
   ];
   var AVATAR_COLORS = ["#6d5efc", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
   function colorOf(name) {
@@ -329,7 +342,7 @@
       C.can = r.can || {};
       C.rev = (r.room && r.room.rev) || 0;
       C.alive = true;
-      C.tab = "board";
+      C.tab = "wb";
       C.sending = false;
       C.aiLast = "";
       C.sig = {};
@@ -343,6 +356,7 @@
       applyView(r.room || {}, { rev: C.rev, can: C.can, session: C.session });
       loop();
       hb();
+      liveConnect();
     }).catch(function (e) {
       toast(e.message || "ورود به کلاس ممکن نشد.");
       loadList().catch(function () { });
@@ -352,6 +366,8 @@
 
   function leaveRoom(silent) {
     C.alive = false;
+    liveClose();
+    try { rtcCleanup(); } catch (e) { }
     if (C.loopTimer) { clearTimeout(C.loopTimer); C.loopTimer = 0; }
     if (C.hbTimer) { clearInterval(C.hbTimer); C.hbTimer = 0; }
     C.session = null; C.room = null; C.rev = 0; C.cls = null; C.can = {};
@@ -364,7 +380,7 @@
   function loop() {
     if (!C.alive) return;
     if (C.loopTimer) clearTimeout(C.loopTimer);
-    var wait = D.hidden ? 9000 : 3200;
+    var wait = D.hidden ? 30000 : 12000;
     C.loopTimer = setTimeout(function () {
       if (!C.alive || !C.session) return;
       streamPull().then(function () { loop(); }, function () { loop(); });
@@ -394,6 +410,24 @@
         leaveRoom(true);
       }
     });
+  }
+  var liveES = null, liveT = 0;
+  /* کانال زندهٔ کلاس: هر تغییری در اتاق (پیام، رسم، اسلاید، دست…) همان لحظه خبر می‌دهد */
+  function liveConnect() {
+    if (!W.EventSource || liveES) return;
+    try { liveES = new W.EventSource("/api/live?topics=class", { withCredentials: true }); } catch (e) { liveES = null; return; }
+    liveES.onmessage = function (ev) {
+      if (!C.alive) return;
+      try { var j = JSON.parse(ev.data); if (j && j.type === "change" && j.topic && j.topic !== "class" && j.topic !== "*") return; } catch (e) { }
+      if (liveT) clearTimeout(liveT);
+      liveT = setTimeout(function () { if (C.alive) streamPull(false); }, 110);
+    };
+    liveES.onerror = function () { };
+  }
+  function liveClose() {
+    try { if (liveES) liveES.close(); } catch (e) { }
+    liveES = null;
+    if (liveT) { clearTimeout(liveT); liveT = 0; }
   }
   function setNet(ok) {
     var el = $("#clsxNet"); if (!el) return;
@@ -429,30 +463,23 @@
       "</div>" +
       '<div class="clsx-top-m" id="clsxTopMid"></div>' +
       '<div class="clsx-top-l">' +
+      '<button type="button" class="clsx-vbtn" id="clsxVoiceJoin" data-act="voiceJoin" title="اتاق صدای زندهٔ کلاس">🎙 صدای کلاس</button>' +
+      '<button type="button" class="clsx-vbtn is-on" id="clsxVoiceLeave" data-act="voiceLeave" hidden>✕ خروج از صدا</button>' +
+      '<button type="button" class="clsx-vbtn" id="clsxScreenBtn" data-act="screenShare" hidden>🖥 اشتراک صفحه</button>' +
+      '<button type="button" class="clsx-vbtn clsx-only-narrow" data-act="toggleDock">💬 گفت‌وگو</button>' +
       '<span class="clsx-net" id="clsxNet">● متصل</span>' +
       '<button type="button" class="clsx-end" id="clsxEndBtn" data-act="endClass" hidden>پایان کلاس</button>' +
       "</div>" +
       "</div>" +
       '<div class="clsx-ann" id="clsxAnn" hidden></div>' +
       '<div class="clsx-grid">' +
-      /* ستون حاضرین */
-      '<aside class="clsx-side">' +
-      '<div class="clsx-side-h"><b>حاضرین</b><span class="clsx-pill" id="clsxCnt">۰</span></div>' +
-      '<div class="clsx-people" id="clsxPeople"></div>' +
-      '<div class="clsx-side-tools" id="clsxTools"></div>' +
-      "</aside>" +
+      /* ریل ابزار */
+      '<nav class="clsx-tabs clsx-rail" id="clsxTabs" role="tablist" aria-label="ابزارهای کلاس"></nav>' +
       /* صحنه */
       '<section class="clsx-stage">' +
-      '<nav class="clsx-tabs" id="clsxTabs" role="tablist"></nav>' +
       '<div class="clsx-panes">' +
-      '<div class="clsx-pane" data-pane="board">' +
-      '<div class="clsx-pane-h"><h4>تختهٔ متنی کلاس</h4><span class="clsx-sub" id="clsxBoardMeta"></span></div>' +
-      '<textarea id="clsxBoard" class="clsx-board" placeholder="جزوهٔ سریع، نکته‌ها و جمع‌بندی امروز را این‌جا بنویس… (همهٔ کلاس همین را می‌بینند؛ ذخیره خودکار است)"></textarea>' +
-      '<div class="clsx-pane-f"><span class="clsx-hint" id="clsxBoardHint">همه می‌توانند بنویسند</span>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-act="insertBoard" data-text="📌 ">افزودن نشانه</button>' +
-      '<button type="button" class="btn btn-primary btn-sm" data-act="saveBoardNow">ذخیرهٔ فوری</button></div>' +
-      "</div>" +
-      '<div class="clsx-pane" data-pane="wb" hidden>' +
+      /* وایت‌برد (پیش‌فرض) */
+      '<div class="clsx-pane" data-pane="wb">' +
       '<div class="clsx-wb-bar" id="clsxWbBar">' +
       '<div class="clsx-wbtools" role="group" aria-label="ابزارها">' +
       '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="p" title="قلم">✏️</button>' +
@@ -460,8 +487,8 @@
       '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="a" title="پیکان">↗</button>' +
       '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="r" title="مستطیل">▭</button>' +
       '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="e" title="دایره">◯</button>' +
-      '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="tx" title="متن">A</button>' +
-      '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="erase" title="پاککن">🧽</button>' +
+      '<button type="button" class="clsx-tool is-magic" data-act="wbTool" data-tool="tx" title="✨ متن جادویی — روی تخته کلیک کن و تایپ کن">✨</button>' +
+      '<button type="button" class="clsx-tool" data-act="wbTool" data-tool="erase" title="پاک‌کن">🧽</button>' +
       "</div>" +
       '<div class="clsx-wbcolors" id="clsxWbColors"></div>' +
       '<div class="clsx-wbsizes" role="group" aria-label="ضخامت">' +
@@ -471,20 +498,30 @@
       '<button type="button" class="clsx-size" data-act="wbSize" data-size="14"><i style="width:16px;height:16px"></i></button>' +
       "</div>" +
       '<span class="clsx-sp"></span>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-act="wbUndo">↩ واگرد</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="wbUndo" title="واگرد">↩ واگرد</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="wbClear" id="clsxWbClear">پاک‌کردن</button>' +
       '<label class="clsx-switch" id="clsxWbOpenWrap" title="اجازهٔ رسم به دانش‌آموزان"><input type="checkbox" id="clsxWbOpen"> <span>دانش‌آموزان هم بکشند</span></label>' +
       "</div>" +
       '<div class="clsx-wb-note" id="clsxWbNote"></div>' +
-      '<div class="clsx-wbwrap"><canvas id="clsxWbCanvas" class="clsx-canvas"></canvas><div class="clsx-wb-empty" id="clsxWbEmpty">وایت‌برد خالی است — از نوار بالا ابزار انتخاب کن و بکش.</div></div>' +
+      '<div class="clsx-wbwrap"><canvas id="clsxWbCanvas" class="clsx-canvas"></canvas><div class="clsx-wb-empty" id="clsxWbEmpty">وایت‌برد خالی است — از نوار بالا ابزار انتخاب کن و بکش؛ با ✨ روی تخته متن بنویس.</div></div>' +
       "</div>" +
+      /* تختهٔ متنی */
+      '<div class="clsx-pane" data-pane="board" hidden>' +
+      '<div class="clsx-pane-h"><h4>تختهٔ متنی کلاس</h4><span class="clsx-sub" id="clsxBoardMeta"></span></div>' +
+      '<textarea id="clsxBoard" class="clsx-board" placeholder="جزوهٔ سریع، نکته‌ها و جمع‌بندی امروز را این‌جا بنویس… (همهٔ کلاس همین را می‌بینند؛ ذخیره خودکار است)"></textarea>' +
+      '<div class="clsx-pane-f"><span class="clsx-hint" id="clsxBoardHint">همه می‌توانند بنویسند</span>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="insertBoard" data-text="📌 ">افزودن نشانه</button>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-act="saveBoardNow">ذخیرهٔ فوری</button></div>' +
+      "</div>" +
+      /* اسلاید / PDF */
       '<div class="clsx-pane" data-pane="slides" hidden>' +
-      '<div class="clsx-pane-h"><h4>اسلاید / فایل درس</h4><div class="flex" style="gap:6px;flex-wrap:wrap" id="clsxSlidesCtl"></div></div>' +
+      '<div class="clsx-pane-h"><h4>اسلاید و PDF درس</h4><div class="flex" style="gap:6px;flex-wrap:wrap" id="clsxSlidesCtl"></div></div>' +
       '<div class="clsx-slides" id="clsxSlides"></div>' +
       "</div>" +
       '<div class="clsx-pane" data-pane="poll" hidden><div id="clsxPoll"></div></div>' +
       '<div class="clsx-pane" data-pane="groups" hidden><div id="clsxGroups"></div></div>' +
       '<div class="clsx-pane" data-pane="att" hidden><div id="clsxAtt"><div class="clsx-empty">در حال گرفتن گزارش حضور…</div></div></div>' +
+      /* دستیار هوشمند */
       '<div class="clsx-pane" data-pane="ai" hidden>' +
       '<div class="clsx-pane-h"><h4>✨ دستیار هوشمند کلاس</h4><span class="clsx-sub">از محتوای همین کلاس استفاده می‌کند</span></div>' +
       '<div class="clsx-ai-quick">' +
@@ -497,9 +534,16 @@
       '<form class="clsx-ai-form" id="clsxAiForm"><input id="clsxAiIn" type="text" placeholder="سؤال از دستیار کلاس…" autocomplete="off"><button type="submit" class="btn btn-primary btn-sm">بپرس</button></form>' +
       "</div>" +
       "</div>" +
+      /* نوار ابزار پایین صحنه */
+      '<div class="clsx-actionbar" id="clsxTools"></div>' +
       "</section>" +
-      /* گفت‌وگو */
-      '<aside class="clsx-chat">' +
+      /* داک گفت‌وگو و حاضرین */
+      '<aside class="clsx-dock" id="clsxDock">' +
+      '<div class="clsx-dockpeople">' +
+      '<div class="clsx-side-h"><b>حاضرین</b><span class="clsx-pill" id="clsxCnt">۰</span><span class="clsx-sp"></span><button type="button" class="clsx-x sm clsx-only-narrow" data-act="toggleDock" title="بستن">✕</button></div>' +
+      '<div class="clsx-people" id="clsxPeople"></div>' +
+      "</div>" +
+      '<div class="clsx-chat">' +
       '<div class="clsx-chat-head"><b>گفت‌وگو</b><div class="clsx-seg" id="clsxChatSegs">' +
       '<button type="button" data-act="chatMode" data-mode="all" class="is-on">عمومی</button>' +
       '<button type="button" data-act="chatMode" data-mode="dm">خصوصی</button>' +
@@ -512,7 +556,13 @@
       '<textarea id="clsxMsg" rows="1" placeholder="پیام بنویس… (Enter ارسال)" maxlength="1000"></textarea>' +
       '<button type="submit" class="clsx-send" title="ارسال">فرستادن</button>' +
       "</form>" +
+      "</div>" +
       "</aside>" +
+      "</div>" +
+      /* اشتراک صفحه */
+      '<div class="clsx-screen" id="clsxScreen" hidden>' +
+      '<div class="clsx-screen-h"><b>🖥 صفحهٔ اشتراکی کلاس</b><span id="clsxScreenWho"></span><button type="button" class="clsx-ic" data-act="screenClose" title="بستن">✕</button></div>' +
+      '<div class="clsx-screen-body"><video id="clsxScreenVideo" autoplay playsinline muted></video><div class="clsx-screen-wait" id="clsxScreenWait">در حال دریافت تصویر صفحه…</div></div>' +
       "</div>" +
       "</div>";
 
@@ -527,7 +577,7 @@
     if (ta) ta.addEventListener("input", function () {
       C.boardDirty = true;
       if (C.boardTimer) clearTimeout(C.boardTimer);
-      C.boardTimer = setTimeout(function () { saveBoard(false); }, 1200);
+      C.boardTimer = setTimeout(function () { saveBoard(false); }, 900);
     });
     var form = $("#clsxChatForm");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); sendChat(); });
@@ -563,6 +613,7 @@
       var h = "";
       if (r.timer) h += '<span class="clsx-clock" id="clsxClock" title="زمان سپری‌شدهٔ جلسه">⏱ ۰۰:۰۰</span>';
       if (r.picked && r.picked.name) h += '<span class="clsx-pill is-pick" title="قرعه‌کشی">🎯 ' + esc(r.picked.name) + "</span>";
+      if ((r.hands || []).length) h += '<span class="clsx-pill is-hand" title="دست‌های بلند">✋ ' + fa((r.hands || []).length) + " دست بلند</span>";
       var reactKeys = Object.keys(r.reactions || {});
       if (reactKeys.length) h += '<span class="clsx-reactbar" id="clsxReactBar">' + reactKeys.map(function (k) {
         return "<span>" + esc(k) + " " + fa(r.reactions[k]) + "</span>";
@@ -588,7 +639,7 @@
     var r = C.room || {}, box = $("#clsxPeople"); if (!box) return;
     var part = r.part || [];
     var cnt = $("#clsxCnt"); if (cnt) cnt.textContent = fa(part.filter(function (p) { return p.online; }).length) + " آنلاین";
-    var key = JSON.stringify(part.map(function (p) { return [p.id, p.name, p.online, p.hand, p.muted, p.teacher]; })) + "|" + (C.can.boss ? "1" : "0") + "|" + (C.me ? C.me.id : "") + "|" + ((r.timer && r.timer.running) ? "1" : "0") + "|" + (r.locked ? "1" : "0");
+    var key = JSON.stringify(part.map(function (p) { return [p.id, p.name, p.online, p.hand, p.muted, p.teacher]; })) + "|" + (C.can.boss ? "1" : "0") + "|" + (C.me ? C.me.id : "") + "|" + ((r.timer && r.timer.running) ? "1" : "0") + "|" + (r.locked ? "1" : "0") + "|" + ((r.hands || []).length) + "|" + Object.keys(r.reactions || {}).map(function (k) { return k + r.reactions[k]; }).join("");
     if (!sig("people", key)) return;
     var meId = C.me ? C.me.id : "";
     box.innerHTML = part.length ? part.map(function (p) {
@@ -607,41 +658,40 @@
         "</div>";
     }).join("") : '<div class="clsx-empty">هنوز کسی حاضر نیست.</div>';
 
-    /* ابزارهای کنار (دست، واکنش، قرعه، زمان‌سنج، اعلامیه) */
+    /* نوار ابزار پایین صحنه: دست، واکنش، قرعه، زمان‌سنج، اعلامیه، قفل */
     var tools = $("#clsxTools"); if (tools) {
       var myHand = !!(r.hands || []).filter(function (h) { return h.userId === meId; })[0];
       var lockOn = !!r.locked;
-      var t = '<div class="clsx-toolgrid">' +
-        '<button type="button" class="clsx-tbtn' + (myHand ? " is-on" : "") + '" data-act="hand" data-up="' + (myHand ? "0" : "1") + '">✋ ' + (myHand ? "پایین آوردن دست" : "دست بلند") + "</button>" +
-        '<div class="clsx-reactpick">' + ["👍", "🔥", "👏", "❤️", "😂", "😮"].map(function (e) {
-          return '<button type="button" class="clsx-emo" data-act="react" data-emoji="' + e + '" title="واکنش">' + e + "</button>";
+      var runT = !!(r.timer && r.timer.running);
+      var t = '<div class="clsx-actbar">' +
+        '<button type="button" class="clsx-abtn' + (myHand ? " is-on" : "") + '" data-act="hand" data-up="' + (myHand ? "0" : "1") + '" title="دست بلند کردن">✋ ' + (myHand ? "پایین آوردن دست" : "دست بلند") + "</button>" +
+        '<div class="clsx-reactpick" role="group" aria-label="واکنش سریع">' + ["👍", "🔥", "👏", "❤️", "😂", "😮"].map(function (e) {
+          return '<button type="button" class="clsx-emo" data-act="react" data-emoji="' + e + '" title="واکنش ' + e + '">' + e + "</button>";
         }).join("") + "</div>";
       if (C.can.boss) {
-        t += '<div class="clsx-tsep"></div>' +
-          '<button type="button" class="clsx-tbtn" data-act="pick" title="یک دانش‌آموز آنلاین تصادفی">🎲 قرعه‌کشی</button>' +
-          '<div class="clsx-timer">' +
-          '<button type="button" class="clsx-tbtn" data-act="timer" data-act2="' + ((r.timer && r.timer.running) ? "pause" : "start") + '">' + ((r.timer && r.timer.running) ? "⏸ توقف زمان‌سنج" : "▶ شروع زمان‌سنج") + "</button>" +
-          '<button type="button" class="clsx-tbtn" data-act="timer" data-act2="reset">↺ صفر</button>' +
-          "</div>" +
-          '<button type="button" class="clsx-tbtn" data-act="annEdit">📣 اعلامیه</button>' +
-          '<button type="button" class="clsx-tbtn' + (lockOn ? " is-on" : "") + '" data-act="lock" data-on="' + (lockOn ? "0" : "1") + '">' + (lockOn ? "🔓 بازکردن گفت‌وگو" : "🔒 بستن گفت‌وگو") + "</button>";
+        t += '<span class="clsx-absep"></span>' +
+          '<button type="button" class="clsx-abtn" data-act="pick" title="انتخاب تصادفی یک دانش‌آموز آنلاین">🎲 قرعه‌کشی</button>' +
+          '<button type="button" class="clsx-abtn' + (runT ? " is-on" : "") + '" data-act="timer" data-act2="' + (runT ? "pause" : "start") + '" title="زمان‌سنج کلاس">' + (runT ? "⏸ توقف زمان‌سنج" : "▶ زمان‌سنج") + "</button>" +
+          '<button type="button" class="clsx-abtn" data-act="timer" data-act2="reset" title="صفر کردن زمان‌سنج">↺ صفر</button>' +
+          '<button type="button" class="clsx-abtn" data-act="annEdit" title="اعلامیه روی صفحهٔ همه">📣 اعلامیه</button>' +
+          '<button type="button" class="clsx-abtn' + (lockOn ? " is-on" : "") + '" data-act="lock" data-on="' + (lockOn ? "0" : "1") + '">' + (lockOn ? "🔓 بازکردن گفت‌وگو" : "🔒 بستن گفت‌وگو") + "</button>" +
+          '<button type="button" class="clsx-abtn" data-act="reactClear" title="پاک کردن واکنش‌های روی صفحه">🧹 پاک‌کردن واکنش‌ها</button>';
       }
       t += "</div>";
       if (tools.innerHTML !== t) tools.innerHTML = t;
     }
   }
 
-  /* ── تب‌ها ────────────────────────────────────────────────────────── */
+  /* ── تب‌ها (ریل کنار صحنه) ─────────────────────────────────────────── */
   function renderTabs() {
     var nav = $("#clsxTabs"); if (!nav) return;
     var r = C.room || {};
     var badge = {};
     if (r.poll && r.poll.open) badge.poll = "●";
     if (r.slides && r.slides.length) badge.slides = fa(r.slides.length);
-    if ((r.hands || []).length) badge.att = fa((r.hands || []).length);
     var h = TABS.map(function (t) {
       var b = badge[t.id] ? '<i class="clsx-badge">' + badge[t.id] + "</i>" : "";
-      return '<button type="button" role="tab" class="clsx-tab' + (C.tab === t.id ? " is-on" : "") + '" data-act="tab" data-tab="' + t.id + '" aria-selected="' + (C.tab === t.id) + '"><span>' + t.ic + "</span>" + t.label + b + "</button>";
+      return '<button type="button" role="tab" class="clsx-tab' + (C.tab === t.id ? " is-on" : "") + '" data-act="tab" data-tab="' + t.id + '" title="' + t.label + '" aria-label="' + t.label + '" aria-selected="' + (C.tab === t.id) + '"><span class="clsx-ticon">' + t.ic + "</span><em>" + t.short + "</em>" + b + "</button>";
     }).join("");
     if (nav.innerHTML !== h) nav.innerHTML = h;
     $$(".clsx-pane", hostEl()).forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== C.tab; });
@@ -651,9 +701,9 @@
     C.tab = id;
     renderTabs();
     if (id === "wb") { resizeCanvas(); drawWb(); }
-    if (id === "att") loadAtt();
-    if (id === "ai") { var o = $("#clsxAiOut"); if (o && !C.aiLast) { } }
-    if (id === "board") { var ta = $("#clsxBoard"); if (ta && !C.boardDirty) { ta.value = (C.room && C.room.board) || ""; } }
+    else if (id === "att") loadAtt();
+    else if (id === "board") { var ta = $("#clsxBoard"); if (ta && !C.boardDirty) ta.value = (C.room && C.room.board) || ""; }
+    else if (id === "poll") { /* رندر در applyView انجام شده */ }
   }
 
   /* ── گفت‌وگو ─────────────────────────────────────────────────────── */
@@ -926,13 +976,60 @@
       return r;
     }).catch(function (e) { toast((e && e.message) || "خطا در وایت‌برد"); });
   }
-  function wbTextAt(x, y) {
-    C.wb.pendingTxt = { x: x, y: y };
-    modal("افزودن متن به وایت‌برد", '<textarea id="clsxWbTxt" rows="2" maxlength="200" placeholder="متن را بنویس…" class="clsx-input"></textarea>' +
-      '<div class="flex" style="gap:8px;margin-top:8px;justify-content:flex-end"><button type="button" class="btn btn-primary" data-act="wbTextSend">افزودن به تخته</button></div>');
-    setTimeout(function () { var t = $("#clsxWbTxt"); if (t) t.focus(); }, 60);
+  /* ✨ متن جادویی: روی تخته کلیک می‌کنی و همان‌جا (روی خود تخته) تایپ می‌کنی */
+  function wbTextClose() {
+    var el = $("#clsxWbInline"); if (el) { try { el._off = true; el.remove(); } catch (e) { } }
+    C.wb.pendingTxt = null;
   }
-  function wbTextSend() {
+  function wbTextAt(x, y, prefill) {
+    if (!canDrawWb()) {
+      if (!C.can.boss) toast(wbState().open ? "الان نمی‌توانی روی تخته بنویسی." : "وایت‌برد فعلاً فقط برای تماشاست.");
+      return;
+    }
+    wbTextClose();
+    var wrap = $(".clsx-wbwrap"); if (!wrap) return;
+    C.wb.pendingTxt = { x: x, y: y };
+    var inp = D.createElement("input");
+    inp.id = "clsxWbInline"; inp.type = "text"; inp.maxLength = 200;
+    inp.className = "clsx-wb-inline";
+    inp.placeholder = "بنویس و Enter بزن…";
+    inp.value = prefill || "";
+    inp.style.insetInlineStart = Math.max(2, Math.min(70, x * 100 - 8)) + "%";
+    inp.style.top = Math.max(1, Math.min(92, y * 100 - 4)) + "%";
+    inp.style.color = C.wb.color || "#111827";
+    inp.style.fontSize = Math.max(15, Math.round(24 * Math.max(0.7, Math.min(2.2, (wrap.clientWidth || 900) / 900)))) + "px";
+    wrap.appendChild(inp);
+    try { inp.focus(); } catch (e) { }
+    var done = false;
+    function commit() {
+      if (done) return; done = true;
+      var v = String(inp.value || "").trim();
+      var pos = C.wb.pendingTxt || { x: x, y: y };
+      wbTextClose();
+      if (!v) return;
+      /* نمایش خوش‌بینانه: همان لحظه روی تخته می‌نشیند، بعد به سرور می‌رود */
+      var shape = { t: "tx", c: C.wb.color, size: 24, x: pos.x, y: Math.max(0.04, pos.y), s: v };
+      if (C.room) {
+        C.room.wb = C.room.wb || { v: 0, shapes: [], open: false };
+        C.room.wb.shapes = (C.room.wb.shapes || []).concat([shape]);
+        C.room.wb.v = +C.room.wb.v + 1;
+      }
+      C.sig.wb = "";
+      syncWb();
+      api("POST", "/api/class/wb", { sessionId: C.session.id, op: "add", shape: shape })
+        .then(function (r) { if (C.room && r.wb) { C.room.wb = r.wb; C.sig.wb = ""; syncWb(); } })
+        .catch(function (e) { toast((e && e.message) || "متن ذخیره نشد."); streamPull(true); });
+      /* ابزار برای نوشتن بعدی فعال می‌ماند تا چند متن پشت‌سرهم بنویسی */
+    }
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      else if (e.key === "Escape") { e.preventDefault(); done = true; wbTextClose(); }
+    });
+    inp.addEventListener("blur", function () { if (!inp._off) commit(); });
+    inp.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  }
+  function wbTextSend() { /* سازگاری با دکمهٔ قدیمی */ wbTextCommitLegacy(); }
+  function wbTextCommitLegacy() {
     var t = $("#clsxWbTxt"); var v = t ? t.value.trim() : "";
     if (!v) return;
     closeModal();
@@ -942,6 +1039,7 @@
       .then(function (r) { if (C.room && r.wb) { C.room.wb = r.wb; C.sig.wb = ""; syncWb(); } })
       .catch(function (e) { toast(e.message); });
   }
+
   function bindCanvas() {
     var cv = $("#clsxWbCanvas"); if (!cv) return;
     function norm(e) {
@@ -1001,6 +1099,11 @@
         if (C.room && r.wb) { C.room.wb = r.wb; C.sig.wb = ""; syncWb(); }
       }).catch(function (e) { toast((e && e.message) || "رسم ذخیره نشد."); drawWb(); });
     };
+    cv.addEventListener("dblclick", function (e) {
+      if (!canDrawWb()) return;
+      var p = norm(e);
+      wbTextAt(p[0], p[1]);
+    });
     cv.addEventListener("pointerup", finish);
     cv.addEventListener("pointercancel", finish);
     cv.addEventListener("pointerleave", function (e) { if (C.wb.down && e.buttons === 0) finish(); });
@@ -1010,49 +1113,61 @@
     } catch (e) { }
   }
 
-  /* ── اسلایدها ────────────────────────────────────────────────────── */
+  /* ── اسلاید و PDF ────────────────────────────────────────────────── */
   function isPdfName(n) { return /\.pdf(\?|$)/i.test(String(n || "")); }
   function renderSlides() {
     var r = C.room || {}, box = $("#clsxSlides"); if (!box) return;
     var slides = r.slides || [], idx = Math.max(0, Math.min(slides.length - 1, +r.slideIdx || 0)), cur = slides[idx];
+    var page = Math.max(1, +r.slidePage || 1);
     var ctl = $("#clsxSlidesCtl");
-    var key = slides.length + "|" + idx + "|" + (cur ? cur.id : "") + "|" + (C.can.boss ? 1 : 0);
+    var isPdf = !!cur && isPdfName(cur.title);
+    var key = slides.length + "|" + idx + "|" + (cur ? cur.id : "") + "|" + (C.can.boss ? 1 : 0) + "|" + (isPdf ? page : 0);
     if (!sig("slides", key)) return;
     if (ctl) {
       var c = "";
-      if (C.can.boss) c += '<button type="button" class="btn btn-primary btn-sm" data-act="slideAdd">＋ افزودن اسلاید / تصویر</button>';
+      if (C.can.boss) c += '<button type="button" class="btn btn-primary btn-sm" data-act="slideAdd">＋ افزودن PDF / تصویر</button>';
       if (slides.length) {
-        c += '<button type="button" class="btn btn-ghost btn-sm" data-act="slideNav" data-dir="prev">‹ قبلی</button>' +
-          '<span class="clsx-pill">' + fa(idx + 1) + " از " + fa(slides.length) + "</span>" +
-          '<button type="button" class="btn btn-ghost btn-sm" data-act="slideNav" data-dir="next">بعدی ›</button>';
+        c += '<button type="button" class="btn btn-ghost btn-sm" data-act="slideNav" data-dir="prev">‹ فایل قبلی</button>' +
+          '<span class="clsx-pill is-dark">' + fa(idx + 1) + " از " + fa(slides.length) + "</span>" +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="slideNav" data-dir="next">فایل بعدی ›</button>';
       }
-      if (C.can.boss && cur) c += '<button type="button" class="btn btn-ghost btn-sm clsx-danger" data-act="slideDel" data-id="' + esc(cur.id) + '">حذف اسلاید</button>';
+      if (isPdf) {
+        c += '<span class="clsx-pdfnav">' +
+          '<button type="button" class="clsx-pdfbtn" data-act="pdfPage" data-dir="prev" title="صفحهٔ قبل"' + (page <= 1 ? " disabled" : "") + ">‹</button>" +
+          '<span class="clsx-pill is-dark">صفحهٔ ' + fa(page) + "</span>" +
+          '<button type="button" class="clsx-pdfbtn" data-act="pdfPage" data-dir="next" title="صفحهٔ بعد">›</button>' +
+          (C.can.boss ? '<input id="clsxPdfIn" type="number" min="1" max="500" value="' + page + '" title="برو به صفحه" aria-label="شمارهٔ صفحه"><button type="button" class="clsx-pdfbtn" data-act="pdfGo" title="برو">↵</button>' : "") +
+          "</span>";
+      }
+      if (C.can.boss && slides.length) c += '<button type="button" class="btn btn-ghost btn-sm clsx-danger" data-act="slideDelAll" title="حذف همهٔ اسلایدها">حذف همه</button>';
       ctl.innerHTML = c;
     }
     if (!cur) {
-      box.innerHTML = '<div class="clsx-empty"><b>هنوز اسلایدی نیست</b>' +
-        (C.can.boss ? "عکس یا PDF درس را بارگذاری کن تا برای همهٔ کلاس نمایش داده شود." : "دبیر هنوز اسلایدی به اشتراک نگذاشته است.") + "</div>";
+      box.innerHTML = '<div class="clsx-empty"><b>هنوز PDF یا اسلایدی نیست</b>' +
+        (C.can.boss ? "PDF یا عکس درس را بارگذاری کن؛ بلافاصله برای همهٔ کلاس نمایش داده می‌شود و می‌توانی صفحه‌به‌صفحه جلو بروی." : "دبیر هنوز PDF یا اسلایدی به اشتراک نگذاشته است.") + "</div>";
       return;
     }
-    var src = "/api/files/get?id=" + encodeURIComponent(cur.f);
-    var pdf = isPdfName(cur.title);
-    box.innerHTML = '<div class="clsx-slide-frame">' +
-      (pdf ? '<iframe src="' + src + '" title="اسلاید" loading="lazy"></iframe>' : '<img src="' + src + '" alt="' + esc(cur.title || "اسلاید") + '" loading="lazy">') +
-      "</div>" +
-      '<div class="clsx-slide-strip">' + slides.map(function (s, i) {
-        return '<button type="button" class="clsx-thumb' + (i === idx ? " is-on" : "") + '" data-act="slideGo" data-idx="' + i + '" title="' + esc(s.title || "") + '">' + fa(i + 1) + "</button>";
-      }).join("") + "</div>" +
-      '<div class="clsx-slide-cap">' + esc(cur.title || "اسلاید") + " · " + esc(cur.by || "") + "</div>";
+    var base = "/api/files/get?id=" + encodeURIComponent(cur.f);
+    if (isPdf) {
+      var src = base + "#page=" + page + "&view=FitH&navpanes=0&toolbar=" + (C.can.boss ? 1 : 0);
+      box.innerHTML = '<div class="clsx-slide-frame is-pdf"><iframe id="clsxPdfFrame" src="' + src + '" title="PDF درس"></iframe></div>' +
+        '<div class="clsx-slide-cap"><b>' + esc(cur.title || "PDF") + "</b> · صفحهٔ " + fa(page) + " · " + esc(cur.by || "") +
+        (C.can.boss ? " — با دکمه‌های ‹ › یا شمارهٔ صفحه جابه‌جا شو" : " — دبیر صفحه‌ها را جابه‌جا می‌کند") + "</div>";
+    } else {
+      box.innerHTML = '<div class="clsx-slide-frame"><img id="clsxSlideImg" src="' + base + '" alt="' + esc(cur.title || "اسلاید") + '" loading="lazy"></div>' +
+        '<div class="clsx-slide-cap"><b>' + esc(cur.title || "اسلاید") + "</b> · " + esc(cur.by || "") + "</div>";
+    }
   }
   function slideAdd() {
     if (!C.can.boss) return;
     if (!W.HKUpload) { toast("ابزار بارگذاری فایل در دسترس نیست."); return; }
     W.HKUpload.open({
-      multiple: true, accept: "image/*,application/pdf", note: "عکس یا PDF اسلایدهای درس (هر فایل تا ۷۰۰ کیلوبایت؛ تصویرها خودکار فشرده می‌شوند).",
+      multiple: true, accept: "image/*,application/pdf", note: "PDF یا عکس اسلایدهای درس (هر فایل تا ۷۰۰ کیلوبایت؛ تصویرها خودکار فشرده می‌شوند).",
       onDone: function (list) {
+        if (!list || !list.length) return;
         var i = 0;
         (function next() {
-          if (i >= list.length) { toast("اسلایدها اضافه شد."); streamPull(true); return; }
+          if (i >= list.length) { toast("فایل‌ها اضافه شد."); streamPull(true); return; }
           var f = list[i++];
           api("POST", "/api/class/slide", { sessionId: C.session.id, action: "add", fileId: f.id, title: f.name || "اسلاید" })
             .then(next).catch(function (e) { toast(e.message); next(); });
@@ -1063,10 +1178,285 @@
   function slideOp(action, extra) {
     var body = Object.assign({ sessionId: C.session.id, action: action }, extra || {});
     return api("POST", "/api/class/slide", body).then(function (r) {
-      if (C.room && r.slides) { C.room.slides = r.slides; C.room.slideIdx = r.slideIdx; C.sig.slides = ""; renderSlides(); }
+      if (C.room && r.slides) { C.room.slides = r.slides; C.room.slideIdx = r.slideIdx; C.room.slidePage = r.slidePage || 1; C.sig.slides = ""; renderSlides(); }
       streamPull(true);
     }).catch(function (e) { toast((e && e.message) || "خطا"); });
   }
+  function pdfPage(delta) {
+    if (!C.can.boss) { toast("جابه‌جایی صفحه‌های PDF فقط با دبیر است."); return; }
+    var cur = Math.max(1, +(C.room && C.room.slidePage) || 1);
+    var np = Math.max(1, cur + delta);
+    slideOp("page", { page: np });
+  }
+  function pdfGo() {
+    if (!C.can.boss) return;
+    var inp = $("#clsxPdfIn"); var p = Math.max(1, Math.min(500, parseInt(inp ? inp.value : "1", 10) || 1));
+    slideOp("page", { page: p });
+  }
+
+  /* ── گفت‌وگوی صوتی زنده + اشتراک صفحه (WebRTC) ─────────────────────
+     صدا و تصویر مستقیم بین مرورگرها می‌رود؛ سرور فقط نقش «پیام‌رسان»
+     را دارد (rtc signaling). هر کلاینت یک شناسهٔ کوتاه دارد و با هر
+     هم‌صحبت یک اتصال همتا (peer connection) می‌سازد. */
+  var RTC = {
+    on: false, muted: false, id: "", pcs: {}, local: null, screen: null, screenOn: false,
+    peers: [], pollTimer: 0, remoteStream: null
+  };
+
+  function rtcId() {
+    if (!RTC.id) RTC.id = String((C.me && C.me.id) || "u").slice(-8) + "-" + Math.random().toString(36).slice(2, 6);
+    return RTC.id;
+  }
+  function rtcSend(to, kind, payload) {
+    if (!C.session) return Promise.resolve();
+    return api("POST", "/api/class/rtc", { sessionId: C.session.id, action: "send", peer: rtcId(), to: to, kind: kind, payload: payload === undefined ? null : payload }).catch(function () { });
+  }
+  function rtcPoll() {
+    if (!RTC.on || !C.session) return;
+    api("POST", "/api/class/rtc", { sessionId: C.session.id, action: "poll", peer: rtcId(), muted: RTC.muted }).then(function (r) {
+      if (!RTC.on) return;
+      var peers = r.peers || [];
+      var alive = {};
+      peers.forEach(function (p) { if (p && p.id !== rtcId()) alive[p.id] = p; });
+      /* همتایانی که رفتند */
+      Object.keys(RTC.pcs).forEach(function (pid) { if (!alive[pid]) rtcDrop(pid); });
+      /* همتایان تازه: فقط آن که شناسهٔ بزرگ‌تری دارد پیشنهاد می‌سازد */
+      Object.keys(alive).forEach(function (pid) {
+        if (!RTC.pcs[pid] && rtcId() > pid) rtcOffer(pid);
+      });
+      (r.inbox || []).forEach(rtcHandle);
+      RTC.peers = peers;
+      paintVoice();
+    }).catch(function () { });
+    if (RTC.pollTimer) clearTimeout(RTC.pollTimer);
+    RTC.pollTimer = setTimeout(rtcPoll, 1200);
+  }
+  function rtcPC(peerId) {
+    var pc = RTC.pcs[peerId];
+    if (pc) return pc;
+    try {
+      pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] });
+    } catch (e) { toast("مرورگر از تماس صوتی پشتیبانی نمی‌کند."); return null; }
+    RTC.pcs[peerId] = pc;
+    pc.onicecandidate = function (ev) { if (ev.candidate) rtcSend(peerId, "ice", ev.candidate); };
+    pc.onnegotiationneeded = function () { rtcNegotiate(peerId); };
+    pc.ontrack = function (ev) {
+      var stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+      if (ev.track && ev.track.kind === "video") attachRemoteScreen(stream);
+      else attachRemoteAudio(stream, peerId);
+    };
+    pc.onconnectionstatechange = function () { paintVoice(); };
+    return pc;
+  }
+  function rtcNegotiate(peerId) {
+    var pc = RTC.pcs[peerId]; if (!pc || pc._neg) return;
+    if (pc.signalingState && pc.signalingState !== "stable") return;
+    pc._neg = true;
+    pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+      .then(function () { return rtcSend(peerId, "offer", pc.localDescription); })
+      .catch(function () { })
+      .then(function () { pc._neg = false; });
+  }
+  function rtcOffer(peerId) {
+    var pc = rtcPC(peerId); if (!pc) return;
+    addLocalTracks(pc);
+    rtcNegotiate(peerId);
+  }
+  function addLocalTracks(pc) {
+    if (RTC.local && !pc._micAdded) {
+      try { pc.addTrack(RTC.local.getAudioTracks()[0], RTC.local); pc._micAdded = true; } catch (e) { }
+    }
+    if (!pc._micAdded && !pc._hasRecv) {
+      try { pc.addTransceiver("audio", { direction: "recvonly" }); pc._hasRecv = true; } catch (e) { }
+    }
+    if (RTC.screenOn && RTC.screen && !pc._screenSender) {
+      try { pc._screenSender = pc.addTrack(RTC.screen.getVideoTracks()[0], RTC.screen); } catch (e) { }
+    }
+  }
+  function rtcHandle(m) {
+    if (!m || !m.from || m.from === rtcId()) return;
+    var from = m.from, pc;
+    if (m.kind === "offer") {
+      pc = rtcPC(from); if (!pc) return;
+      pc._neg = true;
+      addLocalTracks(pc);
+      pc.setRemoteDescription(new RTCSessionDescription(m.payload))
+        .then(function () { return pc.createAnswer(); })
+        .then(function (a) { return pc.setLocalDescription(a); })
+        .then(function () { pc._neg = false; return rtcSend(from, "answer", pc.localDescription); })
+        .catch(function () { pc._neg = false; });
+    } else if (m.kind === "answer") {
+      pc = RTC.pcs[from]; if (!pc) return;
+      pc.setRemoteDescription(new RTCSessionDescription(m.payload)).catch(function () { });
+    } else if (m.kind === "ice") {
+      pc = RTC.pcs[from]; if (!pc || !m.payload) return;
+      pc.addIceCandidate(new RTCIceCandidate(m.payload)).catch(function () { });
+    } else if (m.kind === "bye") {
+      rtcDrop(from);
+    } else if (m.kind === "screenon") {
+      showScreenOverlay(true, true);
+    } else if (m.kind === "screenoff") {
+      hideScreenOverlay();
+    }
+  }
+  function rtcDrop(pid) {
+    var pc = RTC.pcs[pid];
+    if (pc) { try { pc.onicecandidate = null; pc.ontrack = null; pc.close(); } catch (e) { } delete RTC.pcs[pid]; }
+    var a = D.getElementById("clsxAudio-" + pid); if (a) { try { a.srcObject = null; a.remove(); } catch (e) { } }
+  }
+  function attachRemoteAudio(stream, peerId) {
+    var el = D.getElementById("clsxAudio-" + peerId);
+    if (!el) {
+      el = D.createElement("audio");
+      el.id = "clsxAudio-" + peerId; el.autoplay = true; el.playsInline = true; el.style.display = "none";
+      D.body.appendChild(el);
+    }
+    try { el.srcObject = stream; var p = el.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+  }
+  function attachRemoteScreen(stream) {
+    var v = $("#clsxScreenVideo"); if (!v) return;
+    RTC.remoteStream = stream;
+    try { v.srcObject = stream; var p = v.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+    showScreenOverlay(true, false);
+  }
+  function showScreenOverlay(on, waiting) {
+    var o = $("#clsxScreen"); if (!o) return;
+    o.hidden = !on;
+    var w = $("#clsxScreenWait"); if (w) w.hidden = !waiting;
+    var who = $("#clsxScreenWho");
+    if (who) who.textContent = C.can.boss && RTC.screenOn ? "در حال پخش صفحهٔ تو برای کلاس" : (waiting ? "در انتظار تصویر…" : "");
+  }
+  function hideScreenOverlay() {
+    var o = $("#clsxScreen"); if (o) o.hidden = true;
+    var v = $("#clsxScreenVideo"); if (v && !RTC.screenOn) { try { v.srcObject = null; } catch (e) { } }
+    RTC.remoteStream = null;
+  }
+
+  function voiceJoin() {
+    if (RTC.on) { toggleMic(); return; }
+    if (!C.session) return;
+    function joinNow(stream, muted) {
+      RTC.local = stream || null; RTC.muted = !!muted; RTC.on = true;
+      api("POST", "/api/class/rtc", { sessionId: C.session.id, action: "join", peer: rtcId(), muted: RTC.muted }).catch(function () { });
+      rtcPoll();
+      paintVoice();
+      toast(muted ? "به اتاق صدا پیوستی (فقط شنونده)." : "به اتاق صدای کلاس پیوستی 🎙");
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (W.confirm("مرورگر میکروفون را در دسترس نگذاشت. فقط شنوندهٔ صدا باشی؟")) joinNow(null, true);
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false }).then(function (st) {
+      joinNow(st, false);
+    }).catch(function () {
+      if (W.confirm("میکروفون در دسترس نیست یا اجازه داده نشد. بدون میکروفون فقط صدای کلاس را بشنوی؟")) joinNow(null, true);
+    });
+  }
+  function toggleMic() {
+    if (!RTC.on) return;
+    RTC.muted = !RTC.muted;
+    if (RTC.local) RTC.local.getAudioTracks().forEach(function (t) { t.enabled = !RTC.muted; });
+    api("POST", "/api/class/rtc", { sessionId: C.session.id, action: "state", peer: rtcId(), muted: RTC.muted }).catch(function () { });
+    paintVoice();
+    toast(RTC.muted ? "میکروفونت بی‌صدا شد." : "میکروفونت باز است.");
+  }
+  function voiceLeave() {
+    if (!RTC.on && !Object.keys(RTC.pcs).length) return;
+    Object.keys(RTC.pcs).forEach(function (pid) { rtcSend(pid, "bye", null); rtcDrop(pid); });
+    RTC.on = false;
+    if (RTC.pollTimer) { clearTimeout(RTC.pollTimer); RTC.pollTimer = 0; }
+    if (C.session) api("POST", "/api/class/rtc", { sessionId: C.session.id, action: "leave", peer: rtcId() }).catch(function () { });
+    if (RTC.local) { try { RTC.local.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } RTC.local = null; }
+    if (RTC.screenOn) stopScreen(true);
+    paintVoice();
+  }
+  function paintVoice() {
+    var b = $("#clsxVoiceJoin"), lv = $("#clsxVoiceLeave"), sb = $("#clsxScreenBtn");
+    if (b) {
+      b.classList.toggle("is-on", RTC.on);
+      b.textContent = RTC.on ? (RTC.muted ? "🔇 بی‌صدا — برای باز کردن بزن" : "🎙 در اتاق صدا") : "🎙 صدای کلاس";
+      b.title = RTC.on ? (RTC.muted ? "میکروفون بسته است؛ کلیک = باز کردن" : "میکروفون باز است؛ کلیک = بی‌صدا") : "ورود به اتاق صدای زندهٔ کلاس";
+    }
+    if (lv) lv.hidden = !RTC.on;
+    if (sb) { sb.hidden = !(C.can && C.can.boss); sb.classList.toggle("is-on", RTC.screenOn); sb.textContent = RTC.screenOn ? "⏹ پایان اشتراک صفحه" : "🖥 اشتراک صفحه"; }
+  }
+  function paintTopTools() { paintVoice(); }
+
+  function startScreen() {
+    if (!C.can.boss) { toast("اشتراک صفحه فقط با دبیر است."); return; }
+    if (RTC.screenOn) { stopScreen(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast("مرورگر از اشتراک صفحه پشتیبانی نمی‌کند."); return; }
+    navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }).then(function (st) {
+      RTC.screen = st; RTC.screenOn = true;
+      var tr = st.getVideoTracks()[0];
+      if (tr) tr.onended = function () { stopScreen(); };
+      /* پیش‌نمایش برای خود دبیر */
+      var v = $("#clsxScreenVideo");
+      if (v) { try { v.srcObject = st; v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
+      showScreenOverlay(true, false);
+      Object.keys(RTC.pcs).forEach(function (pid) {
+        var pc = RTC.pcs[pid];
+        if (!pc) return;
+        rtcSend(pid, "screenon", null);
+        try { if (pc._screenSender) { pc.removeTrack(pc._screenSender); pc._screenSender = null; } } catch (e) { }
+        try { pc._screenSender = pc.addTrack(tr, st); } catch (e) { }
+        rtcNegotiate(pid);
+      });
+      paintVoice();
+      toast("اشتراک صفحه شروع شد. برای پایان دوباره دکمه را بزن.");
+    }).catch(function () { /* کاربر لغو کرد */ });
+  }
+  function stopScreen(silent) {
+    if (!RTC.screenOn && !RTC.screen) return;
+    RTC.screenOn = false;
+    Object.keys(RTC.pcs).forEach(function (pid) {
+      var pc = RTC.pcs[pid];
+      rtcSend(pid, "screenoff", null);
+      if (!pc) return;
+      try { if (pc._screenSender) { pc.removeTrack(pc._screenSender); pc._screenSender = null; } } catch (e) { }
+      rtcNegotiate(pid);
+    });
+    if (RTC.screen) { try { RTC.screen.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } RTC.screen = null; }
+    var v = $("#clsxScreenVideo");
+    if (v && v.srcObject) { try { v.srcObject = null; } catch (e) { } }
+    hideScreenOverlay();
+    paintVoice();
+    if (!silent) toast("اشتراک صفحه پایان یافت.");
+  }
+  function rtcCleanup() {
+    try { if (RTC.on || Object.keys(RTC.pcs).length) voiceLeave(); } catch (e) { }
+    try { if (RTC.screenOn) stopScreen(true); } catch (e) { }
+  }
+  function toggleDock() {
+    try { D.body.classList.toggle("clsx-dock-open"); } catch (e) { }
+  }
+
+  /* ابزارهای تازه (PDF، صدا، اشتراک صفحه، داک) */
+  D.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!el) return;
+    var act = el.getAttribute("data-act");
+    if (act === "pdfPage") { pdfPage(el.getAttribute("data-dir") === "next" ? 1 : -1); return; }
+    if (act === "pdfGo") { pdfGo(); return; }
+    if (act === "slideDelAll") {
+      if (!C.room || !C.can.boss) return;
+      if (!W.confirm("همهٔ اسلایدهای این جلسه حذف شود؟")) return;
+      var list = (C.room.slides || []).slice();
+      var i = 0;
+      (function next() {
+        if (i >= list.length) { streamPull(true); return; }
+        var s = list[i++];
+        api("POST", "/api/class/slide", { sessionId: C.session.id, action: "del", id: s.id }).then(next).catch(next);
+      })();
+      return;
+    }
+    if (act === "screenClose") { if (C.can.boss && RTC.screenOn) stopScreen(); else hideScreenOverlay(); return; }
+    if (!C.session) return;
+    if (act === "voiceJoin") { voiceJoin(); return; }
+    if (act === "voiceLeave") { voiceLeave(); toast("از اتاق صدا خارج شدی."); return; }
+    if (act === "screenShare") { startScreen(); return; }
+    if (act === "toggleDock") { toggleDock(); return; }
+  });
 
   /* ── نظرسنجی / کوییز ─────────────────────────────────────────────── */
   var KIND_FA = { mcq: "نظرسنجی", tf: "درست / نادرست", essay: "تشریحی", quiz: "کوییز" };
@@ -1399,7 +1789,7 @@
       if (meta.can) C.can = meta.can;
       if (meta.session) C.session = Object.assign({}, C.session || {}, meta.session);
     }
-    renderHead(); renderAnn(); renderPeople(); renderTabs(); renderChat();
+    renderHead(); renderAnn(); renderPeople(); renderTabs(); renderChat(); paintVoice();
     syncBoard(); syncWb(); renderSlides(); renderPoll(); renderGroups();
     if (C.tab === "att" && C.att) renderAtt();
     burstReactions(prevReact, C.room.reactions || {});
@@ -1524,6 +1914,11 @@
     }
     if (act === "react") {
       api("POST", "/api/class/react", { sessionId: C.session.id, emoji: el.getAttribute("data-emoji") })
+        .then(function () { streamPull(true); }).catch(function (e2) { toast(e2.message); });
+      return;
+    }
+    if (act === "reactClear") {
+      api("POST", "/api/class/reactclear", { sessionId: C.session.id })
         .then(function () { streamPull(true); }).catch(function (e2) { toast(e2.message); });
       return;
     }
@@ -1661,6 +2056,7 @@
     }).catch(function () { paintAuthWall(); });
   }
 
+  W.addEventListener("beforeunload", function () { try { rtcCleanup(); } catch (e) { } liveClose(); });
   W.HK = W.HK || {};
   W.HK.Class = {
     state: C, api: api, load: loadList, join: enterRoom, start: startClass,

@@ -1,0 +1,123 @@
+/* ==========================================================================
+   رهنما ۹ — لایهٔ جلوه و زیبایی سراسری  |  assets/v9.css
+   --------------------------------------------------------------------------
+   این فایل روی همهٔ صفحه‌های سایت بارگذاری می‌شود و فقط «جلوه» را بهتر
+   می‌کند: کارت‌های نرم‌تر، دکمه‌های زنده‌تر، نوار بالا شیشه‌ای، اسکرول‌بار
+   تمیز و مقاوم‌سازی چیدمان تا هیچ پنلی از صفحه بیرون نزند.
+   هیچ ساختار یا کلاس تازه‌ای را حذف نمی‌کند؛ کاملاً افزایشی است.
+   ========================================================================== */
+
+/* ── پایه: انتخاب متن، اسکرول‌بار، حلقهٔ فوکوس ─────────────────────────── */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
+::selection { background: color-mix(in srgb, var(--brand, #6d5efc) 26%, transparent); color: inherit; }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand, #6d5efc) 38%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--brand, #6d5efc) 32%, transparent);
+  border-radius: 99px; border: 2px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--brand, #6d5efc) 55%, transparent); background-clip: padding-box; }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand, #6d5efc) 70%, transparent); outline-offset: 2px; border-radius: 8px; }
+
+/* ── نوار بالا: شیشه‌ای و تمیز ─────────────────────────────────────────── */
+.site-header {
+  background: color-mix(in srgb, var(--surface, #fff) 86%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border, #e5e7f0) 80%, transparent);
+  box-shadow: 0 10px 30px -26px rgba(15, 23, 42, .55);
+}
+.site-header .header-nav a { position: relative; transition: color .16s ease, transform .16s ease; }
+.site-header .header-nav a:hover { transform: translateY(-1px); }
+.brand-mark {
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--brand, #6d5efc) 85%, transparent);
+  transition: transform .2s cubic-bezier(.2, .9, .3, 1);
+}
+.brand:hover .brand-mark { transform: rotate(-6deg) scale(1.06); }
+
+/* ── کارت‌ها: گوشه‌های نرم‌تر، سایهٔ لطیف، بالاآمدن ملایم ────────────── */
+.card {
+  border-radius: 22px;
+  border-color: color-mix(in srgb, var(--border, #e5e7f0) 88%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 44px -34px rgba(15, 23, 42, .42);
+  transition: box-shadow .24s ease, transform .24s ease, border-color .24s ease;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--brand, #6d5efc) 28%, var(--border, #e5e7f0));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 26px 54px -36px color-mix(in srgb, var(--brand, #6d5efc) 55%, transparent);
+}
+.card h4 { letter-spacing: -.2px; }
+.card-icon {
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--brand, #6d5efc) 45%, transparent));
+}
+h1, h2, h3, h4 { letter-spacing: -.3px; }
+h2 { font-weight: 800; }
+
+/* ── دکمه‌ها: زنده‌تر و خوش‌دست‌تر ──────────────────────────────────────── */
+.btn {
+  border-radius: 14px;
+  transition: transform .16s cubic-bezier(.2, .9, .3, 1), box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+.btn:active { transform: translateY(1px) scale(.985); }
+.btn-primary {
+  background-image: linear-gradient(135deg, var(--brand, #6d5efc) 0%, var(--brand-2, #a855f7) 58%, var(--brand-3, #22d3ee) 130%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--brand, #6d5efc) 85%, transparent), 0 1px 0 rgba(255, 255, 255, .35) inset;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -16px color-mix(in srgb, var(--brand, #6d5efc) 95%, transparent), 0 1px 0 rgba(255, 255, 255, .45) inset;
+  filter: saturate(115%);
+}
+.btn-ghost { border-radius: 14px; }
+.btn-ghost:hover { background: color-mix(in srgb, var(--brand, #6d5efc) 9%, transparent); border-color: color-mix(in srgb, var(--brand, #6d5efc) 45%, var(--border, #e5e7f0)); }
+
+/* ── فیلدهای ورودی: تمیزتر و دلپذیرتر ────────────────────────────────── */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+select, textarea {
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  border-radius: 13px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):focus,
+select:focus, textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--brand, #6d5efc) 70%, var(--border-strong, #cbd0e6)) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand, #6d5efc) 14%, transparent);
+}
+::placeholder { color: color-mix(in srgb, var(--muted, #6b7280) 78%, transparent); }
+
+/* ── چیپ‌ها، برچسب‌ها، جدول‌ها ────────────────────────────────────────── */
+.chip, .badge, .pill { transition: transform .15s ease, background .15s ease; }
+.chip:hover { transform: translateY(-1px); }
+table { border-collapse: separate; border-spacing: 0; }
+th { font-weight: 800; }
+
+/* ── مقاوم‌سازی چیدمان: پنل کنار هر بخش سرریز نکند و به صفحه نزند ─────── */
+.grid-2 > *, .grid-3 > *, .grid-4 > *, .rp-grid > * { min-width: 0; }
+.grid-2, .grid-3, .grid-4 { align-items: start; }
+.card, .ow-card, .cls-card { overflow-wrap: anywhere; }
+.card pre, .card table { max-width: 100%; overflow-x: auto; }
+.card img, .card video, .card iframe { max-width: 100%; }
+.grid-2 > .card { min-width: 0; }
+@media (max-width: 760px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr) !important; }
+  .card { border-radius: 18px; }
+}
+
+/* ── جلوه‌های کوچک و شاد ─────────────────────────────────────────────── */
+@keyframes v9Rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+main > section.wrap > .card:first-child, main > .wrap > .card:first-child { animation: v9Rise .45s cubic-bezier(.2, .9, .3, 1) both; }
+
+/* حالت تاریک: کنتراست بهتر برای دکمه‌ها و کارت‌ها */
+html[data-theme="dark"] .card, body.dark .card, .theme-dark .card {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 20px 50px -36px rgba(0, 0, 0, .9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card, .btn, .brand-mark, .chip { transition: none !important; animation: none !important; }
+  main > section.wrap > .card:first-child, main > .wrap > .card:first-child { animation: none !important; }
+}

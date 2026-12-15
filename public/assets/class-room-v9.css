@@ -1,0 +1,191 @@
+/* ==========================================================================
+   رهنما — کلاس مجازی ۹  |  assets/class-room-v9.css
+   --------------------------------------------------------------------------
+   چیدمان «یک‌صفحه‌ای» تمام‌صفحه: ریل ابزار (راست) + صحنه (وسط) +
+   داک حاضرین/گفت‌وگو (چپ). روی این فایل همه‌چیز در یک نگاه است و
+   هیچ پنلی از صفحه بیرون نمی‌زند.
+   ========================================================================== */
+
+body.cls-inroom { overflow: hidden !important; }
+body.cls-inroom .clsx-app {
+  position: fixed; inset: 0; z-index: 950;
+  height: 100vh; height: 100dvh; max-height: 100dvh; box-sizing: border-box;
+  padding: 10px clamp(8px, 1.4vw, 18px) calc(10px + env(safe-area-inset-bottom, 0px));
+  gap: 8px; overflow: hidden;
+  background:
+    radial-gradient(1100px 500px at 88% -10%, color-mix(in srgb, var(--brand, #6d5efc) 16%, transparent), transparent 65%),
+    radial-gradient(900px 460px at 4% 108%, color-mix(in srgb, var(--brand-3, #22d3ee) 14%, transparent), transparent 60%),
+    var(--bg, #f5f6fb);
+}
+.clsx-app * { -webkit-tap-highlight-color: transparent; }
+
+/* نوار بالا */
+body.cls-inroom .clsx-top { padding: 8px 12px; border-radius: 18px; flex: none; backdrop-filter: blur(10px); }
+.clsx-vbtn {
+  display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border, #e5e7f0);
+  background: var(--surface, #fff); color: var(--text, #111827); font: inherit; font-size: .76rem;
+  font-weight: 700; padding: 7px 11px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+  transition: transform .15s, border-color .15s, background .15s, color .15s;
+}
+.clsx-vbtn:hover { border-color: var(--brand, #6d5efc); color: var(--brand, #6d5efc); transform: translateY(-1px); }
+.clsx-vbtn.is-on { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border-color: transparent; box-shadow: 0 10px 22px -14px rgba(239, 68, 68, .9); }
+.clsx-vbtn[hidden] { display: none !important; }
+.clsx-only-narrow { display: none; }
+.clsx-top-l { flex-wrap: wrap; justify-content: flex-end; }
+
+/* شبکهٔ اصلی: ریل | صحنه | داک */
+body.cls-inroom .clsx-grid {
+  flex: 1; min-height: 0; height: auto;
+  grid-template-columns: 86px minmax(0, 1fr) 336px;
+  align-items: stretch; gap: 10px;
+}
+
+/* ریل ابزار */
+body.cls-inroom .clsx-rail {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  padding: 8px 6px; border-radius: 20px; overflow-y: auto; overflow-x: hidden;
+  background: var(--surface, #fff); border: 1px solid var(--border, #e5e7f0);
+  box-shadow: 0 14px 36px -32px rgba(15, 23, 42, .6);
+  scrollbar-width: none;
+}
+body.cls-inroom .clsx-rail::-webkit-scrollbar { display: none; }
+body.cls-inroom .clsx-rail .clsx-tab {
+  flex-direction: column; justify-content: center; gap: 2px; text-align: center;
+  padding: 9px 2px; border-radius: 14px; font-size: .64rem; font-weight: 700;
+  line-height: 1.5; white-space: normal; min-height: 56px; flex: none;
+  transition: transform .15s, background .15s, color .15s, box-shadow .15s;
+}
+body.cls-inroom .clsx-rail .clsx-tab .clsx-ticon { font-size: 19px; line-height: 1.2; }
+body.cls-inroom .clsx-rail .clsx-tab em { font-style: normal; }
+body.cls-inroom .clsx-rail .clsx-tab:hover { transform: translateY(-1px); }
+body.cls-inroom .clsx-rail .clsx-tab.is-on {
+  background: linear-gradient(150deg, var(--brand, #6d5efc), color-mix(in srgb, var(--brand, #6d5efc) 62%, #000));
+  color: #fff; border-color: transparent;
+  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--brand, #6d5efc) 90%, transparent);
+}
+body.cls-inroom .clsx-rail .clsx-tab.is-on .clsx-badge { background: rgba(255, 255, 255, .28); color: #fff; }
+
+/* صحنه */
+body.cls-inroom .clsx-stage { min-height: 0; height: 100%; border-radius: 20px; }
+body.cls-inroom .clsx-panes { flex: 1; min-height: 0; overflow: hidden; padding: 12px 14px 10px; }
+body.cls-inroom .clsx-pane { overflow: auto; min-height: 0; }
+body.cls-inroom .clsx-pane[data-pane="wb"] { overflow: hidden; }
+body.cls-inroom .clsx-wbwrap { flex: 1; min-height: 0; height: auto; }
+body.cls-inroom .clsx-board { min-height: 0; height: 100%; }
+body.cls-inroom .clsx-slides { overflow: auto; }
+body.cls-inroom .clsx-slide-frame { min-height: 0; }
+body.cls-inroom .clsx-slide-frame iframe { height: calc(100vh - 300px); height: calc(100dvh - 300px); min-height: 300px; }
+body.cls-inroom .clsx-slide-frame img { max-height: calc(100vh - 310px); }
+body.cls-inroom .clsx-ai-out { max-height: none; flex: 1; min-height: 120px; }
+
+/* نوار ابزار پایین صحنه */
+.clsx-actionbar {
+  flex: none; border-top: 1px solid var(--border, #e5e7f0); padding: 8px 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2, #f7f8fc) 70%, transparent), var(--surface, #fff));
+  overflow-x: auto; scrollbar-width: none;
+}
+.clsx-actionbar::-webkit-scrollbar { display: none; }
+.clsx-actbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; width: max-content; min-width: 100%; }
+.clsx-abtn {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none;
+  border: 1px solid var(--border, #e5e7f0); background: var(--surface-2, #f7f8fc); color: var(--text, #111827);
+  border-radius: 12px; padding: 7px 11px; font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer;
+  transition: .15s;
+}
+.clsx-abtn:hover { border-color: var(--brand, #6d5efc); color: var(--brand, #6d5efc); transform: translateY(-1px); }
+.clsx-abtn.is-on { background: color-mix(in srgb, var(--brand, #6d5efc) 14%, transparent); border-color: transparent; color: var(--brand, #6d5efc); font-weight: 800; }
+.clsx-absep { width: 1px; height: 24px; background: var(--border, #e5e7f0); flex: none; margin: 0 2px; }
+.clsx-actbar .clsx-reactpick { gap: 4px; flex: none; }
+.clsx-actbar .clsx-emo { width: 34px; height: 34px; padding: 0; flex: none; }
+
+/* داک: حاضرین بالا، گفت‌وگو پایین */
+body.cls-inroom .clsx-dock { display: flex; flex-direction: column; gap: 10px; min-height: 0; height: 100%; }
+body.cls-inroom .clsx-dockpeople {
+  flex: 0 1 auto; max-height: 36%; min-height: 96px; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px; border-radius: 20px; background: var(--surface, #fff);
+  border: 1px solid var(--border, #e5e7f0); box-shadow: 0 14px 36px -32px rgba(15, 23, 42, .6);
+}
+body.cls-inroom .clsx-dockpeople .clsx-people { max-height: none; min-height: 0; flex: 1; }
+body.cls-inroom .clsx-chat { flex: 1; min-height: 0; max-height: none; height: auto; }
+body.cls-inroom .clsx-chat-list { min-height: 60px; }
+
+/* اسلاید و PDF */
+.clsx-pill.is-dark { background: #0f172a; color: #fff; border-color: transparent; font-weight: 700; }
+.clsx-pdfnav {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px; border-radius: 12px;
+  background: #0f172a; border: 1px solid #0f172a;
+}
+.clsx-pdfnav .clsx-pill.is-dark { background: rgba(255, 255, 255, .14); }
+.clsx-pdfbtn {
+  width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: 1rem; font-weight: 800;
+  cursor: pointer; display: grid; place-items: center; padding: 0; transition: .15s;
+}
+.clsx-pdfbtn:hover:not(:disabled) { background: var(--brand, #6d5efc); border-color: var(--brand, #6d5efc); }
+.clsx-pdfbtn:disabled { opacity: .35; cursor: default; }
+#clsxPdfIn {
+  width: 58px; height: 30px; text-align: center; border-radius: 9px; font: inherit; font-size: .8rem; font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .12); color: #fff; outline: none;
+}
+#clsxPdfIn:focus { border-color: var(--brand, #6d5efc); background: rgba(255, 255, 255, .2); }
+.clsx-slide-frame.is-pdf { background: #1e293b; }
+.clsx-slide-frame.is-pdf iframe { background: #fff; }
+
+/* متن جادویی روی تخته */
+.clsx-wb-inline {
+  position: absolute; z-index: 6; min-width: 150px; max-width: 72%;
+  padding: 3px 10px; border-radius: 10px; border: 2px solid var(--brand, #6d5efc);
+  background: rgba(255, 255, 255, .97); font-family: inherit; font-weight: 800; line-height: 1.6;
+  outline: none; direction: rtl; box-shadow: 0 14px 30px -14px rgba(15, 23, 42, .5), 0 0 0 4px color-mix(in srgb, var(--brand, #6d5efc) 16%, transparent);
+  animation: clsxInlineIn .16s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes clsxInlineIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.clsx-tool.is-magic { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -10px rgba(236, 72, 153, .7); }
+.clsx-tool.is-magic.is-on { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; }
+
+/* اشتراک صفحه */
+.clsx-screen {
+  position: fixed; inset: 0; z-index: 2147481800; display: flex; flex-direction: column; gap: 10px;
+  padding: 14px clamp(10px, 3vw, 30px) calc(14px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(900px 500px at 50% 0%, #1e1b4b, #05070f 70%);
+  color: #fff; animation: clsxModalIn .2s ease-out both;
+}
+.clsx-screen[hidden] { display: none !important; }
+.clsx-screen-h { display: flex; align-items: center; gap: 10px; font-size: .9rem; flex: none; }
+.clsx-screen-h b { font-size: 1rem; }
+.clsx-screen-h span { flex: 1; opacity: .8; font-size: .8rem; }
+.clsx-screen-h .clsx-ic { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); color: #fff; }
+.clsx-screen-body { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.clsx-screen-body video { width: 100%; height: 100%; max-height: 100%; object-fit: contain; background: #000; border-radius: 16px; box-shadow: 0 30px 80px -40px #000; }
+.clsx-screen-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: .9rem; opacity: .85; pointer-events: none; }
+.clsx-screen-wait[hidden] { display: none !important; }
+
+/* داک باریک: کشویی */
+@media (max-width: 1120px) {
+  body.cls-inroom .clsx-grid { grid-template-columns: 78px minmax(0, 1fr); }
+  .clsx-only-narrow { display: inline-flex; }
+  body.cls-inroom .clsx-dock {
+    position: fixed; inset-inline-start: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    top: auto; height: min(74vh, 560px); width: min(360px, calc(100vw - 20px)); z-index: 30;
+    display: none; filter: drop-shadow(0 30px 50px rgba(2, 6, 23, .45));
+  }
+  body.clsx-dock-open .clsx-dock { display: flex; }
+  body.clsx-dock-open .clsx-dockpeople { max-height: 34%; }
+}
+@media (max-width: 720px) {
+  .clsx-vbtn { padding: 6px 8px; font-size: .7rem; }
+  .clsx-net { display: none; }
+  body.cls-inroom .clsx-rail { padding: 6px 4px; border-radius: 16px; }
+  body.cls-inroom .clsx-rail .clsx-tab { min-height: 50px; font-size: .58rem; padding: 7px 1px; }
+  body.cls-inroom .clsx-rail .clsx-tab .clsx-ticon { font-size: 17px; }
+  body.cls-inroom .clsx-app { padding: 6px 6px 8px; }
+  body.cls-inroom .clsx-grid { gap: 6px; grid-template-columns: 66px minmax(0, 1fr); }
+  body.cls-inroom .clsx-panes { padding: 8px; }
+  body.cls-inroom .clsx-slide-frame iframe { height: calc(100dvh - 330px); }
+  .clsx-titles h3 { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clsx-wb-inline, .clsx-screen { animation: none !important; }
+}
+
+.clsx-pill.is-hand { background: color-mix(in srgb, #f59e0b 18%, transparent); border-color: transparent; color: #b45309; font-weight: 700; }

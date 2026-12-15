@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="assets/v7.css?v=7.7">
 <link rel="stylesheet" href="assets/v8.css?v=1">
 <link rel="stylesheet" href="assets/modern-ux.css">
+<link rel="stylesheet" href="assets/v9.css?v=9.0">
 </head>
 <body data-grade="8" data-base="" data-subject="admin">
 <div id="readbar"></div>
@@ -423,8 +424,9 @@
          نمره‌های مستمر، کوئیز و پایانی را برای هر دانش‌آموز ثبت کن. این نمره‌ها در کارنامه و
          نمودارهای پیشرفت نمایش داده می‌شوند.
        </p>
-       <label class="hk-field"><span style="font-size:12px;font-weight:800">نام دانش‌آموز *</span>
-         <input id="admGrStudent" class="os-input" placeholder="نام دانش‌آموز" style="width:100%"></label>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">دانش‌آموز (از حساب‌های واقعی سایت) *</span>
+         <input id="admGrFilter" class="os-input" placeholder="🔍 جستجوی نام دانش‌آموز، پایه یا مدرسه…" style="width:100%;margin-bottom:6px" autocomplete="off">
+         <select id="admGrStudent" class="os-input" style="width:100%"><option value="">در حال گرفتن فهرست دانش‌آموزان…</option></select></label>
        <div class="grid-2" style="gap:8px">
          <label class="hk-field"><span style="font-size:12px;font-weight:800">درس</span>
            <select id="admGrSubject" class="os-input" style="width:100%">
@@ -443,7 +445,12 @@
          <label class="hk-field"><span style="font-size:12px;font-weight:800">توضیح</span>
            <input id="admGrComment" class="os-input" placeholder="اختیاری" style="width:100%"></label>
        </div>
-       <button class="os-btn os-btn-primary" id="admGrSave" style="margin-top:8px">ثبت نمره</button>
+       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+         <button class="os-btn os-btn-primary" id="admGrSave">ثبت نمره</button>
+         <button class="os-btn" id="admGrCancel" style="display:none">انصراف از ویرایش</button>
+         <span id="admGrEditHint" style="font-size:12px;color:var(--brand);font-weight:700"></span>
+       </div>
+       <div id="admGrStatus" style="font-size:12.5px;font-weight:700;margin-top:6px;min-height:18px"></div>
      </div>
 
      <div class="adm-card">
@@ -468,7 +475,12 @@
    </div>
 
    <div class="adm-card" style="margin-top:14px">
-     <h3 style="margin:0 0 8px">📊 نمرات ثبت‌شده</h3>
+     <h3 style="margin:0 0 8px">📊 نمرات ثبت‌شده <small id="admGrCount" style="font-weight:600;color:var(--muted)"></small></h3>
+     <p style="font-size:12px;color:var(--muted);line-height:1.9;margin:0 0 10px">هر نمره‌ای که این‌جا ثبت یا ویرایش شود همان لحظه در «نمرات من» و «کارنامه» دانش‌آموز دیده می‌شود. با ✎ ویرایش و با 🗑 حذف مدیریتش کن.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+       <input id="admGrSearch" class="os-input" placeholder="🔍 جستجو در نمرات (نام، درس، نوع، توضیح)…" style="flex:1;min-width:200px" autocomplete="off">
+       <select id="admGrSubFilter" class="os-input" style="min-width:150px"><option value="">همهٔ درس‌ها</option></select>
+     </div>
      <div id="admGradesTable" style="overflow:auto"></div>
    </div>
 
@@ -1083,7 +1095,7 @@
   <script src="assets/os.js?v=7.7" defer></script>
 <script src="assets/owner-admins.js?v=2.0" defer></script>
 <script src="assets/owner-coowners.js?v=1.0" defer></script>
-<script src="assets/admin-coowners.js?v=1.0" defer></script>
+<script src="assets/admin-coowners.js?v=9.0" defer></script>
 <script src="assets/admin-exams.js?v=1.0" defer></script>
 <script src="assets/admin-modules.js?v=1.0" defer></script>
 </body>

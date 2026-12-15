@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assets/os.css?v=7.7">
   <link rel="stylesheet" href="assets/v7.css?v=7.7">
 <link rel="stylesheet" href="assets/v8.css?v=1">
+<link rel="stylesheet" href="assets/v9.css?v=9.0">
 </head>
 <body data-base="" data-grade="8">
 
@@ -87,6 +88,8 @@
         <button class="ow-tab" data-tab="ai" role="tab" aria-selected="false">۹ · هوش مصنوعی</button>
         <button class="ow-tab" data-tab="admins" role="tab" aria-selected="false">۱۰ · ادمین‌ها و تگ‌ها</button>
         <button class="ow-tab" data-tab="coowners" role="tab" aria-selected="false">۱۱ · مالکان همکار ♛</button>
+                <button class="ow-tab" data-tab="classops" role="tab" aria-selected="false">۱۲ · کلاس مجازی و کدها</button>
+        <button class="ow-tab" data-tab="notify" role="tab" aria-selected="false">۱۳ · اعلان و پیام سراسری</button>
       </div>
 
       <!-- ---------- ۱. ساخت جزوه ---------- -->
@@ -450,6 +453,137 @@
         </div>
       </div>
 
+      <!-- ---------- ۱۲. کلاس مجازی و کدهای همکاران ---------- -->
+      <div class="ow-pane" data-pane="classops" data-on="0" role="tabpanel">
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>🎓 کلاس مجازی، کدهای همکاران و ناظم</h3>
+          <p class="ow-note">
+            هر کاربری که یکی از کدهای زیر را وارد کند (در «کلاس مجازی» یا هنگام ثبت‌نام/پروفایل) همان لحظه نقش خودش را می‌گیرد:
+            <b>کد دبیر → دبیر</b>، <b>کد ناظم → ناظم</b>، <b>کد عمومی همکاران → نقش انتخابی (دبیر/ناظم)</b>.
+            بزرگی و کوچکی حروف مهم نیست. کدها را فقط به همکاران مدرسه بده.
+          </p>
+          <div class="ow-row" style="margin-top:10px">
+            <label class="ow-f">
+              <span>کد عمومی همکاران (پیش‌فرض: RAHNAMA-HAMKARAN)</span>
+              <input type="text" id="owClsStaff" dir="ltr" placeholder="RAHNAMA-HAMKARAN" autocomplete="off">
+            </label>
+            <label class="ow-f">
+              <span>کد دبیران (نقش دبیر می‌دهد)</span>
+              <input type="text" id="owClsTeach" dir="ltr" placeholder="مثلاً DABIR-4021" autocomplete="off">
+            </label>
+            <label class="ow-f">
+              <span>کد ناظمان (نقش ناظم می‌دهد)</span>
+              <input type="text" id="owClsDeputy" dir="ltr" placeholder="مثلاً NAZEM-8877" autocomplete="off">
+            </label>
+          </div>
+          <div class="ow-acts" style="margin-top:4px">
+            <button type="button" class="ow-btn" id="owClsGenStaff">🎲 کد تصادفی همکاران</button>
+            <button type="button" class="ow-btn" id="owClsGenTeach">🎲 کد تصادفی دبیر</button>
+            <button type="button" class="ow-btn" id="owClsGenDeputy">🎲 کد تصادفی ناظم</button>
+          </div>
+        </div>
+
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>⚙️ تنظیمات جلسهٔ کلاس</h3>
+          <div class="ow-row">
+            <label class="ow-f">
+              <span>مدت پیش‌فرض هر جلسه (دقیقه، ۱۵ تا ۲۴۰)</span>
+              <input type="number" id="owClsMinutes" min="15" max="240" step="5" dir="ltr" placeholder="60">
+            </label>
+            <label class="ow-f" style="display:flex;align-items:center;gap:8px;padding-top:22px">
+              <input type="checkbox" id="owClsWbOpen" style="width:18px;height:18px">
+              <span>دانش‌آموزان هم روی وایت‌برد بکشند (پیش‌فرض)</span>
+            </label>
+          </div>
+          <div class="ow-acts" style="margin-top:8px">
+            <button type="button" class="ow-btn primary" id="owClsSave">ذخیرهٔ کدها و تنظیمات کلاس</button>
+            <a class="ow-btn" href="class.html" target="_blank" rel="noopener">بازکردن کلاس مجازی</a>
+          </div>
+          <div id="owClsMsg" class="ow-msg" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>🔑 راهنمای سریع کدها</h3>
+          <p class="ow-note" id="owClsState">در حال بارگذاری وضعیت کدها…</p>
+          <ul style="font-size:.86rem;line-height:2.1;padding-inline-start:18px;margin:6px 0 0">
+            <li>دانش‌آموز با «کد کلاس» (مثل <span dir="ltr">A7K2QP</span>) وارد جلسه می‌شود؛ این کدها فقط برای کارکنان است.</li>
+            <li>کاربر دانش‌آموز اگر در صفحهٔ کلاس روی «تغییر نقش» بزند و کد دبیر/ناظم را وارد کند، همان حسابش ارتقا می‌یابد و پروفایل تازه‌ای ساخته نمی‌شود.</li>
+            <li>در کلاس، دبیر و ناظم هر دو می‌توانند تخته بکشند، PDF بگذارند، نظرسنجی بسازند و کلاس را مدیریت کنند.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ---------- ۱۳. اعلان و پیام سراسری ---------- -->
+      <div class="ow-pane" data-pane="notify" data-on="0" role="tabpanel">
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>📣 اعلامیهٔ بالای سایت</h3>
+          <p class="ow-note">این نوار در بالای همهٔ صفحه‌های سایت به همهٔ کاربران نشان داده می‌شود.</p>
+          <div class="ow-row" style="margin-top:8px">
+            <label class="ow-f" style="flex:1;min-width:220px">
+              <span>متن اعلامیه</span>
+              <input type="text" id="owAnnText" maxlength="180" placeholder="مثلاً: آزمون جامع هفتهٔ آینده برگزار می‌شود">
+            </label>
+            <label class="ow-f">
+              <span>نوع</span>
+              <select id="owAnnLevel">
+                <option value="info">اطلاع‌رسانی (آبی)</option>
+                <option value="warn">هشدار (نارنجی)</option>
+                <option value="ok">خبر خوب (سبز)</option>
+              </select>
+            </label>
+            <label class="ow-f" style="display:flex;align-items:center;gap:8px;padding-top:22px">
+              <input type="checkbox" id="owAnnActive" style="width:18px;height:18px">
+              <span>نمایش داده شود</span>
+            </label>
+          </div>
+          <div class="ow-acts" style="margin-top:8px">
+            <button type="button" class="ow-btn primary" id="owAnnSave">ذخیره و انتشار اعلامیه</button>
+            <button type="button" class="ow-btn" id="owAnnClear">خاموش کردن اعلامیه</button>
+          </div>
+          <div id="owAnnMsg" class="ow-msg" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>✉️ پیام مستقیم به کاربران (صندوق پیام)</h3>
+          <p class="ow-note">پیام در صندوق پیام‌های کاربران مقصد می‌نشیند.</p>
+          <div class="ow-row" style="margin-top:8px">
+            <label class="ow-f">
+              <span>عنوان</span>
+              <input type="text" id="owBcTitle" maxlength="80" placeholder="پیام مدیر">
+            </label>
+            <label class="ow-f" style="flex:1;min-width:220px">
+              <span>متن پیام</span>
+              <input type="text" id="owBcText" maxlength="400" placeholder="متن پیام…">
+            </label>
+            <label class="ow-f">
+              <span>مخاطب</span>
+              <select id="owBcAud">
+                <option value="all">همهٔ کاربران</option>
+                <option value="students">دانش‌آموزان</option>
+                <option value="teachers">دبیران و ناظمان</option>
+              </select>
+            </label>
+          </div>
+          <div class="ow-acts" style="margin-top:8px">
+            <button type="button" class="ow-btn primary" id="owBcSend">ارسال پیام</button>
+          </div>
+          <div id="owBcMsg" class="ow-msg" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>⚡ گزینه‌های سریع سایت</h3>
+          <div class="ow-row" style="margin-top:6px">
+            <label class="ow-f" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="owOptReg" style="width:18px;height:18px"><span>ثبت‌نام کاربران باز باشد</span></label>
+            <label class="ow-f" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="owOptMaint" style="width:18px;height:18px"><span>حالت تعمیر / به‌زودی</span></label>
+            <label class="ow-f" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="owOptAi" style="width:18px;height:18px"><span>دستیار هوشمند روشن باشد</span></label>
+          </div>
+          <div class="ow-acts" style="margin-top:8px">
+            <button type="button" class="ow-btn primary" id="owOptSave">ذخیرهٔ گزینه‌ها</button>
+          </div>
+          <div id="owOptMsg" class="ow-msg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
     </section>
   </div>
 </main>
@@ -472,6 +606,7 @@
   <script src="assets/bundle.min.js?v=27.0" defer></script>
   <script src="assets/owner.js?v=15.1" defer></script>
   <script src="assets/owner-panels.js?v=1.1" defer></script>
+  <script src="assets/owner-class.js?v=9.0" defer></script>
   <script src="assets/owner-admins.js?v=2.0" defer></script>
   <script src="assets/owner-coowners.js?v=1.0" defer></script>
 <script src="assets/ux-guard.js?v=24.0" defer></script>

@@ -21,7 +21,7 @@ import { handleOs } from "./os.js";
    حالت بدون سرور (اپ اندروید / فایل محلی) هم یکسان رفتار شود. */
 const OWNER_DEFAULT = "parham.savar92@gmail.com";
 const OWNER_PASSWORD_DEFAULT = "Parham2273";
-const VERSION = "8.0.0";
+const VERSION = "9.0.0";
 const ITER = 100000;               // سقف PBKDF2 در Workers
 const SESSION_MS = 30 * 864e5;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -420,6 +420,10 @@ const KV_SETS = {
 function planOf(seg) {
   if (seg[0] === "admin") return { kv: "heavy", all: true };
   if (seg[0] === "feed") return { kv: "social", all: false };
+  /* استودیوی دبیر و کارنامه: دفتر نمرات باید نام/پایه/شناسهٔ همهٔ دانش‌آموزان
+     را در دست داشته باشد تا نمره به حساب واقعی گره بخورد و در کارنامهٔ همان
+     دانش‌آموز بنشیند (پیش‌تر فقط کاربر جاری بارگذاری می‌شد و فهرست خالی بود). */
+  if (seg[0] === "teacher" || seg[0] === "student") return { kv: "light", all: true };
   /* پیام‌رسان مدرسه: فقط مجموعهٔ سبک «chat» را بارگذاری کن (school + پشتیبانی) */
   if (seg[0] === "messenger") return { kv: "chat", all: false };
   /* پشتیبانی آنلاین: هم پیام‌ها لازم است، هم فهرست کاربران (all) تا مالک
@@ -759,14 +763,22 @@ async function handleRegister(env, req, body) {
     if (dupNid) return err("با این کد ملی قبلاً حساب ساخته شده است؛ وارد شوید.", 409);
   }
   const staffCodeInput = String(body.staffCode || body.code || "").trim();
-  const staffCodeWant = String(settings.staffCode || env.STAFF_CODE || "rahnama-hamkaran").trim();
+  const staffCodeWant = String(settings.staffCode || env.STAFF_CODE || "rahnama-hamkaran").trim().toUpperCase();
+  const teachCodeWant = String(settings.teachCode || "").trim().toUpperCase();
+  const deputyCodeWant = String(settings.deputyCode || "").trim().toUpperCase();
+  const codeIn = staffCodeInput.toUpperCase();
   let assignedRole = isCoOwnerReg ? "owner" : "student";
   let assignedRoleFa = isCoOwnerReg ? "مالک همکار" : ROLE_FA_STUDENT;
   if (!isCoOwnerReg && ["teacher", "deputy"].includes(String(body.role).toLowerCase())) {
-    if (staffCodeInput !== staffCodeWant) {
+    const wantRoleReg = String(body.role).toLowerCase();
+    const okStaff = !!codeIn && (codeIn === staffCodeWant || (teachCodeWant && codeIn === teachCodeWant) || (deputyCodeWant && codeIn === deputyCodeWant));
+    if (!okStaff) {
       return err("برای نقش دبیر یا ناظم باید «کد همکاران» درست را وارد کنید.", 403);
     }
-    assignedRole = String(body.role).toLowerCase();
+    /* کد ناظم → ناظم، کد دبیر → دبیر؛ کد عمومی همکاران همان نقش انتخاب‌شده را می‌دهد */
+    if (deputyCodeWant && codeIn === deputyCodeWant) assignedRole = "deputy";
+    else if (teachCodeWant && codeIn === teachCodeWant) assignedRole = "teacher";
+    else assignedRole = wantRoleReg;
     assignedRoleFa = assignedRole === "teacher" ? "دبیر" : "ناظم";
   }
 
@@ -2766,65 +2778,61 @@ async function apiInner(req, env, url) {
   const meNow = (ctx.state.users || []).filter((x) => x.id === uid)[0] || null;
   const isStaffNow = !!(meNow && (meNow.isOwner || ["owner", "admin", "deputy", "teacher", "mobasser"].indexOf(meNow.role) > -1));
 
-  /* ── دفتر نمرات: خواندن و ثبت ─────────────────────────────────────── */
-  if (route === "teacher/grades/list" && method === "GET") {
-    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
-    const all = await kvDoc("grades:list", []);
-    /* دانش‌آموز فقط نمرات خودش را می‌بیند؛ کادر آموزشی همه را. */
-    const mineOnly = !isStaffNow;
-    const nameMe = String(meNow && meNow.name || "").trim();
-    const emailMe = String(meNow && meNow.email || "").trim().toLowerCase();
-    const rows = mineOnly
-      ? all.filter((g) => String(g.studentEmail || "").toLowerCase() === emailMe ||
-          (nameMe && String(g.studentName || "").trim() === nameMe))
-      : all;
-    return json({
-      grades: rows,
-      me: mineOnly ? { name: nameMe, email: emailMe } : null,
-      canWrite: isStaffNow
-    });
-  }
-
-  if (route === "teacher/grades/save" && method === "POST") {
-    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
-    if (!isStaffNow) return err("ثبت نمره فقط برای دبیر، ناظم و مدیر مجاز است.", 403);
-    const sName = String(body.studentName || "").trim().slice(0, 60);
-    if (!sName) return err("نام دانش‌آموز الزامی است.");
-    const rec = {
-      id: "gr-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-      studentName: sName,
-      studentEmail: String(body.studentEmail || "").trim().toLowerCase().slice(0, 120),
-      subject: String(body.subject || "ریاضی").slice(0, 40),
-      type: String(body.type || "مستمر").slice(0, 20),
-      score: Math.max(0, Math.min(20, +body.score || 0)),
-      maxScore: +body.maxScore || 20,
-      comment: String(body.comment || "").slice(0, 240),
-      teacherName: meNow.name || "دبیر",
-      createdAt: Date.now()
-    };
-    const all = await kvDoc("grades:list", []);
-    all.unshift(rec);
-    await kvSave("grades:list", all.slice(0, 2000));
-    await appendDoc(env.DB, "audit", [au("grade.save", rec.studentName, uid)], 900);
-    return json({ ok: true, record: rec });
-  }
-
-  if (route === "teacher/grades/delete" && method === "POST") {
-    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
-    if (!isStaffNow) return err("دسترسی ندارید.", 403);
-    const all = (await kvDoc("grades:list", [])).filter((g) => g.id !== body.id);
-    await kvSave("grades:list", all);
-    return json({ ok: true, total: all.length });
-  }
-
-  /* ── کارنامهٔ من: خلاصهٔ نمرات دانش‌آموز ───────────────────────────── */
-  if (route === "student/grades" && method === "GET") {
-    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
-    const all = await kvDoc("grades:list", []);
-    const nameMe = String(meNow && meNow.name || "").trim();
-    const emailMe = String(meNow && meNow.email || "").trim().toLowerCase();
-    const mine = all.filter((g) => String(g.studentEmail || "").toLowerCase() === emailMe ||
-      (nameMe && String(g.studentName || "").trim() === nameMe));
+  /* ── دفتر نمرات: خواندن، ثبت، ویرایش، حذف، فهرست دانش‌آموزان ───────────
+     هر نمره به حساب واقعی دانش‌آموز گره می‌خورد (studentId + studentEmail)
+     تا در کارنامهٔ او دقیقاً همان نمره ثبت شود. رکوردهای قدیمی که فقط نام
+     داشتند هنگام خواندن به حساب واقعی وصل و ذخیره می‌شوند. */
+  const gradeNormName = (s) => String(s || "").replace(/\u200c/g, " ").replace(/\s+/g, " ").trim();
+  const gradeNormEmail = (s) => String(s || "").trim().toLowerCase();
+  const gradeUsers = () => (ctx.state.users || []).filter(Boolean);
+  const gradeFindStudent = (rec) => {
+    const us = gradeUsers();
+    if (rec.studentId) { const u = us.filter((x) => x.id === rec.studentId)[0]; if (u) return u; }
+    const em = gradeNormEmail(rec.studentEmail);
+    if (em) { const u = us.filter((x) => gradeNormEmail(x.email) === em)[0]; if (u) return u; }
+    const nm = gradeNormName(rec.studentName);
+    if (nm) {
+      const hits = us.filter((x) => x.role === "student" && gradeNormName(x.name) === nm);
+      if (hits.length === 1) return hits[0];
+    }
+    return null;
+  };
+  const gradeLink = (g) => {
+    if (!g || typeof g !== "object") return g;
+    if (g.studentId) return g;
+    const u = gradeFindStudent(g);
+    if (u) {
+      g.studentId = u.id;
+      g.studentEmail = gradeNormEmail(u.email);
+      g.studentName = u.name || g.studentName;
+      if (u.grade) g.grade = String(u.grade);
+    }
+    return g;
+  };
+  const gradeIsMine = (g, u) => {
+    if (!g || !u) return false;
+    if (g.studentId) return g.studentId === u.id;
+    const em = gradeNormEmail(u.email);
+    if (g.studentEmail && em && gradeNormEmail(g.studentEmail) === em) return true;
+    /* سازگاری با نمره‌های قدیمیِ بدون شناسه: فقط اگر نام حساب یکتا باشد */
+    if (!g.studentId && !g.studentEmail) {
+      const nm = gradeNormName(u.name), gn = gradeNormName(g.studentName);
+      if (nm && nm === gn) {
+        const same = gradeUsers().filter((x) => x.role === "student" && gradeNormName(x.name) === gn);
+        if (same.length <= 1) return true;
+      }
+    }
+    return false;
+  };
+  const gradeReadAll = async () => {
+    let changed = false;
+    const all = (await kvDoc("grades:list", [])).filter((g) => g && typeof g === "object");
+    all.forEach((g) => { const before = g.studentId || ""; gradeLink(g); if ((g.studentId || "") !== before) changed = true; });
+    if (changed) await kvSave("grades:list", all.slice(0, 2000));
+    all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return all;
+  };
+  const gradeSummarize = (mine, meU) => {
     const bySub = {};
     mine.forEach((g) => {
       const k = g.subject || "عمومی";
@@ -2836,11 +2844,123 @@ async function apiInner(req, env, url) {
     const subjects = Object.keys(bySub).map((k) => ({
       subject: k, count: bySub[k].n,
       avg: +(bySub[k].sum / bySub[k].n).toFixed(2),
-      items: bySub[k].items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      items: bySub[k].items.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
     })).sort((a, b) => b.avg - a.avg);
-    const overall = mine.length
-      ? +(mine.reduce((a, g) => a + (+g.score || 0), 0) / mine.length).toFixed(2) : 0;
-    return json({ ok: true, name: nameMe, total: mine.length, overall, subjects, grades: mine });
+    const overall = mine.length ? +(mine.reduce((a, g) => a + (+g.score || 0), 0) / mine.length).toFixed(2) : 0;
+    return {
+      ok: true, name: String(meU && meU.name || ""), grade: String(meU && meU.grade || ""),
+      school: String(meU && meU.school || ""), city: String(meU && meU.city || ""),
+      total: mine.length, overall, subjects, grades: mine, updatedAt: Date.now()
+    };
+  };
+
+  /* ── فهرست دانش‌آموزان واقعی برای انتخاب در استودیوی دبیر ─────────────── */
+  if (route === "teacher/students" && method === "GET") {
+    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
+    if (!isStaffNow) return err("این بخش فقط برای کادر آموزشی است.", 403);
+    const rows = gradeUsers()
+      .filter((u) => u && !u.isOwner && String(u.role || "") === "student")
+      .map((u) => ({ id: u.id, name: u.name || "", grade: String(u.grade || ""), school: u.school || "", city: u.city || "", email: gradeNormEmail(u.email) }))
+      .sort((a, b) => String(a.grade).localeCompare(String(b.grade)) || String(a.name).localeCompare(String(b.name), "fa"));
+    return json({ students: rows, total: rows.length, canWrite: true });
+  }
+
+  /* ── دفتر نمرات: خواندن ─────────────────────────────────────────────── */
+  if (route === "teacher/grades/list" && method === "GET") {
+    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
+    const all = await gradeReadAll();
+    /* دانش‌آموز فقط نمرات خودش را می‌بیند؛ کادر آموزشی همه را. */
+    if (!isStaffNow) {
+      const rows = all.filter((g) => gradeIsMine(g, meNow));
+      return json({ grades: rows, me: { name: String(meNow && meNow.name || ""), email: gradeNormEmail(meNow && meNow.email) }, canWrite: false, total: rows.length });
+    }
+    const subjects = [];
+    all.forEach((g) => { if (g.subject && subjects.indexOf(g.subject) < 0) subjects.push(g.subject); });
+    return json({ grades: all, canWrite: true, subjects, total: all.length });
+  }
+
+  /* ── دفتر نمرات: ثبت تازه یا ویرایش نمرهٔ موجود ─────────────────────── */
+  if (route === "teacher/grades/save" && method === "POST") {
+    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
+    if (!isStaffNow) return err("ثبت نمره فقط برای دبیر، ناظم و مدیر مجاز است.", 403);
+    const all = await gradeReadAll();
+    const editId = String(body.id || "").trim();
+
+    /* دانش‌آموز: اول با شناسهٔ حساب (انتخاب از فهرست)، بعد ایمیل، بعد نام دقیق */
+    let stu = null;
+    const sidIn = String(body.studentId || "").trim();
+    if (sidIn) stu = gradeUsers().filter((x) => x.id === sidIn)[0] || null;
+    const emIn = gradeNormEmail(body.studentEmail);
+    if (!stu && emIn) stu = gradeUsers().filter((x) => gradeNormEmail(x.email) === emIn)[0] || null;
+    const nameIn = gradeNormName(body.studentName).slice(0, 60);
+    if (!stu && nameIn) {
+      const hits = gradeUsers().filter((x) => x.role === "student" && gradeNormName(x.name) === nameIn);
+      if (hits.length === 1) stu = hits[0];
+    }
+    if (editId) {
+      const old = all.filter((g) => g.id === editId)[0];
+      if (old && !stu && !sidIn && !emIn && !nameIn) stu = gradeFindStudent(old);
+    }
+    if (!stu && !sidIn && !emIn && !nameIn) return err("دانش‌آموز را از فهرست انتخاب کنید.");
+    if (!stu && sidIn) return err("این حساب دانش‌آموز پیدا نشد؛ صفحه را تازه کن و دوباره انتخاب کن.");
+    if (!stu && !nameIn && !emIn) return err("دانش‌آموزی با این مشخصات پیدا نشد.");
+
+    const maxScore = Math.max(1, Math.min(100, +body.maxScore || 20));
+    let sc = +body.score;
+    if (!isFinite(sc)) sc = 0;
+    sc = Math.max(0, Math.min(maxScore, Math.round(sc * 100) / 100));
+    const nowT = Date.now();
+    const patch = {
+      studentId: stu ? stu.id : "",
+      studentEmail: stu ? gradeNormEmail(stu.email) : emIn,
+      studentName: stu ? String(stu.name || nameIn) : (nameIn || String(body.studentName || "").trim().slice(0, 60)),
+      grade: stu ? String(stu.grade || "") : String(body.grade || "").slice(0, 4),
+      subject: String(body.subject || "ریاضی").slice(0, 40),
+      type: String(body.type || "مستمر").slice(0, 20),
+      score: sc,
+      maxScore: maxScore,
+      comment: String(body.comment || "").slice(0, 240),
+      updatedAt: nowT,
+      updatedBy: String(meNow && meNow.name || "دبیر")
+    };
+
+    if (editId) {
+      const idx = all.findIndex((g) => g && g.id === editId);
+      if (idx < 0) return err("این نمره پیدا نشد؛ ممکن است قبلاً حذف شده باشد.");
+      all[idx] = Object.assign({}, all[idx], patch);
+      await kvSave("grades:list", all.slice(0, 2000));
+      await appendDoc(env.DB, "audit", [au("grade.update", patch.studentName, uid)], 900);
+      return json({ ok: true, record: all[idx], action: "updated" });
+    }
+    const rec = Object.assign({
+      id: "gr-" + nowT + "-" + Math.floor(Math.random() * 1000),
+      teacherId: uid, teacherName: String(meNow && meNow.name || "دبیر"), createdAt: nowT
+    }, patch);
+    all.unshift(rec);
+    await kvSave("grades:list", all.slice(0, 2000));
+    await appendDoc(env.DB, "audit", [au("grade.save", rec.studentName, uid)], 900);
+    return json({ ok: true, record: rec, action: "created" });
+  }
+
+  /* ── دفتر نمرات: حذف (یکی یا چندتایی) ───────────────────────────────── */
+  if (route === "teacher/grades/delete" && method === "POST") {
+    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
+    if (!isStaffNow) return err("دسترسی ندارید.", 403);
+    const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map((x) => String(x || "")).filter(Boolean);
+    if (!ids.length) return err("شناسهٔ نمره مشخص نشده است.");
+    const before = await kvDoc("grades:list", []);
+    const all = before.filter((g) => g && ids.indexOf(String(g.id)) < 0);
+    await kvSave("grades:list", all);
+    await appendDoc(env.DB, "audit", [au("grade.delete", ids.length + " مورد", uid)], 900);
+    return json({ ok: true, total: all.length, removed: before.length - all.length });
+  }
+
+  /* ── کارنامهٔ من: خلاصهٔ نمرات دانش‌آموز ───────────────────────────── */
+  if (route === "student/grades" && method === "GET") {
+    if (!uid) return err("ابتدا وارد حساب شوید.", 401);
+    const all = await gradeReadAll();
+    const mine = all.filter((g) => gradeIsMine(g, meNow));
+    return json(gradeSummarize(mine, meNow));
   }
 
   /* ── تکالیف ──────────────────────────────────────────────────────── */

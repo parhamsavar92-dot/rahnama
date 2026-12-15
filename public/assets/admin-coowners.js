@@ -187,24 +187,108 @@
     });
   }
 
-  /* ------------------- استودیوی دبیر ------------------- */
-  function loadTeacherHub() {
-    var gHost = $("#admGradesTable");
-    if (gHost) {
-      api("/api/teacher/grades/list").then(function (j) {
-        var gr = (j && j.grades) || [];
-        if (!gr.length) {
-          gHost.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px">هنوز نمره‌ای ثبت نشده است.</div>';
-          return;
-        }
-        gHost.innerHTML = '<table class="os-table"><thead><tr><th>دانش‌آموز</th><th>درس</th><th>نوع</th><th>نمره</th><th>توضیح</th><th>دبیر</th><th>تاریخ ثبت</th></tr></thead><tbody>' +
-          gr.map(function (g) {
-            return '<tr><td><b>' + esc(g.studentName) + '</b></td><td>' + esc(g.subject) + '</td><td>' + esc(g.type) + '</td>' +
-              '<td><b style="color:var(--brand);font-size:14px">' + fa(g.score) + '</b> <small>/ ' + fa(g.maxScore || 20) + '</small></td>' +
-              '<td>' + esc(g.comment || "—") + '</td><td>' + esc(g.teacherName || "دبیر") + '</td><td>' + fdate(g.createdAt) + '</td></tr>';
-          }).join("") + '</tbody></table>';
-      });
+  /* ------------------- استودیوی دبیر (نسخهٔ ۹: نمره‌های واقعی، ویرایش و حذف) ------------------- */
+  var TS = { students: null, grades: [], editId: "" };
+  var TS_GR_FA = { "7": "هفتم", "8": "هشتم", "9": "نهم" };
+  function tsAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
+
+  function tsFillStudents() {
+    var sel = $("#admGrStudent"); if (!sel) return;
+    var q = (($("#admGrFilter") && $("#admGrFilter").value) || "").trim().toLowerCase();
+    var cur = sel.value;
+    var list = (TS.students || []).filter(function (s) {
+      if (!q) return true;
+      var hay = ((s.name || "") + " " + (TS_GR_FA[s.grade] || s.grade || "") + " " + (s.school || "") + " " + (s.email || "")).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if (TS.editId && cur) {
+      /* در حال ویرایش: گزینهٔ همان نمره حتی اگر با جستجو فیلتر شده باشد بماند */
+      if (!list.some(function (s) { return s.id === cur; })) {
+        var curS = (TS.students || []).filter(function (s) { return s.id === cur; })[0];
+        if (curS) list = [curS].concat(list);
+      }
     }
+    sel.innerHTML = list.length
+      ? list.map(function (s) {
+        return '<option value="' + tsAttr(s.id) + '">' + esc(s.name) + " — پایهٔ " + (TS_GR_FA[s.grade] || s.grade || "—") + (s.school ? " · " + esc(s.school) : "") + "</option>";
+      }).join("")
+      : '<option value="">' + ((TS.students && TS.students.length) ? "دانش‌آموزی با این جستجو پیدا نشد" : "هنوز حساب دانش‌آموزی در سایت نیست") + "</option>";
+    if (cur && list.some(function (s) { return s.id === cur; })) sel.value = cur;
+  }
+
+  function tsLoadStudents() {
+    api("/api/teacher/students").then(function (j) {
+      if (j && j.error) { var sel0 = $("#admGrStudent"); if (sel0) sel0.innerHTML = '<option value="">' + esc(j.error) + "</option>"; return; }
+      TS.students = (j && j.students) || [];
+      tsFillStudents();
+    }).catch(function () {
+      var sel0 = $("#admGrStudent"); if (sel0) sel0.innerHTML = '<option value="">فهرست دانش‌آموزان در دسترس نیست</option>';
+    });
+  }
+
+  function tsRenderGrades() {
+    var gHost = $("#admGradesTable"); if (!gHost) return;
+    var q = (($("#admGrSearch") && $("#admGrSearch").value) || "").trim().toLowerCase();
+    var sub = ($("#admGrSubFilter") && $("#admGrSubFilter").value) || "";
+    var all = TS.grades || [];
+    var gr = all.filter(function (g) {
+      if (sub && g.subject !== sub) return false;
+      if (!q) return true;
+      return ((g.studentName || "") + " " + (g.subject || "") + " " + (g.type || "") + " " + (g.comment || "") + " " + (g.teacherName || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    var cnt = $("#admGrCount"); if (cnt) cnt.textContent = "(" + fa(all.length) + " نمره)";
+    if (!gr.length) {
+      gHost.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px">' +
+        (all.length ? "چیزی با این جستجو پیدا نشد." : "هنوز نمره‌ای ثبت نشده است. از فرم بالا اولین نمره را ثبت کن.") + "</div>";
+      return;
+    }
+    gHost.innerHTML = '<table class="os-table"><thead><tr><th>دانش‌آموز</th><th>درس</th><th>نوع</th><th>نمره</th><th>توضیح</th><th>دبیر</th><th>تاریخ ثبت</th><th>مدیریت</th></tr></thead><tbody>' +
+      gr.map(function (g) {
+        var linked = !!g.studentId;
+        var scoreNum = +g.score || 0, mx = +g.maxScore || 20;
+        var col = scoreNum >= 17 ? "#16a34a" : (scoreNum >= 10 ? "var(--brand)" : "#dc2626");
+        return '<tr data-gid="' + tsAttr(g.id) + '"><td><b>' + esc(g.studentName) + "</b> " +
+          (linked ? '<small title="به حساب دانش‌آموز وصل است و در کارنامهٔ او دیده می‌شود" style="color:#16a34a">✓</small>' : '<small title="به حساب دانش‌آموز وصل نیست؛ نام را در پروفایل دقیقاً یکی کن" style="color:#d97706">⚠</small>') +
+          "</td><td>" + esc(g.subject) + "</td><td>" + esc(g.type) + "</td>" +
+          '<td><b style="color:' + col + ';font-size:14px">' + fa(scoreNum) + "</b> <small>/ " + fa(mx) + "</small></td>" +
+          "<td>" + esc(g.comment || "—") + "</td><td>" + esc(g.teacherName || "دبیر") + "</td><td>" + fdate(g.createdAt) +
+          (g.updatedAt ? ' <small title="ویرایش‌شده در ' + tsAttr(fdate(g.updatedAt)) + '" style="color:var(--brand)">✎</small>' : "") + "</td>" +
+          '<td style="white-space:nowrap"><button class="os-btn" data-gedit="' + tsAttr(g.id) + '" title="ویرایش این نمره" style="padding:4px 9px">✎ ویرایش</button> ' +
+          '<button class="os-btn" data-gdel="' + tsAttr(g.id) + '" title="حذف این نمره" style="padding:4px 9px;color:#b91c1c;border-color:#fecaca">🗑 حذف</button></td></tr>';
+      }).join("") + "</tbody></table>";
+  }
+
+  function tsSetSelect(sel, val) {
+    if (!sel) return;
+    val = String(val || "");
+    var ok = false;
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === val) { ok = true; break; }
+    if (!ok && val) {
+      var o = document.createElement("option");
+      o.value = val; o.textContent = val;
+      sel.appendChild(o);
+    }
+    sel.value = val;
+  }
+
+  function loadTeacherHub() {
+    tsLoadStudents();
+    api("/api/teacher/grades/list").then(function (j) {
+      if (j && j.error) {
+        var gh = $("#admGradesTable"); if (gh) gh.innerHTML = '<div style="color:#b91c1c;font-size:12px;padding:8px">' + esc(j.error) + "</div>";
+      } else {
+        TS.grades = (j && j.grades) || [];
+        var sf = $("#admGrSubFilter");
+        if (sf) {
+          var cur = sf.value, subs = (j && j.subjects) || [];
+          sf.innerHTML = '<option value="">همهٔ درس‌ها</option>' + subs.map(function (s) { return '<option value="' + tsAttr(s) + '">' + esc(s) + "</option>"; }).join("");
+          if (cur && subs.indexOf(cur) >= 0) sf.value = cur;
+        }
+        tsRenderGrades();
+      }
+    }).catch(function () {
+      var gh = $("#admGradesTable"); if (gh) gh.innerHTML = '<div style="color:#b91c1c;font-size:12px;padding:8px">فهرست نمرات گرفته نشد؛ اتصال را بررسی کن.</div>';
+    });
     var hHost = $("#admHwTable");
     if (hHost) {
       api("/api/teacher/homework/list").then(function (j) {
@@ -222,22 +306,80 @@
     }
   }
 
+  function resetGradeForm() {
+    TS.editId = "";
+    var b = $("#admGrSave"); if (b) b.textContent = "ثبت نمره";
+    var c = $("#admGrCancel"); if (c) c.style.display = "none";
+    var cm = $("#admGrComment"); if (cm) cm.value = "";
+    var h = $("#admGrEditHint"); if (h) h.textContent = "";
+    var f = $("#admGrFilter"); if (f && f.value) { f.value = ""; tsFillStudents(); }
+  }
+
+  function editGrade(id) {
+    var g = (TS.grades || []).filter(function (x) { return x.id === id; })[0];
+    if (!g) { alert("این نمره پیدا نشد؛ فهرست را تازه کن."); return; }
+    TS.editId = id;
+    if ($("#admGrSubject")) tsSetSelect($("#admGrSubject"), g.subject || "ریاضی");
+    if ($("#admGrType")) tsSetSelect($("#admGrType"), g.type || "مستمر");
+    if ($("#admGrScore")) $("#admGrScore").value = g.score;
+    if ($("#admGrComment")) $("#admGrComment").value = g.comment || "";
+    if ($("#admGrFilter")) $("#admGrFilter").value = "";
+    if (TS.students && g.studentId) {
+      var sel = $("#admGrStudent");
+      if (sel && !Array.prototype.some.call(sel.options, function (o) { return o.value === g.studentId; })) {
+        var s0 = TS.students.filter(function (s) { return s.id === g.studentId; })[0];
+        if (s0) { var op = document.createElement("option"); op.value = s0.id; op.textContent = s0.name + " — پایهٔ " + (TS_GR_FA[s0.grade] || s0.grade || "—"); sel.appendChild(op); }
+      }
+      tsFillStudents();
+      if (sel) sel.value = g.studentId;
+    }
+    var b = $("#admGrSave"); if (b) b.textContent = "💾 ذخیرهٔ ویرایش";
+    var c = $("#admGrCancel"); if (c) c.style.display = "";
+    var h = $("#admGrEditHint"); if (h) h.textContent = "✎ در حال ویرایش نمرهٔ «" + g.studentName + "» — " + g.subject + " (" + g.type + ")";
+    var st = $("#admGrStatus"); if (st) st.textContent = "";
+    try { var sc = $("#admGrScore"); if (sc) { sc.focus(); if (sc.select) sc.select(); } } catch (e) { }
+  }
+
+  function deleteGrade(id) {
+    var g = (TS.grades || []).filter(function (x) { return x.id === id; })[0];
+    var label = g ? ("نمرهٔ «" + g.studentName + " — " + g.subject + " (" + g.type + ") " + g.score + "»") : "این نمره";
+    if (!confirm(label + " برای همیشه حذف شود؟ این نمره از کارنامهٔ دانش‌آموز هم پاک می‌شود.")) return;
+    api("/api/teacher/grades/delete", { method: "POST", body: JSON.stringify({ id: id }) }).then(function (j) {
+      if (j && j.error) { alert(j.error); return; }
+      if (TS.editId === id) resetGradeForm();
+      loadTeacherHub();
+      var st = $("#admGrStatus"); if (st) { st.style.color = "#047857"; st.textContent = "نمره حذف شد ✓"; setTimeout(function () { if (st.textContent.indexOf("حذف شد") >= 0) st.textContent = ""; }, 4000); }
+    }).catch(function () { alert("حذف انجام نشد؛ اتصال را بررسی کن."); });
+  }
+
   function saveGrade() {
-    var st = ($("#admGrStudent") && $("#admGrStudent").value || "").trim();
+    var sel = $("#admGrStudent");
+    var sid = sel ? sel.value : "";
     var sub = ($("#admGrSubject") && $("#admGrSubject").value || "ریاضی");
     var ty = ($("#admGrType") && $("#admGrType").value || "مستمر");
-    var sc = parseFloat(($("#admGrScore") && $("#admGrScore").value || "0"));
+    var scRaw = ($("#admGrScore") && $("#admGrScore").value || "").trim();
+    var sc = parseFloat(scRaw.replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }));
     var cm = ($("#admGrComment") && $("#admGrComment").value || "").trim();
-    if (!st) { alert("نام دانش‌آموز الزامی است."); return; }
-    api("/api/teacher/grades/save", {
-      method: "POST",
-      body: JSON.stringify({ studentName: st, subject: sub, type: ty, score: sc, comment: cm })
-    }).then(function (j) {
-      if (j && j.error) { alert(j.error); return; }
-      if ($("#admGrStudent")) $("#admGrStudent").value = "";
-      if ($("#admGrComment")) $("#admGrComment").value = "";
+    var st = $("#admGrStatus");
+    if (!TS.editId && !sid) { alert("اول دانش‌آموز را از فهرست انتخاب کن (یا نامش را در کادر جستجو بنویس)."); return; }
+    if (!isFinite(sc) || sc < 0 || sc > 20) { alert("نمره باید عددی بین ۰ تا ۲۰ باشد."); return; }
+    var payload = { subject: sub, type: ty, score: sc, maxScore: 20, comment: cm };
+    if (sid) payload.studentId = sid;
+    if (TS.editId) payload.id = TS.editId;
+    if (st) { st.style.color = "var(--muted)"; st.textContent = "در حال ذخیره…"; }
+    var wasEdit = !!TS.editId;
+    api("/api/teacher/grades/save", { method: "POST", body: JSON.stringify(payload) }).then(function (j) {
+      if (j && j.error) { if (st) { st.style.color = "#b91c1c"; st.textContent = j.error; } else alert(j.error); return; }
+      resetGradeForm();
       loadTeacherHub();
-    });
+      if (st) {
+        st.style.color = "#047857";
+        st.textContent = wasEdit
+          ? "نمره ویرایش شد ✓ — کارنامهٔ دانش‌آموز همان لحظه به‌روز می‌شود."
+          : "نمره ثبت شد ✓ — همین حالا در کارنامهٔ «" + ((j.record && j.record.studentName) || "دانش‌آموز") + "» دیده می‌شود.";
+        setTimeout(function () { if (st.textContent.indexOf("✓") >= 0) st.textContent = ""; }, 5000);
+      }
+    }).catch(function () { if (st) { st.style.color = "#b91c1c"; st.textContent = "ذخیرهٔ نمره انجام نشد؛ اتصال را بررسی کن."; } });
   }
 
   function saveHomework() {
@@ -264,6 +406,21 @@
     var discIss = $("#admDiscIssue"); if (discIss) discIss.onclick = issueDiscipline;
     var discRel = $("#admDiscReload"); if (discRel) discRel.onclick = loadDiscipline;
     var grSave = $("#admGrSave"); if (grSave) grSave.onclick = saveGrade;
+    var grCancel = $("#admGrCancel"); if (grCancel) grCancel.onclick = resetGradeForm;
+    D.addEventListener("click", function (e) {
+      var ed = e.target && e.target.closest ? e.target.closest("[data-gedit]") : null;
+      if (ed) { editGrade(ed.getAttribute("data-gedit")); return; }
+      var dl = e.target && e.target.closest ? e.target.closest("[data-gdel]") : null;
+      if (dl) { deleteGrade(dl.getAttribute("data-gdel")); return; }
+    });
+    D.addEventListener("input", function (e) {
+      if (!e.target || !e.target.id) return;
+      if (e.target.id === "admGrSearch") tsRenderGrades();
+      if (e.target.id === "admGrFilter") tsFillStudents();
+    });
+    D.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "admGrSubFilter") tsRenderGrades();
+    });
     var hwSave = $("#admHwSave"); if (hwSave) hwSave.onclick = saveHomework;
 
     D.addEventListener("click", function (e) {
