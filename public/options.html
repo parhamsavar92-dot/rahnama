@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>گزینه‌های سایت — تنظیم رهنما به سلیقهٔ خودت | رهنما</title>
+<meta name="description" content="تنظیمات کامل رهنما: اندازهٔ متن، قلم، رنگ لهجه، حالت تمرکز، خط‌کش خواندن، شبِ خودکار، رقم‌های فارسی، صدای کلیک، اعلان مرورگر و پیش‌تنظیم‌های آماده — همه روی همین دستگاه ذخیره می‌شود.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/prefs.css?v=26.0">
+<link rel="stylesheet" href="assets/print.css?v=24.0" media="print">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ر</span>
+      <span class="brand-text">رهنما<small>گزینه‌های سایت</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a href="tools.html">مرکز ابزارها</a>
+      <a href="dashboard.html">داشبورد</a>
+      <a href="tweaker.html">توییکر</a>
+      <a href="download.html">دانلود</a>
+    </nav>
+    <button class="icon-btn" data-theme-toggle aria-label="روشن/تیره"></button>
+  </div>
+</header>
+
+<main class="wrap" style="padding-block:26px 44px">
+
+  <div class="section-head">
+    <span class="ow-badge">شخصی‌سازی کامل</span>
+    <h1 style="margin:8px 0 6px;font-size:clamp(1.4rem,3.4vw,2rem)">سایت را به سلیقهٔ خودت دربیار</h1>
+    <p class="ow-note" style="max-width:76ch">
+      هر تغییری همین‌جا زنده روی صفحه اعمال می‌شود و روی همین دستگاه ذخیره می‌ماند.
+      هیچ داده‌ای به سرور فرستاده نمی‌شود. میان‌بُر باز کردن این صفحه در همه‌جای سایت:
+      <b>Alt + P</b>
+    </p>
+  </div>
+
+  <div class="ow-kpis" id="opKpis" style="margin-bottom:14px"></div>
+
+  <section class="ow-card" style="margin-bottom:14px">
+    <h2 style="margin:0 0 4px;font-size:1.05rem">پیش‌تنظیم‌های آماده</h2>
+    <p class="ow-note" style="margin:0 0 12px">یک کلیک، و همهٔ گزینه‌ها با هم تنظیم می‌شوند.</p>
+    <div class="op-presets" id="opPresets"></div>
+  </section>
+
+  <div class="op-wrap" id="opGroups"></div>
+
+  <section class="ow-card" style="margin-top:16px">
+    <h2 style="margin:0 0 4px;font-size:1.05rem">پیش‌نمایش زنده</h2>
+    <p class="ow-note" style="margin:0 0 10px">این کادر با انتخاب‌های تو تغییر می‌کند — قبل از ترک کردن صفحه امتحانش کن.</p>
+    <div class="op-preview">
+      <h3 style="margin:0">فصل ۳: سفر آب در طبیعت</h3>
+      <p>
+        آب در طبیعت سه حالت دارد: جامد، مایع و گاز. با گرم شدن، مولکول‌ها انرژی می‌گیرند و
+        از هم دور می‌شوند؛ همین است که یخ به آب و آب به بخار تبدیل می‌شود. عدد ۱۲۳۴ و
+        نمونهٔ فرمول: <span dir="ltr">H₂O</span>.
+      </p>
+      <p class="ow-note">این خط با ارتفاع خط و اندازهٔ متنِ انتخابیِ تو نمایش داده می‌شود.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="ow-btn ow-btn-primary ow-btn-sm">دکمهٔ اصلی</button>
+        <button type="button" class="ow-btn ow-btn-sm">دکمهٔ معمولی</button>
+        <span class="ow-badge">نشان</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ow-card" style="margin-top:16px">
+    <h2 style="margin:0 0 10px;font-size:1.05rem">پشتیبان‌گیری و بازنشانی</h2>
+    <div class="op-io">
+      <textarea id="opJSON" spellcheck="false" aria-label="تنظیمات به شکل JSON"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="ow-btn ow-btn-sm ow-btn-primary" id="opRead">خواندن از تنظیمات فعلی</button>
+        <button type="button" class="ow-btn ow-btn-sm" id="opWrite">اعمال متن بالا</button>
+        <button type="button" class="ow-btn ow-btn-sm" id="opCopy">رونوشت</button>
+        <button type="button" class="ow-btn ow-btn-sm" id="opDown">دانلود پشتیبان</button>
+        <button type="button" class="ow-btn ow-btn-sm" id="opReset" style="margin-inline-start:auto;color:#dc2626">بازنشانی به پیش‌فرض</button>
+      </div>
+      <p class="ow-note" id="opMsg" role="status" style="min-height:1.4em"></p>
+    </div>
+  </section>
+
+  <section class="ow-card" style="margin-top:16px">
+    <h2 style="margin:0 0 8px;font-size:1.05rem">میان‌بُرهای صفحه‌کلید</h2>
+    <p class="ow-note" style="margin:0">
+      <b>Alt + P</b> این صفحه · <b>Ctrl + K</b> جست‌وجوی ابزارها در مرکز ابزارها ·
+      <b>Alt + T</b> روشن/تیره کردن · <b>Alt + R</b> خط‌کش خواندن ·
+      <b>Alt + F</b> حالت تمرکز · <b>Esc</b> بستن پنجره‌های شناور
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>رهنما — گزینه‌های سایت</span>
+      <span>تنظیمات فقط روی همین مرورگر ذخیره می‌شود</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/prefs.js?v=26.0"></script>
+<script src="assets/options.js?v=26.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

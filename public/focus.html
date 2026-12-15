@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اتاق تمرکز | رهنما ۷</title>
+<meta name="description" content="پومودورو ساده و دقیق: ۲۵ دقیقه تمرکز، ۵ دقیقه استراحت، ثبت خودکار زمان مطالعه در پیشرفت.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<link rel="stylesheet" href="assets/theme-dark.css?v=2">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<style>
+  .fo-stage{display:grid;place-items:center;padding:10px 0 4px}
+  .fo-ring{position:relative;width:min(300px,74vw);aspect-ratio:1;display:grid;place-items:center}
+  .fo-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .fo-ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+  .fo-ring .bg{stroke:var(--surface-3)}
+  .fo-ring .fg{stroke:url(#foGrad);transition:stroke-dashoffset .45s linear}
+  .fo-time{font-size:clamp(38px,9vw,58px);font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .fo-phase{font-size:12px;font-weight:800;color:var(--brand);background:var(--accent-soft);padding:4px 12px;border-radius:999px;margin-top:2px}
+  .fo-phase.rest{color:var(--ok);background:var(--ok-bg)}
+  .fo-ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .fo-preset{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .fo-preset button{border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+  .fo-preset button[aria-pressed="true"]{background:var(--accent-soft);color:var(--brand);border-color:transparent}
+  .fo-task{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;background:var(--surface-2);font-size:13px}
+  .fo-task input{width:17px;height:17px;accent-color:var(--brand)}
+  .fo-task b{font-weight:600;flex:1;line-height:1.7}
+  .fo-task.done b{text-decoration:line-through;color:var(--muted)}
+  .fo-task button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
+  .fo-today{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .fo-today b{color:var(--text);font-size:16px;display:block}
+  body[data-focus="on"] .site-header,body[data-focus="on"] footer,body[data-focus="on"] .os-dock{opacity:.25;transition:opacity .3s}
+  body[data-focus="on"] .site-header:hover,body[data-focus="on"] footer:hover,body[data-focus="on"] .os-dock:hover{opacity:1}
+</style>
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="focus" data-grade="8">
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-text">رهنما<small>اتاق تمرکز</small></span></a>
+  <nav class="header-nav">
+    <a href="index.html">خانه</a><a href="hub.html">مرکز فرمان</a><a href="lab-plan.html">برنامه‌ریز</a>
+    <a href="insight.html">تحلیل</a><button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+  </nav>
+</div></header>
+
+<main class="os-wrap" style="padding-top:20px;padding-bottom:44px">
+  <div class="os-spread">
+    <div>
+      <span class="eyebrow">۲۵ دقیقه، فقط یک کار</span>
+      <h1 style="margin:6px 0 4px;font-size:clamp(22px,3.6vw,30px)">اتاق <span class="grad-text">تمرکز</span></h1>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">هر دور کامل، خودکار در پیشرفت و تحلیل یادگیری ثبت می‌شود — لازم نیست چیزی را دستی وارد کنی.</p>
+    </div>
+    <button class="os-status" data-os-status data-s="unknown" type="button"><i class="dot"></i><span>…</span></button>
+  </div>
+
+  <div class="os-grid-2" style="margin-top:16px">
+    <div class="os-card os-glow">
+      <div class="fo-stage">
+        <div class="fo-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs><linearGradient id="foGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6d5efc"/><stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient></defs>
+            <circle class="bg" cx="100" cy="100" r="88"/>
+            <circle class="fg" id="foArc" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0"/>
+          </svg>
+          <div style="text-align:center">
+            <div class="fo-time" id="foTime">۲۵:۰۰</div>
+            <div class="fo-phase" id="foPhase">تمرکز</div>
+          </div>
+        </div>
+      </div>
+      <div class="fo-ctrl">
+        <button class="os-btn os-btn-primary" id="foStart">شروع</button>
+        <button class="os-btn" id="foReset">از نو</button>
+        <button class="os-btn os-btn-ghost" id="foSkip">رد کردن مرحله</button>
+      </div>
+      <div class="fo-preset" id="foPreset">
+        <button data-w="25" aria-pressed="true">۲۵ دقیقه</button>
+        <button data-w="15" aria-pressed="false">۱۵ دقیقه</button>
+        <button data-w="50" aria-pressed="false">۵۰ دقیقه</button>
+      </div>
+      <div class="fo-today" style="justify-content:center;margin-top:16px">
+        <div><b id="foSessions">۰</b>دور امروز</div>
+        <div><b id="foMins">۰</b>دقیقهٔ ثبت‌شده</div>
+        <div><b id="foStreak">۰</b>روز پیوسته</div>
+      </div>
+    </div>
+
+    <div class="os-stack">
+      <div class="os-card">
+        <div class="os-card-head"><h3>فهرست کار امروز</h3><span class="os-chip" id="foTaskChip">۰ باز</span></div>
+        <div class="os-row" style="margin-bottom:10px">
+          <input class="os-input" id="foTaskInput" placeholder="مثلاً: فصل ۳ ریاضی را بخوانم" style="flex:1">
+          <button class="os-btn os-btn-sm os-btn-primary" id="foTaskAdd">افزودن</button>
+        </div>
+        <div class="os-stack" id="foTasks"></div>
+      </div>
+
+      <div class="os-card">
+        <div class="os-card-head"><h3>قانون‌های تمرکز</h3></div>
+        <ul class="ticks" style="font-size:12.5px;line-height:2;margin:0;padding-inline-start:18px">
+          <li>گوشی را روی حالت بی‌صدا و بیرون از دسترس بگذار.</li>
+          <li>در هر دور فقط یک کار؛ اگر کار دیگری به ذهنت آمد، در فهرست بنویس و برگرد.</li>
+          <li>استراحت کوتاه را جدی بگیر؛ همان است که دور بعد را ممکن می‌کند.</li>
+          <li>اگر تمرکزت پرید، دور را «از نو» بزن — ثبت زمان اشتباه بدتر از نبودنش است.</li>
+        </ul>
+        <div class="os-row os-mt">
+          <button class="os-btn os-btn-sm os-btn-ghost" id="foZen">حالت تمرکز (محو کردن منوها)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><div class="footer-bottom"><span>© <span data-year>۱۴۰۴</span> — رهنما</span><a href="hub.html">مرکز فرمان</a></div></div></footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = document, ST = "os:focus";
+  var WORK = 25, REST = 5;
+  var T = { phase: "work", left: WORK * 60, running: false, stamp: 0, sessions: 0, day: 0 };
+  var tick = null;
+
+  function fa(n) { return String(n == null ? "" : n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function txt(id, v) { var n = D.getElementById(id); if (n) n.textContent = v; }
+  function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function toast(m, k) { if (window.HKOS) HKOS.toast(m, k); }
+
+  /* بازیابی وضعیت */
+  var saved = ls(ST, null);
+  if (saved && saved.phase) {
+    T = Object.assign(T, saved);
+    if (T.running && T.stamp) {
+      var passed = Math.floor((Date.now() - T.stamp) / 1000);
+      T.left = Math.max(0, T.left - passed);
+      if (Date.now() - T.stamp > 4 * 3600e3) { T.running = false; T.left = WORK * 60; T.phase = "work"; }
+    }
+  }
+  if (T.day !== dayStart()) { T.sessions = 0; T.day = dayStart(); }
+  function persist() { T.stamp = T.running ? Date.now() : 0; save(ST, T); }
+
+  function mmss(s) {
+    var m = Math.floor(s / 60), x = s % 60;
+    return fa(("0" + m).slice(-2)) + ":" + fa(("0" + x).slice(-2));
+  }
+  function draw() {
+    txt("foTime", mmss(Math.max(0, T.left)));
+    var total = (T.phase === "work" ? WORK : REST) * 60;
+    var frac = 1 - Math.max(0, T.left) / total;
+    var arc = D.getElementById("foArc");
+    if (arc) arc.setAttribute("stroke-dashoffset", String(Math.round(553 * (1 - frac))));
+    var ph = D.getElementById("foPhase");
+    if (ph) { ph.textContent = T.phase === "work" ? "تمرکز" : "استراحت"; ph.className = "fo-phase" + (T.phase === "rest" ? " rest" : ""); }
+    var b = D.getElementById("foStart");
+    if (b) b.textContent = T.running ? "توقف" : (T.left === total ? "شروع" : "ادامه");
+    txt("foSessions", fa(T.sessions || 0));
+    paintLog();
+  }
+  function paintLog() {
+    var log = ls("g8:studyLog", []) || [];
+    var from = dayStart(), mins = 0, days = {};
+    log.forEach(function (e) {
+      var t = +(e && (e.at || e.t)) || 0;
+      var m = +(e && (e.minutes || e.min)) || 0;
+      if (t >= from) mins += m;
+      if (t) { var k = new Date(t).toISOString().slice(0, 10); days[k] = (days[k] || 0) + m; }
+    });
+    txt("foMins", fa(Math.round(mins)));
+    var st = 0, d = new Date();
+    for (var i = 0; i < 400; i++) {
+      var key = d.toISOString().slice(0, 10);
+      if ((days[key] || 0) > 0) { st++; d.setDate(d.getDate() - 1); }
+      else if (i === 0) d.setDate(d.getDate() - 1);
+      else break;
+    }
+    txt("foStreak", fa(st));
+  }
+  function beep() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      var ac = new C(), o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = 660;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(ac.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.12, ac.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.7);
+      o.stop(ac.currentTime + 0.75);
+    } catch (e) { }
+  }
+  function complete() {
+    if (T.phase === "work") {
+      T.sessions = (T.sessions || 0) + 1;
+      var log = ls("g8:studyLog", []) || [];
+      log.unshift({ at: Date.now(), minutes: WORK, page: "focus.html" });
+      save("g8:studyLog", log.slice(0, 400));
+      beep();
+      toast("آفرین! " + fa(WORK) + " دقیقه ثبت شد — وقت استراحت", "ok");
+      T.phase = "rest"; T.left = REST * 60; T.running = false;
+    } else {
+      beep();
+      toast("استراحت تمام شد؛ آماده‌ای؟", "info");
+      T.phase = "work"; T.left = WORK * 60; T.running = false;
+    }
+    persist(); draw();
+  }
+  function loop() {
+    if (!T.running) return;
+    T.left = Math.max(0, T.left - 1);
+    draw();
+    if (T.left <= 0) complete();
+    persist();
+  }
+  function startStop() {
+    T.running = !T.running;
+    if (T.running) {
+      T.stamp = Date.now();
+      clearInterval(tick); tick = setInterval(loop, 1000);
+    } else { clearInterval(tick); }
+    persist(); draw();
+  }
+  function reset() {
+    clearInterval(tick); T.running = false;
+    T.left = (T.phase === "work" ? WORK : REST) * 60;
+    persist(); draw();
+  }
+
+  /* کارها */
+  function paintTasks() {
+    var arr = ls("g8:tasks", []) || [];
+    var host = D.getElementById("foTasks");
+    if (!host) return;
+    host.innerHTML = arr.length ? arr.map(function (t, i) {
+      return '<div class="fo-task' + (t.done ? " done" : "") + '"><input type="checkbox" data-i="' + i + '"' + (t.done ? " checked" : "") +
+        "><b>" + String(t.t || t.title || "").replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) +
+        '</b><button data-del="' + i + '" type="button" aria-label="حذف">×</button></div>';
+    }).join("") : '<div class="os-empty"><b>فهرست خالی است</b>یک کار کوچک و مشخص اضافه کن.</div>';
+    var open = arr.filter(function (t) { return !t.done; }).length;
+    txt("foTaskChip", fa(open) + " باز");
+  }
+  D.getElementById("foTasks").addEventListener("click", function (e) {
+    var arr = ls("g8:tasks", []) || [];
+    var cb = e.target.closest("input[type=checkbox]");
+    if (cb) { var i = +cb.getAttribute("data-i"); if (arr[i]) { arr[i].done = cb.checked; save("g8:tasks", arr); paintTasks(); } return; }
+    var del = e.target.closest("button[data-del]");
+    if (del) { var j = +del.getAttribute("data-del"); arr.splice(j, 1); save("g8:tasks", arr); paintTasks(); }
+  });
+  D.getElementById("foTaskAdd").addEventListener("click", addTask);
+  D.getElementById("foTaskInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addTask(); });
+  function addTask() {
+    var inp = D.getElementById("foTaskInput");
+    var v = String(inp.value || "").trim();
+    if (!v) return;
+    var arr = ls("g8:tasks", []) || [];
+    arr.unshift({ t: v.slice(0, 160), done: false, at: Date.now() });
+    save("g8:tasks", arr.slice(0, 200));
+    inp.value = "";
+    paintTasks();
+    toast("کار اضافه شد", "ok");
+  }
+
+  /* رویدادها */
+  D.getElementById("foStart").addEventListener("click", startStop);
+  D.getElementById("foReset").addEventListener("click", reset);
+  D.getElementById("foSkip").addEventListener("click", function () { T.left = 0; complete(); });
+  D.getElementById("foPreset").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-w]");
+    if (!b) return;
+    WORK = +b.getAttribute("data-w");
+    Array.prototype.forEach.call(D.getElementById("foPreset").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    if (T.phase === "work" && !T.running) { T.left = WORK * 60; draw(); persist(); }
+  });
+  D.getElementById("foZen").addEventListener("click", function () {
+    var on = D.body.getAttribute("data-focus") === "on";
+    D.body.setAttribute("data-focus", on ? "off" : "on");
+    this.textContent = on ? "حالت تمرکز (محو کردن منوها)" : "خروج از حالت تمرکز";
+  });
+  D.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") { e.preventDefault(); startStop(); }
+    if (e.key === "r" || e.key === "R") reset();
+  });
+
+  if (T.running) { clearInterval(tick); tick = setInterval(loop, 1000); }
+  draw(); paintTasks();
+  setInterval(paintLog, 20000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+/* رهنما ۷.۵ — لایهٔ آرام‌سازی و نظم بصری (آخرین فایل) */
+:root{
+  --r-card:16px;--r-btn:11px;
+  --shadow-1:0 1px 2px rgba(16,20,45,.05),0 8px 24px -12px rgba(16,20,45,.16);
+  --shadow-2:0 2px 4px rgba(16,20,45,.06),0 18px 38px -18px rgba(16,20,45,.22);
+}
+html[data-theme="dark"]{
+  --shadow-1:0 1px 2px rgba(0,0,0,.35),0 10px 26px -14px rgba(0,0,0,.6);
+  --shadow-2:0 2px 6px rgba(0,0,0,.4),0 22px 44px -20px rgba(0,0,0,.7);
+}
+body{font-size:15.5px;line-height:1.95;letter-spacing:0}
+p,li{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.3px;line-height:1.5}
+h2{font-size:clamp(1.15rem,2vw,1.45rem)}
+h3{font-size:clamp(1rem,1.5vw,1.15rem)}
+.wrap{max-width:1180px;padding-inline:22px}
+.section{padding-block:44px}
+a{text-underline-offset:3px}
+/* کارت‌ها: یکدست، بی‌سر‌و‌صدا */
+.card,.os-card,.dash-hero,.gd-sec,.w-card,.box{
+  border-radius:var(--r-card);border:1px solid var(--border);
+  box-shadow:var(--shadow-1);padding:20px;
+}
+.card:hover,.os-card:hover{box-shadow:var(--shadow-2)}
+.btn,.os-btn{border-radius:var(--r-btn);min-height:40px;padding:0 16px;font-size:13.5px}
+input,select,textarea{border-radius:10px;border-color:var(--border);background:var(--surface)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--brand) 22%,transparent);outline-offset:1px
+}
+table{font-size:13.5px}
+th{background:color-mix(in srgb,var(--brand) 5%,transparent);font-weight:700}
+td,th{padding:10px 12px}
+img{border-radius:12px}
+/* نوار ابزار بالای صفحه: یک ردیف آرام و کم‌رنگ */
+.pn-bar{background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0 0 6px!important;gap:6px!important;opacity:.9}
+.pn-bar .pn-chip,.pn-bar a{font-size:11.5px!important;padding:5px 10px!important;
+  border-radius:999px!important;background:color-mix(in srgb,var(--brand) 6%,transparent)!important;
+  border:1px solid transparent!important;color:var(--muted)!important}
+.pn-bar .pn-chip:hover,.pn-bar a:hover{color:var(--brand)!important;
+  border-color:color-mix(in srgb,var(--brand) 25%,transparent)!important}
+/* سربرگ: باریک‌تر و تمیزتر */
+.site-header{backdrop-filter:saturate(140%) blur(12px)}
+.header-inner{min-height:60px;gap:14px}
+.header-nav a{font-size:13px;padding:7px 10px;border-radius:9px}
+.header-nav a:hover{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+/* درس‌ها و متن بلند: خوانایی */
+.gd-sec p,.jz-sec p,.wrap p{max-width:74ch}
+ul,ol{padding-inline-start:1.3em}
+li+li{margin-top:4px}
+/* فوتر آرام */
+.site-footer{font-size:12.5px;color:var(--muted)}
+.site-footer a{color:var(--muted)}
+.site-footer a:hover{color:var(--brand)}
+/* موبایل */
+@media (max-width:720px){
+  .wrap{padding-inline:16px}
+  .section{padding-block:28px}
+  .card,.os-card,.gd-sec{padding:16px;border-radius:14px}
+  h1{font-size:clamp(1.35rem,6vw,1.7rem)}
+  .header-inner{min-height:54px}
+  .pn-bar{padding-bottom:2px!important}
+  .btn,.os-btn{min-height:42px}
+  table{font-size:12.5px}
+}
+/* کاهش حرکت برای کاربرانی که خواسته‌اند */
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}

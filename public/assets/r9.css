@@ -42,9 +42,9 @@
 }
 .rt-chip:hover { transform: translate3d(0, -2px, 0); color: var(--text); }
 .rt-chip.on {
-  color: var(--accent, #6d5efc);
-  border-color: color-mix(in srgb, var(--accent, #6d5efc) 46%, var(--r8-glass-brd));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #6d5efc) 12%, transparent);
+  color: var(--accent, var(--brand));
+  border-color: color-mix(in srgb, var(--accent, var(--brand)) 46%, var(--r8-glass-brd));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--brand)) 12%, transparent);
 }
 
 /* --------------------------------------------------------------- شبکهٔ ابزار */
@@ -70,8 +70,8 @@
 .rt-ta { min-block-size: 96px; resize: vertical; line-height: 1.85; }
 .rt-in:focus, .rt-sel:focus, .rt-ta:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--accent, #6d5efc) 58%, var(--r8-glass-brd));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #6d5efc) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent, var(--brand)) 58%, var(--r8-glass-brd));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--brand)) 15%, transparent);
 }
 
 /* -------------------------------------------------------------- خروجی‌ها */
@@ -115,8 +115,8 @@
 .rt-btn.primary {
   color: #fff;
   border-color: transparent;
-  background-image: linear-gradient(135deg, var(--brand, #6d5efc),
-      color-mix(in srgb, var(--r8-ice-1) 40%, var(--brand, #6d5efc)));
+  background-image: linear-gradient(135deg, var(--brand, var(--brand)),
+      color-mix(in srgb, var(--r8-ice-1) 40%, var(--brand, var(--brand))));
 }
 .rt-btn.ghost { background-image: none; background: transparent; }
 .rt-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
@@ -129,8 +129,8 @@
   text-align: center;
   letter-spacing: .02em;
   margin-block: 6px;
-  background: linear-gradient(135deg, var(--brand, #6d5efc),
-      color-mix(in srgb, var(--r8-ice-1) 55%, var(--brand, #6d5efc)));
+  background: linear-gradient(135deg, var(--brand, var(--brand)),
+      color-mix(in srgb, var(--r8-ice-1) 55%, var(--brand, var(--brand))));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -177,7 +177,7 @@
 }
 .rt-el small { font-size: .5rem; opacity: .7; font-weight: 600; }
 .rt-el:hover { transform: scale(1.14); z-index: 2; box-shadow: var(--r8-depth-2); }
-.rt-el.on { outline: 2px solid var(--accent, #6d5efc); }
+.rt-el.on { outline: 2px solid var(--accent, var(--brand)); }
 .rt-el.c-am { background: color-mix(in srgb, #ff8a65 26%, transparent); }
 .rt-el.c-ae { background: color-mix(in srgb, #ffb74d 26%, transparent); }
 .rt-el.c-tm { background: color-mix(in srgb, #4fc3f7 22%, transparent); }
@@ -282,7 +282,7 @@ body.rt-focusing { overflow: hidden; }
 }
 .r9-progress i {
   display: block; block-size: 100%; inline-size: var(--r9-p, 0%);
-  background-image: linear-gradient(90deg, var(--brand, #6d5efc), var(--r8-ice-1, #7ee7ff));
+  background-image: linear-gradient(90deg, var(--brand, var(--brand)), var(--r8-ice-1, #7ee7ff));
   transition: inline-size .1s linear;
 }
 
@@ -340,12 +340,12 @@ html { font-size: 93%; }
   border-radius: 3px;
   margin-inline-end: 9px;
   vertical-align: -2px;
-  background-image: linear-gradient(180deg, var(--brand, #6d5efc), var(--r8-ice-1, #7ee7ff));
+  background-image: linear-gradient(180deg, var(--brand, var(--brand)), var(--r8-ice-1, #7ee7ff));
 }
 /* جدول‌های درسی/کارنامه واضح‌تر و آموزشی‌تر */
 .rt-table th { font-size: .84rem; }
 .rt-table tbody tr:nth-child(even) td {
-  background: color-mix(in srgb, var(--brand, #6d5efc) 3%, transparent);
+  background: color-mix(in srgb, var(--brand, var(--brand)) 3%, transparent);
 }
 
 /* ═══════════════ عناصر تنظیمات پنل مالک (r9-owner.js) ═══════════════ */
@@ -358,7 +358,7 @@ html { font-size: 93%; }
   margin: 0 auto;
   padding: 10px 16px;
   background-image: linear-gradient(135deg,
-      color-mix(in srgb, var(--brand, #6d5efc) 16%, var(--surface, #fff)), transparent);
+      color-mix(in srgb, var(--brand, var(--brand)) 16%, var(--surface, #fff)), transparent);
   border-block-end: 1px solid var(--r8-glass-brd);
   font-size: .87rem;
   font-weight: 700;
@@ -415,7 +415,7 @@ html { font-size: 93%; }
   font-size: .84rem;
   color: var(--text-soft);
 }
-.r9-contact a { color: var(--brand, #6d5efc); text-decoration: none; font-weight: 700; }
+.r9-contact a { color: var(--brand, var(--brand)); text-decoration: none; font-weight: 700; }
 .r9-contact a:hover { text-decoration: underline; }
 
 /* دکمهٔ «بخوان» برای متن جزوه */
@@ -436,7 +436,7 @@ html { font-size: 93%; }
   cursor: pointer;
 }
 .r9-tts:hover { box-shadow: var(--r8-depth-3); }
-.r9-tts.on { color: #fff; background-image: linear-gradient(135deg, var(--brand, #6d5efc), var(--r8-ice-1, #7ee7ff)); }
+.r9-tts.on { color: #fff; background-image: linear-gradient(135deg, var(--brand, var(--brand)), var(--r8-ice-1, #7ee7ff)); }
 
 @media (max-width: 640px) {
   .rt-ptable { grid-template-columns: repeat(18, minmax(22px, 1fr)); }

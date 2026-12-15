@@ -1,0 +1,371 @@
+/* ==========================================================================
+   رهنما — دسترس شناور (dock.css)
+   --------------------------------------------------------------------------
+   همهٔ میان‌بُرهای «دمِ دست» — کارنامه، ذخیره‌شده‌ها، دستیار، آزمون و منوی کامل —
+   در یک نوار شناور جمع شده‌اند:
+
+     • دسکتاپ (≥ ۱۰۲۴px): ریل عمودی شیشه‌ای کنار صفحه؛ با نگه‌داشتن نشانگر،
+       برچسب هر دکمه باز می‌شود.
+     • موبایل و تبلت: نوار پایین صفحه با احترام به safe-area؛ دکمهٔ «منو»
+       برگهٔ کامل را از پایین بالا می‌آورد.
+
+   قواعد رعایت‌شده:
+     ۱) هیچ عنصری جابه‌جا نمی‌شود؛ فقط transform / opacity / color.
+     ۲) همه‌جا ویژگی‌های منطقی (inset-inline) تا در حالت RTL درست بنشیند.
+     ۳) روی «کاهش حرکت» و حالت چاپ، خودکار خاموش می‌شود.
+     ۴) اگر ساختن نوار شکست بخورد، سایت دقیقاً مثل قبل کار می‌کند.
+   ========================================================================== */
+
+:root {
+  --dk-h: 62px;
+  --dk-ease: cubic-bezier(.22, .68, .24, 1);
+  --dk-pop: cubic-bezier(.34, 1.42, .44, 1);
+  --dk-hair: color-mix(in srgb, var(--border) 82%, transparent);
+  --dk-glass: color-mix(in srgb, var(--surface) 88%, transparent);
+  --dk-shadow: 0 18px 44px -18px rgba(16, 18, 40, .34), 0 2px 8px rgba(16, 18, 40, .06);
+  --dk-z: 245;
+}
+[data-theme="dark"] {
+  --dk-glass: color-mix(in srgb, var(--surface) 92%, transparent);
+  --dk-shadow: 0 22px 52px -20px rgba(0, 0, 0, .8), 0 1px 4px rgba(0, 0, 0, .5);
+}
+
+/* --------------------------------------------------------------------------
+   بیمهٔ نشستن درست نوار شناور:
+   اگر روی <html> یا <body> هر عاملی باشد که «مکان ثابت» را خراب می‌کند
+   (transform / filter / backdrop-filter / perspective / contain / will-change)،
+   نوار به‌جای پنجرهٔ مرورگر نسبت به بدنه جا می‌گیرد و با اسکرول بالا می‌رود.
+   این بلوک همهٔ آن عوامل را روی این دو عنصر خنثی می‌کند.
+   -------------------------------------------------------------------------- */
+html.dock-on,
+html.dock-on > body {
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  perspective: none !important;
+  contain: none !important;
+  will-change: auto !important;
+  container-type: normal !important;
+  content-visibility: visible !important;
+}
+
+/* --------------------------------------------------------------------------
+   علتِ اصلیِ پیدا‌شده (اندازه‌گیری‌شده در مرورگر واقعی):
+   روی <html> و <body> این سایت `overflow-x: clip` گذاشته شده بود. برخلاف
+   `hidden`، مقدار `clip` خودش یک «بلوک دربرگیرنده» برای فرزندانِ
+   position:fixed می‌سازد؛ نتیجه این بود که نوار شناور به‌جای پنجرهٔ مرورگر
+   به کلِ سند چسبیده بود و با اسکرول از دید بیرون می‌رفت
+   (offsetParent = body و جابه‌جایی rect دقیقاً برابر مقدار اسکرول).
+
+   راه‌حل: روی <html> به `hidden` برمی‌گردانیم — چون `overflow` ریشهٔ سند
+   به viewport منتقل می‌شود، همان جلوگیری از اسکرول افقی را می‌دهد ولی
+   بلوک دربرگیرنده نمی‌سازد. روی <body> هم `visible` می‌گذاریم تا body
+   ظرف اسکرول نشود (وگرنه چسبندگیِ سربرگ خراب می‌شود).
+   -------------------------------------------------------------------------- */
+html.dock-on { overflow-x: hidden !important; overflow-y: visible !important; }
+html.dock-on > body { overflow-x: visible !important; overflow-y: visible !important; }
+
+/* نوار قدیمی r14 و نوارهای پایین حالت اپ کنار می‌روند تا دوتایی نشود */
+html.dock-on .r14-rail { display: none !important; }
+html.dock-on body.is-app .u-appbar,
+html.dock-on body.app-mode .app-nav { display: none !important; }
+
+/* چون نوار پایین روی محتوا می‌نشیند، کمی فضا باز می‌کنیم */
+@media (max-width: 1023px) {
+  html.dock-on body { padding-bottom: calc(var(--dk-h) + 14px + env(safe-area-inset-bottom, 0px)); }
+  html.dock-on body.is-app { padding-bottom: calc(var(--dk-h) + 14px + env(safe-area-inset-bottom, 0px)); }
+  html.dock-on .site-footer { padding-bottom: calc(var(--dk-h) + 26px + env(safe-area-inset-bottom, 0px)); }
+  /* دکمهٔ «بالا» می‌ماند، ولی بالای نوار پایین می‌نشیند */
+  html.dock-on #toTop { bottom: calc(var(--dk-h) + 16px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* ══════════════════════════ ۱. نوار پایین (موبایل) ══════════════════════════ */
+.dk-bar {
+  position: fixed; inset-inline: 0; inset-block-end: 0;
+  z-index: var(--dk-z);
+  display: flex; align-items: stretch; justify-content: space-around; gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--dk-glass);
+  backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-block-start: 1px solid var(--dk-hair);
+  box-shadow: 0 -10px 30px -18px rgba(16, 18, 40, .35);
+  transform: translate3d(0, 110%, 0);
+  transition: transform .42s var(--dk-pop);
+  will-change: transform;
+}
+html.dk-ready .dk-bar { transform: none; }
+
+.dk-tab {
+  flex: 1 1 0; min-inline-size: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 7px 2px 6px; border: 0; border-radius: 14px; cursor: pointer;
+  background: none; color: var(--muted); font-family: inherit; font-weight: 800; font-size: .66rem;
+  position: relative; text-decoration: none;
+  transition: color .2s linear, background-color .22s var(--dk-ease), transform .3s var(--dk-pop);
+}
+.dk-tab svg { inline-size: 21px; block-size: 21px; stroke-width: 1.9; }
+.dk-tab:hover { color: var(--text-soft); }
+.dk-tab:active { transform: scale(.9); }
+.dk-tab.on, .dk-tab[aria-current="page"] { color: var(--brand); background: color-mix(in srgb, var(--brand) 11%, transparent); }
+.dk-tab.on::after {
+  content: ""; position: absolute; inset-block-start: 2px; inset-inline: 34%;
+  block-size: 3px; border-radius: 99px; background: linear-gradient(90deg, var(--brand), var(--brand-2));
+}
+.dk-tab .dk-dot {
+  position: absolute; inset-block-start: 5px; inset-inline-start: 50%; margin-inline-start: 8px;
+  min-inline-size: 16px; block-size: 16px; padding: 0 4px; border-radius: 99px;
+  background: linear-gradient(140deg, var(--brand), var(--brand-2)); color: #fff;
+  font-size: .58rem; font-weight: 800; line-height: 16px; text-align: center;
+  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.dk-tab .dk-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 100%; }
+@media (min-width: 1024px) { .dk-bar { display: none; } }
+
+/* ══════════════════════════ ۲. ریل کنار صفحه (دسکتاپ) ══════════════════════ */
+.dk-rail {
+  position: fixed; inset-inline-end: 16px; inset-block-start: 50%;
+  transform: translate3d(18px, -50%, 0); opacity: 0;
+  z-index: var(--dk-z);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+  padding: 9px;
+  border-radius: 22px; border: 1px solid var(--dk-hair);
+  background: var(--dk-glass);
+  backdrop-filter: saturate(170%) blur(18px); -webkit-backdrop-filter: saturate(170%) blur(18px);
+  box-shadow: var(--dk-shadow);
+  transition: transform .5s var(--dk-pop), opacity .4s linear;
+  will-change: transform, opacity;
+}
+html.dk-ready .dk-rail { transform: translate3d(0, -50%, 0); opacity: 1; }
+@media (max-width: 1023px) { .dk-rail { display: none; } }
+/* روی صفحه‌های کم‌ارتفاع، ریل کمی جمع می‌شود */
+@media (min-width: 1024px) and (max-height: 720px) { .dk-rail { gap: 4px; padding: 7px; } .dk-fab { inline-size: 38px; block-size: 38px; } }
+
+.dk-fab {
+  inline-size: 42px; block-size: 42px; border: 0; border-radius: 13px; cursor: pointer;
+  display: grid; place-items: center; position: relative;
+  background: none; color: var(--text-soft); font-family: inherit;
+  transition: background-color .2s var(--dk-ease), color .2s linear, transform .3s var(--dk-pop);
+}
+.dk-fab svg { inline-size: 20px; block-size: 20px; stroke-width: 1.9; }
+.dk-fab:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); transform: translateY(-2px); }
+.dk-fab:active { transform: scale(.9); }
+.dk-fab[aria-pressed="true"] { color: #f59e0b; background: color-mix(in srgb, #f59e0b 13%, transparent); }
+
+/* برچسب شناور کنار هر دکمه */
+.dk-fab .dk-tip {
+  position: absolute; inset-inline-end: calc(100% + 12px); inset-block-start: 50%;
+  transform: translate3d(6px, -50%, 0); opacity: 0; pointer-events: none;
+  white-space: nowrap; font-size: .74rem; font-weight: 700; color: #fff;
+  padding: 6px 11px; border-radius: 10px;
+  background: linear-gradient(135deg, #1f2440, #2d3358);
+  box-shadow: 0 10px 24px -12px rgba(8, 10, 24, .7);
+  transition: opacity .18s linear, transform .24s var(--dk-pop);
+  z-index: 2;
+}
+.dk-fab:hover .dk-tip, .dk-fab:focus-visible .dk-tip { opacity: 1; transform: translate3d(0, -50%, 0); }
+.dk-fab .dk-dot {
+  position: absolute; inset-block-start: 3px; inset-inline-end: 3px;
+  min-inline-size: 16px; block-size: 16px; padding: 0 4px; border-radius: 99px;
+  background: linear-gradient(140deg, var(--brand), var(--brand-2)); color: #fff;
+  font-size: .58rem; font-weight: 800; line-height: 16px; text-align: center;
+}
+.dk-rail hr { inline-size: 60%; margin: 2px auto; border: 0; block-size: 1px; background: var(--dk-hair); }
+.dk-rail .dk-fab-dk { color: var(--muted); }
+
+/* ══════════════════════════ ۳. برگهٔ منو ══════════════════════════ */
+.dk-sheet {
+  position: fixed; inset: 0; z-index: 605;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(10, 12, 26, .5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  animation: dk-fade .2s linear both;
+}
+@media (min-width: 1024px) { .dk-sheet { align-items: center; } }
+@keyframes dk-fade { from { opacity: 0; } to { opacity: 1; } }
+.dk-sheet[hidden] { display: none; }
+
+.dk-panel {
+  inline-size: min(860px, 100%); max-block-size: min(88vh, 780px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-start-start-radius: 26px; border-start-end-radius: 26px;
+  border: 1px solid var(--dk-hair); border-block-end: 0;
+  background: var(--surface);
+  box-shadow: 0 -30px 80px -30px rgba(8, 10, 24, .55);
+  animation: dk-up .34s var(--dk-pop) both;
+}
+@media (min-width: 1024px) {
+  .dk-panel { border-radius: 26px; border-block-end: 1px solid var(--dk-hair); animation: dk-in .3s var(--dk-pop) both; }
+}
+@keyframes dk-up { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: none; } }
+@keyframes dk-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+.dk-grab { inline-size: 44px; block-size: 4px; border-radius: 99px; background: var(--border); margin: 9px auto 0; }
+@media (min-width: 1024px) { .dk-grab { display: none; } }
+
+.dk-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px 12px; border-block-end: 1px solid var(--dk-hair); }
+.dk-head h3 { margin: 0; font-size: 1rem; }
+.dk-head .dk-sub { display: block; font-size: .74rem; color: var(--muted); font-weight: 600; margin-block-start: 2px; }
+.dk-x {
+  margin-inline-start: auto; inline-size: 34px; block-size: 34px; flex: 0 0 auto;
+  display: grid; place-items: center; border: 1px solid var(--dk-hair); border-radius: 11px;
+  background: var(--surface-2); color: var(--muted); cursor: pointer; font-family: inherit;
+  transition: color .2s linear, transform .28s var(--dk-pop);
+}
+.dk-x:hover { color: var(--brand); transform: rotate(90deg); }
+
+.dk-search { display: flex; align-items: center; gap: 9px; padding: 11px 18px; border-block-end: 1px solid var(--dk-hair); }
+.dk-search svg { inline-size: 18px; block-size: 18px; color: var(--muted); flex: 0 0 auto; }
+.dk-search input {
+  flex: 1 1 auto; border: 0; outline: 0; background: none; font-family: inherit;
+  font-size: .92rem; color: var(--text);
+}
+
+.dk-body { overflow-y: auto; padding: 6px 14px 22px; overscroll-behavior: contain; }
+.dk-sec { margin-block-start: 14px; }
+.dk-sec > h4 {
+  margin: 0 4px 8px; font-size: .72rem; font-weight: 800; color: var(--muted);
+  letter-spacing: .3px; display: flex; align-items: center; gap: 7px;
+}
+.dk-sec > h4::after { content: ""; flex: 1 1 auto; block-size: 1px; background: var(--dk-hair); }
+
+.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .dk-grid { grid-template-columns: 1fr 1fr; gap: 7px; } }
+
+.dk-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--dk-hair); border-radius: 15px; background: var(--surface-2);
+  color: var(--text); text-decoration: none; cursor: pointer; font-family: inherit; text-align: start;
+  transition: transform .26s var(--dk-pop), background-color .2s linear, border-color .22s var(--dk-ease);
+}
+.dk-item:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--brand) 9%, var(--surface)); border-color: color-mix(in srgb, var(--brand) 34%, var(--border)); }
+.dk-item:active { transform: scale(.97); }
+.dk-item .dk-ico {
+  inline-size: 34px; block-size: 34px; flex: 0 0 auto; border-radius: 11px;
+  display: grid; place-items: center; font-size: .95rem;
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+  border: 1px solid var(--dk-hair);
+}
+.dk-item .dk-tx { min-inline-size: 0; }
+.dk-item .dk-tx b { display: block; font-size: .84rem; font-weight: 700; }
+.dk-item .dk-tx span { display: block; font-size: .7rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-item.dk-danger .dk-ico { background: color-mix(in srgb, #e0533f 12%, var(--surface)); }
+.dk-empty { padding: 26px 14px; text-align: center; color: var(--muted); font-size: .84rem; line-height: 2; }
+.dk-empty b { color: var(--text-soft); }
+.dk-foot {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 11px 18px calc(13px + env(safe-area-inset-bottom, 0px)); border-block-start: 1px solid var(--dk-hair); background: var(--surface-2);
+}
+.dk-foot .dk-note { font-size: .7rem; color: var(--muted); margin-inline-start: auto; }
+
+/* ══════════════════════════ ۴. کشوی ذخیره‌شده‌ها ══════════════════════════ */
+.dk-drawer {
+  position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 606;
+  inline-size: min(430px, 92vw);
+  display: flex; flex-direction: column;
+  border-inline-start: 1px solid var(--dk-hair); background: var(--surface);
+  box-shadow: -24px 0 70px -26px rgba(8, 10, 24, .55);
+  animation: dk-slide .34s var(--dk-pop) both;
+}
+@keyframes dk-slide { from { transform: translate3d(-24px, 0, 0); opacity: .4; } to { transform: none; opacity: 1; } }
+html[dir="rtl"] .dk-drawer { animation-name: dk-slide-rtl; }
+@keyframes dk-slide-rtl { from { transform: translate3d(24px, 0, 0); opacity: .4; } to { transform: none; opacity: 1; } }
+.dk-drawer .dk-head { padding-block-start: 16px; }
+.dk-tabs { display: flex; gap: 6px; padding: 11px 14px; border-block-end: 1px solid var(--dk-hair); overflow-x: auto; }
+.dk-tab2 {
+  padding: 7px 14px; border-radius: 99px; border: 1px solid var(--dk-hair);
+  background: var(--surface-2); color: var(--muted); cursor: pointer; font-family: inherit;
+  font-size: .78rem; font-weight: 700; white-space: nowrap;
+  transition: color .18s linear, background-color .2s linear, border-color .2s linear;
+}
+.dk-tab2[aria-selected="true"] {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+.dk-saved { overflow-y: auto; padding: 12px 14px calc(20px + env(safe-area-inset-bottom, 0px)); flex: 1 1 auto; }
+.dk-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 11px; margin-block-end: 7px;
+  border: 1px solid var(--dk-hair); border-radius: 14px; background: var(--surface-2);
+  animation: dk-row .32s var(--dk-ease) both;
+}
+@keyframes dk-row { from { opacity: 0; transform: translate3d(0, 7px, 0); } to { opacity: 1; transform: none; } }
+.dk-row .dk-ico { inline-size: 32px; block-size: 32px; flex: 0 0 auto; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); border: 1px solid var(--dk-hair); }
+.dk-row .dk-tx { min-inline-size: 0; flex: 1 1 auto; }
+.dk-row .dk-tx b { display: block; font-size: .82rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-row .dk-tx span { display: block; font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: start; }
+.dk-row .dk-go {
+  flex: 0 0 auto; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--dk-hair);
+  background: var(--surface); color: var(--text-soft); font-family: inherit;
+  font-size: .72rem; font-weight: 700; cursor: pointer; text-decoration: none;
+  transition: color .18s linear, transform .24s var(--dk-pop);
+}
+.dk-row .dk-go:hover { color: var(--brand); transform: translateY(-1px); }
+.dk-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-block-end: 12px; }
+.dk-stat {
+  padding: 12px; border-radius: 15px; border: 1px solid var(--dk-hair);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 9%, var(--surface)), var(--surface-2));
+}
+.dk-stat b { display: block; font-size: 1.28rem; line-height: 1.3; color: var(--brand); }
+.dk-stat span { display: block; font-size: .7rem; color: var(--muted); font-weight: 700; }
+
+/* ══════════════════════════ ۵. پیام کوتاه و حالت‌ها ══════════════════════════ */
+.dk-toast {
+  position: fixed; inset-inline: 0; z-index: 700; bottom: calc(var(--dk-h) + 22px + env(safe-area-inset-bottom, 0px));
+  display: flex; justify-content: center; pointer-events: none; padding-inline: 14px;
+}
+@media (min-width: 1024px) { .dk-toast { bottom: 28px; } }
+.dk-toast > div {
+  padding: 11px 19px; border-radius: 14px; font-size: .84rem; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #1f2440, #2d3358);
+  box-shadow: 0 18px 44px -18px rgba(8, 10, 24, .6);
+  animation: dk-row .28s var(--dk-pop) both;
+}
+.dk-toast.dk-bad > div { background: linear-gradient(135deg, #b4232b, #e0533f); }
+
+/* در چاپ و حالت تمرکز، هیچ‌چیز شناور نمی‌ماند */
+@media print {
+  .dk-bar, .dk-rail, .dk-sheet, .dk-drawer, .dk-toast { display: none !important; }
+}
+html.dk-nomotion .dk-bar,
+html.dk-nomotion .dk-rail,
+html.dk-nomotion .dk-sheet,
+html.dk-nomotion .dk-drawer,
+html.dk-nomotion .dk-panel,
+html.dk-nomotion .dk-row { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .dk-bar, .dk-rail { transition: opacity .2s linear; }
+  .dk-panel, .dk-drawer, .dk-row { animation: none !important; }
+}
+
+
+/* --------------------------------------------------------------------------
+   تنها یک دستیار هوشمند در سایت می‌مانَد: «کارگاه هوش مصنوعی» (lab-ai.html).
+   دکمهٔ شناور و پنل «دستیار همراه» که r6.js روی همهٔ صفحه‌ها می‌ساخت پنهان
+   می‌شود تا کاربر دو دستیار جدا نبیند. برای بازگرداندن، همین بلوک را بردارید.
+   -------------------------------------------------------------------------- */
+html.dock-on #r6-ai-fab,
+html.dock-on #r6-ai-panel { display: none !important; }
+
+/* ==========================================================================
+   «پنل مشاور همکار» (hk-panel.js) — رفع مزاحمت و ضربدرِ کارنکرده
+   --------------------------------------------------------------------------
+   این پنل داخل بستهٔ دارایی‌ها است و روی همهٔ صفحه‌ها اجرا می‌شود. دکمهٔ ✕ آن
+   زیر نوار شناور رهنما می‌افتاد و کلیک به آن نمی‌رسید. سه کار:
+     ۱) پنل و پس‌زمینه‌اش بالاتر از نوار شناور می‌نشینند تا ضربدر آزاد باشد.
+     ۲) وقتی پنل باز است، نوار شناور کنار می‌رود تا جلوی چشم را نگیرد.
+     ۳) روی موبایل، دکمهٔ مشاور از نوار پایین فاصله می‌گیرد تا قاطی نشود.
+   ========================================================================== */
+.hk-drawer, .hk-bd { z-index: 340 !important; }
+.hk-fab { z-index: 300 !important; }
+
+html:has(.hk-drawer.open) .dk-rail,
+html:has(.hk-drawer.open) .dk-bar,
+html:has(.hk-drawer.open) #bdLockBtn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 1023px) {
+  /* نوار پایین ما حداکثر ۷۸ پیکسل ارتفاع دارد؛ دکمهٔ مشاور بالای آن می‌نشیند */
+  .hk-fab { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; inset-inline-start: 12px !important; inset-inline-end: auto !important; }
+}

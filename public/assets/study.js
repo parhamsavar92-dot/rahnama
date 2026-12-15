@@ -304,76 +304,190 @@
   }
 
   /* ================= فلش‌کارت ================= */
-  var FC = { cards: [], i: 0, know: {}, kind: "pts" };
+  /* موتور ساخت کارت در fc-core.js است (خالص و آزمون‌پذیر). این‌جا فقط رابط
+     کاربری است. اشکال‌های نسخهٔ پیشین که این‌جا رفع شده‌اند:
+       ۱) پرسش «نکتهٔ کلیدی را کامل کن» پاسخ را لو می‌داد و با متن کارت جور
+          نبود → جای خالی واقعی روی واژهٔ درس.
+       ۲) «مرور تمام شد» با location.reload() کل صفحه را از نو می‌خواند و
+          پروگرس و انتخاب کتاب را از دست می‌داد → شروع دوباره در همان صفحه.
+       ۳) کارت با صفحه‌کلید برنمی‌گشت (role=button بدون keydown).
+       ۴) اگر کارتی پیدا نمی‌شد فقط یک toast می‌آمد و کاربر گیر می‌کرد.
+       ۵) کلیک روی کارت هنگام پایان مرور خطای null می‌داد.
+       ۶) درصد نوار پیشرفت در کارت آخر هرگز به ۱۰۰ نمی‌رسید. */
+  var HKFC = window.HKFC || null;
+  var FC = { deck: [], all: [], i: 0, book: "", flipped: false, stageHTML: "" };
+
+  function fcKnown() {
+    var m = LS.get("g8:fcKnown", {});
+    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+  }
+
+  function fcHint(txt) {
+    var el = $("[data-fc-hint]");
+    if (el) el.textContent = txt;
+  }
+
+  function fcDeck(d, onlyUnknown) {
+    var selBook = $("[data-fc-book]");
+    var selKind = $("[data-fc-kind]");
+    var book = selBook ? selBook.value : "";
+    var kind = selKind ? selKind.value : "all";
+    var cards = HKFC.buildCards(d.lessons, { book: book, kind: kind });
+    if (onlyUnknown) cards = HKFC.onlyUnknown(cards, fcKnown());
+    return { book: book, cards: HKFC.shuffle(cards) };
+  }
 
   function flash(d) {
     var setup = $("[data-fc-setup]"); if (!setup) return;
+    window.__fcData = d;                 /* برای «مرور دوباره» بدون بارگذاری مجدد */
+    if (!HKFC) {
+      setup.innerHTML = '<div class="card"><p>ابزار فلش‌کارت بارگذاری نشد. صفحه را یک‌بار دوباره باز کن.</p></div>';
+      return;
+    }
     setup.innerHTML =
       '<div class="grid-2">' +
       '<div class="card"><h4><span class="card-icon">۱</span> کتاب</h4>' +
-      '<select class="area" data-fc-book style="min-height:auto;padding:9px 12px">' + d.books.map(function (b) { return '<option value="' + b.key + '">' + esc(b.name) + "</option>"; }).join("") + "</select></div>" +
+      '<select class="area" data-fc-book style="min-height:auto;padding:9px 12px">' +
+      d.books.map(function (b) { return '<option value="' + esc(b.key) + '">' + esc(b.name) + "</option>"; }).join("") +
+      "</select></div>" +
       '<div class="card"><h4><span class="card-icon">۲</span> نوع کارت</h4>' +
       '<select class="area" data-fc-kind style="min-height:auto;padding:9px 12px">' +
-      '<option value="pts">نکته‌های کلیدی (پرسش از نکته)</option>' +
-      '<option value="terms">اصطلاح و واژه‌نامه</option>' +
-      '<option value="mix">ترکیبی</option></select></div></div>' +
+      '<option value="all">همهٔ کارت‌ها (واژه، جای خالی، جمله)</option>' +
+      '<option value="terms">واژه‌نامه و تمرین</option>' +
+      '<option value="points">نکته‌های درسی</option></select></div></div>' +
+      '<p data-fc-hint style="color:var(--muted);font-size:.85rem;margin:10px 2px 0"></p>' +
       '<div class="flex mt-2"><button class="btn btn-primary" data-fc-start>شروع مرور</button>' +
-      '<button class="btn btn-ghost" data-fc-unknown>مرور کارت‌های نامعلوم</button></div>';
-    var st0 = $("[data-fc-stage]"); if (st0) st0.hidden = true;
+      '<button class="btn btn-ghost" data-fc-unknown>مرور کارت‌های نامعلوم</button></div>' +
+      '<p style="color:var(--muted);font-size:.8rem;margin:8px 2px 0">با Space کارت برمی‌گردد و با کلیدهای ← → بین کارت‌ها جابه‌جا می‌شوی.</p>';
+
+    var st = $("[data-fc-stage]");
+    if (st) { st.hidden = true; FC.stageHTML = st.innerHTML; }
+
+    function refreshHint() {
+      if (!st || st.hidden === false) return;
+      var got = fcDeck(d, false);
+      var kn = HKFC.stats(got.cards, fcKnown());
+      var un = HKFC.onlyUnknown(got.cards, fcKnown()).length;
+      fcHint(got.cards.length ? fa(kn.total) + " کارت آماده است — " + fa(un) + " کارت هنوز یاد گرفته نشده." : "برای این کتاب کارتی ساخته نشد.");
+    }
+    var bk = $("[data-fc-book]"), kd = $("[data-fc-kind]");
+    if (bk) bk.addEventListener("change", refreshHint);
+    if (kd) kd.addEventListener("change", refreshHint);
+    refreshHint();
+
     setup.addEventListener("click", function (e) {
-      if (e.target.closest("[data-fc-start]")) build(d, false);
-      if (e.target.closest("[data-fc-unknown]")) build(d, true);
+      if (e.target.closest("[data-fc-start]")) startFC(d, false);
+      if (e.target.closest("[data-fc-unknown]")) startFC(d, true);
     });
   }
 
-  function build(d, onlyUnknown) {
-    var bk = $("[data-fc-book]").value;
-    var kind = $("[data-fc-kind]") ? $("[data-fc-kind]").value : "pts";
-    var lessons = d.lessons.filter(function (l) { return l.b === bk; });
-    var cards = [];
-    lessons.forEach(function (l) {
-      var useP = kind !== "terms", useT = kind !== "pts";
-      if (useP) (l.pts || []).forEach(function (p, idx) { cards.push({ k: l.b + ":" + l.id + ":p" + idx, q: "در «" + l.t + "» — نکتهٔ کلیدی را کامل کن:", a: p, tag: l.t }); });
-      if (useT) (l.terms || []).forEach(function (t, idx) { if (t[0].length + t[1].length > 8) cards.push({ k: l.b + ":" + l.id + ":t" + idx, q: t[0], a: t[1], tag: l.t }); });
-    });
-    var known = LS.get("g8:fcKnown", {});
-    if (onlyUnknown) cards = cards.filter(function (c) { return !known[bk + "|" + c.k]; });
-    if (!cards.length) { toast("کارتی برای مرور پیدا نشد"); return; }
-    for (var i = cards.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = cards[i]; cards[i] = cards[j]; cards[j] = t; }
-    FC.cards = cards.slice(0, 60); FC.i = 0; FC.know = {};
-    $("[data-fc-setup]").style.display = "none";
-    var st = $("[data-fc-stage]"); if (st) { st.hidden = false; st.style.display = "block"; }
-    drawCard();
-  }
+  function startFC(d, onlyUnknown) {
+    var got = fcDeck(d, onlyUnknown);
+    FC.all = got.cards; FC.book = got.book;
+    FC.deck = got.cards.slice(0, 60); FC.i = 0; FC.flipped = false;
 
-  function drawCard() {
-    var c = FC.cards[FC.i];
-    var card = $("[data-fc-card]");
-    if (!c) {
-      $("[data-fc-stage]").innerHTML = '<div class="card result-hero"><div class="medal">🎯</div><h3>مرور تمام شد!</h3><p>' + fa(Object.keys(FC.know).length) + ' کارت را یاد گرفته‌ای.</p><div class="flex" style="justify-content:center"><button class="btn btn-primary" onclick="location.reload()">شروع دوباره</button></div></div>';
+    var st = $("[data-fc-stage]");
+    if (!FC.deck.length) {
+      if (st) st.hidden = true;
+      fcHint(onlyUnknown
+        ? "همهٔ کارت‌های این کتاب را یاد گرفته‌ای. «شروع مرور» را بزن تا از نو تمرین کنی."
+        : "برای این انتخاب کارتی ساخته نشد؛ کتاب یا نوع کارت را عوض کن.");
       return;
     }
+    fcHint("");
+    var setup = $("[data-fc-setup]"); if (setup) setup.style.display = "none";
+    if (st) st.hidden = false;
+    drawFC();
+  }
+
+  function drawFC() {
+    if (FC.i >= FC.deck.length) { finishFC(); return; }
+    var c = FC.deck[FC.i];
+    var card = $("[data-fc-card]"); if (!card) return;
     card.classList.remove("flipped");
-    $("[data-fc-q]").textContent = c.q;
-    $("[data-fc-a]").textContent = c.a;
-    $("[data-fc-tag]").textContent = c.tag;
-    $("[data-fc-count]").textContent = "کارت " + fa(FC.i + 1) + " از " + fa(FC.cards.length);
-    var bar = $("[data-fc-fill]"); if (bar) bar.style.width = (FC.i / FC.cards.length * 100) + "%";
-    var bk = $("[data-fc-book]").value;
+    card.setAttribute("aria-pressed", "false");
+    FC.flipped = false;
+    var q = $("[data-fc-q]"), a = $("[data-fc-a]"), tag = $("[data-fc-tag]"),
+      cnt = $("[data-fc-count]"), bar = $("[data-fc-fill]");
+    if (q) q.textContent = c.q;
+    if (a) a.textContent = c.a;
+    if (tag) tag.textContent = HKFC.kindLabel(c.kind) + " • " + c.lesson;
+    if (cnt) cnt.textContent = "کارت " + fa(FC.i + 1) + " از " + fa(FC.deck.length);
+    if (bar) bar.style.width = ((FC.i) / FC.deck.length * 100).toFixed(1) + "%";
     var kn = $("[data-fc-know]");
-    if (kn) kn.classList.toggle("on", !!LS.get("g8:fcKnown", {})[bk + "|" + c.k]);
+    if (kn) {
+      var marked = !!fcKnown()[FC.book + "|" + c.k];
+      kn.classList.toggle("on", marked);
+      kn.textContent = marked ? "آموخته‌ام ✓" : "یاد گرفتم";
+    }
+  }
+
+  function flipFC() {
+    var card = $("[data-fc-card]"); if (!card) return;
+    FC.flipped = !FC.flipped;
+    card.classList.toggle("flipped", FC.flipped);
+    card.setAttribute("aria-pressed", FC.flipped ? "true" : "false");
+  }
+
+  function finishFC() {
+    var st = $("[data-fc-stage]"); if (!st) return;
+    var bar = $("[data-fc-fill]"); if (bar) bar.style.width = "100%";
+    var cnt = $("[data-fc-count]"); if (cnt) cnt.textContent = "پایان مرور";
+    var learned = HKFC.stats(FC.all, fcKnown()).known;
+    st.innerHTML = '<div class="card result-hero"><div class="medal">🎯</div>' +
+      "<h3>مرور تمام شد!</h3>" +
+      "<p>" + fa(FC.deck.length) + " کارت را مرور کردی؛ از این کتاب " + fa(learned) +
+      " کارت به‌عنوان آموخته ثبت شده است.</p>" +
+      '<div class="flex" style="justify-content:center">' +
+      '<button class="btn btn-primary" data-fc-restart>مرور دوباره</button>' +
+      '<button class="btn btn-ghost" data-fc-unknown2>فقط کارت‌های نامعلوم</button></div></div>';
+  }
+
+  function resetFC() {
+    var st = $("[data-fc-stage]"); if (!st) return;
+    st.innerHTML = FC.stageHTML;
+    st.hidden = true;
+    FC.deck = []; FC.all = []; FC.i = 0; FC.flipped = false;
+    var setup = $("[data-fc-setup]"); if (setup) setup.style.display = "";
   }
 
   document.addEventListener("click", function (e) {
-    if (FC.cards.length === 0) return;
-    if (e.target.closest("[data-fc-flip]") || e.target.closest("[data-fc-card]")) $("[data-fc-card]").classList.toggle("flipped");
-    if (e.target.closest("[data-fc-next]")) { FC.i++; drawCard(); }
-    if (e.target.closest("[data-fc-prev]")) { FC.i = Math.max(0, FC.i - 1); drawCard(); }
+    if (e.target.closest("[data-fc-restart]") || e.target.closest("[data-fc-unknown2]")) {
+      var onlyUnknown = !!e.target.closest("[data-fc-unknown2]");
+      var data = window.__fcData || null;
+      if (!data) return;
+      resetFC();
+      startFC(data, onlyUnknown);
+      return;
+    }
+    if (!FC.deck.length) return;
+    if (e.target.closest("[data-fc-flip]") || e.target.closest("[data-fc-card]")) { flipFC(); return; }
+    if (e.target.closest("[data-fc-next]")) { FC.i++; drawFC(); return; }
+    if (e.target.closest("[data-fc-prev]")) { FC.i = Math.max(0, FC.i - 1); drawFC(); return; }
     if (e.target.closest("[data-fc-know]")) {
-      var c = FC.cards[FC.i]; var bk = $("[data-fc-book]").value;
-      var map = LS.get("g8:fcKnown", {});
-      map[bk + "|" + c.k] = 1; LS.set("g8:fcKnown", map);
-      FC.know[c.k] = 1; FC.i++; drawCard(); toast("به کارت‌های آموخته‌شده اضافه شد");
+      var c = FC.deck[FC.i]; if (!c) return;
+      var map = fcKnown();
+      map[FC.book + "|" + c.k] = 1;
+      LS.set("g8:fcKnown", map);
+      FC.i++; drawFC();
+      toast("به کارت‌های آموخته‌شده اضافه شد");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var st = $("[data-fc-stage]");
+    if (!st || st.hidden || !FC.deck.length) return;
+    var t = e.target || {};
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable;
+    if (typing) return;
+    if (e.key === " " || e.key === "Spacebar" || e.key === "Enter") {
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      e.preventDefault();
+      flipFC();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault(); FC.i++; drawFC();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault(); FC.i = Math.max(0, FC.i - 1); drawFC();
     }
   });
 })();

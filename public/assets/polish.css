@@ -14,8 +14,8 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
    صفحه را تکان نمی‌داد. clip ظرف اسکرول نمی‌سازد و همان کار را می‌کند.
    (خود style.css هم همین را توصیه کرده بود.) */
 body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-::selection { background: color-mix(in srgb, var(--brand, #6d5efc) 28%, transparent); }
-:focus-visible { outline: 2px solid var(--brand, #6d5efc); outline-offset: 2px; border-radius: 8px; }
+::selection { background: color-mix(in srgb, var(--brand, var(--brand)) 28%, transparent); }
+:focus-visible { outline: 2px solid var(--brand, var(--brand)); outline-offset: 2px; border-radius: 8px; }
 img, svg, video { max-width: 100%; }
 
 /* ---------- سربرگ: یک ردیف، مرتب، بدون شکستن خط ---------- */
@@ -32,7 +32,7 @@ img, svg, video { max-width: 100%; }
   .header-nav > a, .header-nav .mega-wrap > button, .nav-more > summary {
     white-space: nowrap; font-size: .86rem; padding: 8px 11px; border-radius: 11px;
   }
-  .header-nav > a:hover, .nav-more > summary:hover { background: var(--accent-soft, rgba(109,94,252,.12)); color: var(--brand, #6d5efc); }
+  .header-nav > a:hover, .nav-more > summary:hover { background: var(--accent-soft, rgba(var(--brand-rgb),.12)); color: var(--brand, var(--brand)); }
 }
 @media (min-width: 901px) and (max-width: 1180px) {
   .brand-text small { display: none; }
@@ -66,7 +66,7 @@ img, svg, video { max-width: 100%; }
 }
 .nav-more > summary::-webkit-details-marker { display: none; }
 .nav-more > summary::after { content: "▾"; font-size: .7rem; opacity: .7; }
-.nav-more[open] > summary { background: var(--accent-soft, rgba(109,94,252,.12)); color: var(--brand, #6d5efc); }
+.nav-more[open] > summary { background: var(--accent-soft, rgba(var(--brand-rgb),.12)); color: var(--brand, var(--brand)); }
 .nav-more .nav-more-menu {
   position: absolute; inset-inline-end: 0; top: calc(100% + 8px); min-width: 190px; z-index: 300;
   display: flex; flex-direction: column; gap: 2px; padding: 8px;
@@ -74,7 +74,7 @@ img, svg, video { max-width: 100%; }
   border-radius: 14px; box-shadow: var(--pl-shadow-2);
 }
 .nav-more .nav-more-menu a { padding: 10px 12px; border-radius: 10px; font-size: .86rem; font-weight: 700; white-space: nowrap; }
-.nav-more .nav-more-menu a:hover { background: var(--accent-soft, rgba(109,94,252,.12)); color: var(--brand, #6d5efc); }
+.nav-more .nav-more-menu a:hover { background: var(--accent-soft, rgba(var(--brand-rgb),.12)); color: var(--brand, var(--brand)); }
 @media (max-width: 900px) {
   .nav-more { display: flex; flex-direction: column; align-items: stretch; }
   .nav-more > summary { display: none; }
@@ -85,15 +85,15 @@ img, svg, video { max-width: 100%; }
 /* ---------- دکمه‌ها و کارت‌ها ---------- */
 .btn { border-radius: 14px; transition: transform .18s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease; }
 .btn:active { transform: translateY(1px) scale(.99); }
-.btn-primary { box-shadow: 0 8px 22px color-mix(in srgb, var(--brand, #6d5efc) 32%, transparent); }
-.btn-primary:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--brand, #6d5efc) 40%, transparent); }
+.btn-primary { box-shadow: 0 8px 22px color-mix(in srgb, var(--brand, var(--brand)) 32%, transparent); }
+.btn-primary:hover { box-shadow: 0 12px 28px color-mix(in srgb, var(--brand, var(--brand)) 40%, transparent); }
 .card, .book-card, .stat, .subject-card, .feature, .adm-kpi {
   border-radius: var(--pl-radius); box-shadow: var(--pl-shadow-1);
   transition: transform .2s ease, box-shadow .25s ease, border-color .2s ease;
 }
 .card:hover, .subject-card:hover, .feature:hover { box-shadow: var(--pl-shadow-2); }
 input, select, textarea { border-radius: 12px; transition: border-color .2s, box-shadow .2s; }
-input:focus, select:focus, textarea:focus { border-color: var(--brand, #6d5efc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand, #6d5efc) 16%, transparent); outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--brand, var(--brand)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand, var(--brand)) 16%, transparent); outline: none; }
 
 /* ---------- ریتم صفحه ---------- */
 section { scroll-margin-top: calc(var(--header-h, 68px) + 14px); }
@@ -110,7 +110,7 @@ p, li { text-wrap: pretty; }
 .hk-timer.running > .t, .hk-timer.open > *, .hk-timer:hover > *, .hk-timer:focus-within > * { display: revert; }
 .hk-timer.open, .hk-timer:hover, .hk-timer:focus-within { padding: 8px 14px; }
 .hk-timer .ring { cursor: pointer; flex: none; }
-.hk-fab { box-shadow: 0 10px 28px color-mix(in srgb, var(--brand, #6d5efc) 38%, transparent); }
+.hk-fab { box-shadow: 0 10px 28px color-mix(in srgb, var(--brand, var(--brand)) 38%, transparent); }
 #toTop { box-shadow: var(--pl-shadow-2); border-radius: 14px; }
 @media (max-width: 900px) {
   .hk-timer { bottom: calc(86px + var(--u-shell-h, 0px)); }
@@ -126,4 +126,4 @@ p, li { text-wrap: pretty; }
 /* details عمومی سایت حاشیه و پس‌زمینه دارد؛ منوی «بیشتر» باید تخت باشد */
 details.nav-more, details.nav-more[open] { border: 0; background: none; box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
 details.nav-more > summary { border: 0; background: none; box-shadow: none; margin: 0; }
-details.nav-more[open] > summary { background: var(--accent-soft, rgba(109,94,252,.12)); }
+details.nav-more[open] > summary { background: var(--accent-soft, rgba(var(--brand-rgb),.12)); }

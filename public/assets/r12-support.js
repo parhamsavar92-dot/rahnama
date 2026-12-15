@@ -206,6 +206,10 @@
   /* ------------------------------------------------ راه‌اندازی */
   function boot() {
     if (!D.body) return;
+    /* پشتیبانی آنلاین فقط داخل پنل‌ها نمایش داده شود، نه در صفحات عمومی/پایین سایت. */
+    var path = (W.location && W.location.pathname || "").toLowerCase();
+    var inPanel = /(?:^|\/)(?:panel(?:-manager|-teacher)?|admin)(?:\.html)?$/.test(path);
+    if (!inPanel) return;
     fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {

@@ -58,20 +58,33 @@
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       stream = st;
       chunks = [];
-      try { rec = new MediaRecorder(st); } catch (e) { try { rec = new MediaRecorder(st, { mimeType: "audio/webm" }); } catch (e2) { } }
+      var mime = "";
+      if (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function") {
+        if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime = "audio/webm;codecs=opus";
+        else if (MediaRecorder.isTypeSupported("audio/webm")) mime = "audio/webm";
+        else if (MediaRecorder.isTypeSupported("audio/mp4")) mime = "audio/mp4";
+        else if (MediaRecorder.isTypeSupported("audio/aac")) mime = "audio/aac";
+        else if (MediaRecorder.isTypeSupported("audio/ogg")) mime = "audio/ogg";
+      }
+      try {
+        rec = mime ? new MediaRecorder(st, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(st);
+      } catch (e) {
+        try { rec = new MediaRecorder(st); } catch (e2) { }
+      }
       if (!rec) { toast("ضبط صدا ممکن نشد"); return; }
       rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
       rec.onstop = sendVoice;
-      rec.start();
+      rec.start(250);
       t0 = Date.now();
       paintRecBtn(true);
       tickT = setInterval(function () {
         var sec = Math.floor((Date.now() - t0) / 1000);
         var el = $("#r11RecT");
         if (el) el.textContent = fa(sec) + " ثانیه — برای پایان، دوباره بزن";
-        if (sec >= 30) stopRec();          // سقف ۳۰ ثانیه
+        if (sec >= 60) stopRec();          // سقف ۶۰ ثانیه
       }, 500);
-    }).catch(function () {
+    }).catch(function (err) {
+      console.warn("mic error", err);
       toast("دسترسی به میکروفون داده نشد. در تنظیمات مرورگر اجازه بده.");
     });
   }
@@ -83,19 +96,19 @@
   }
 
   function sendVoice() {
-    var secs = Math.round((Date.now() - t0) / 1000);
+    var secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
     try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
     stream = null; rec = null;
     if (!chunks.length) { toast("صدایی ضبط نشد"); return; }
     var blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || "audio/webm" });
-    if (blob.size > 220000) { toast("صدا سنگین شد — کوتاه‌تر بگیر"); return; }
+    if (blob.size > 1500000) { toast("صدا سنگین شد — کوتاه‌تر بگیرید"); return; }
     var st = $("#r11RecT");
-    if (st) st.textContent = "در حال فرستادن…";
+    if (st) st.textContent = "در حال فرستادن صدا…";
     var fr = new FileReader();
     fr.onload = function () {
       api("POST", "/api/class/voice", { sessionId: SID(), data: String(fr.result), secs: secs })
         .then(function () {
-          toast("صدای تو برای کلاس فرستاده شد ✅");
+          toast("صدای شما برای کلاس ارسال شد 🎤");
           if (st) st.textContent = "";
           refresh(true);
         })

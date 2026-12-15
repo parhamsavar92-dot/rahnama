@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>پیام‌رسان مدرسه | رهنما</title>
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<meta name="description" content="پیام‌رسان مدرسهٔ رهنما — کلاس گروهی، کانال هر درس، ارسال عکس و فایل، ویرایش و پاک‌کردن پیام.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, follow">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --brand:#2563eb; --brand2:#8f7bff; --ink:#12142a; --muted:#6b7280;
+  --bg:#f6f7fc; --card:#ffffff; --line:#e6e8f2; --ok:#0f9d58; --warn:#e34a6f;
+  --r:16px; --sh:0 1px 2px rgba(18,20,42,.05),0 8px 24px rgba(18,20,42,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.65;
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font-family:inherit}
+/* ─── نوار بالا ─── */
+.top{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top .ttl{flex:1; min-width:0}
+.top b{display:block; font-size:.98rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.top span{display:block; font-size:.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ico{
+  width:40px; height:40px; flex:0 0 40px; border:1px solid var(--line); border-radius:12px;
+  background:var(--card); color:var(--ink); font-size:1.1rem; cursor:pointer;
+  display:grid; place-items:center; position:relative;
+}
+.ico:active{transform:scale(.96)}
+.ico .dot{
+  position:absolute; top:-4px; inset-inline-start:-4px; min-width:18px; height:18px;
+  border-radius:9px; background:var(--warn); color:#fff; font-size:.62rem; font-weight:800;
+  display:none; place-items:center; padding:0 4px;
+}
+.ico .dot.on{display:grid}
+main{padding:12px 12px 28px; max-width:760px; margin:0 auto}
+h2{font-size:.8rem; font-weight:800; color:var(--muted); margin:18px 4px 8px; letter-spacing:.2px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--sh)}
+/* ─── عضویت با کد ─── */
+.join{padding:14px; display:grid; gap:9px}
+.join label{font-size:.82rem; font-weight:800}
+.join .row{display:flex; gap:8px}
+input[type=text],textarea{
+  width:100%; font:inherit; font-size:.9rem; color:var(--ink);
+  background:#fbfbfe; border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+}
+input[type=text]:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--brand) 45%,transparent); border-color:var(--brand)}
+.btn{
+  border:0; border-radius:12px; padding:11px 16px; font-size:.88rem; font-weight:800;
+  background:var(--brand); color:#fff; cursor:pointer;
+}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#f1f2fa; color:var(--ink)}
+.btn[disabled]{opacity:.55; pointer-events:none}
+.hint{font-size:.74rem; color:var(--muted)}
+/* ─── کارت کلاس ─── */
+.room{display:flex; align-items:center; gap:12px; padding:13px 14px; margin-bottom:9px; cursor:pointer; width:100%; text-align:start; background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--sh); color:inherit}
+.room:active{transform:scale(.995)}
+.room .av{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;font-size:1.05rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.room .bd{flex:1;min-width:0}
+.room .bd b{display:block;font-size:.94rem;font-weight:800}
+.room .bd small{display:block;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .tag{font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:999px;background:#eef0ff;color:var(--brand)}
+.room .tag.gray{background:#f1f2f7;color:var(--muted)}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--warn);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center;padding:0 5px}
+/* ─── کانال درس ─── */
+.ch{display:flex;align-items:center;gap:11px;padding:12px 13px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border:0;color:inherit;text-align:start;font:inherit}
+.ch:last-child{border-bottom:0}
+.ch .ci{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#f2f3fb;display:grid;place-items:center;font-size:1rem}
+.ch .cb{flex:1;min-width:0}
+.ch .cb b{display:block;font-size:.88rem;font-weight:800}
+.ch .cb small{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ─── گفت‌وگو ─── */
+#feed{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px;min-height:40vh}
+.msg{max-width:86%}
+.msg .who{font-size:.68rem;color:var(--muted);margin:0 6px 3px}
+.bub{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:9px 12px; font-size:.9rem; white-space:pre-wrap; word-break:break-word; box-shadow:var(--sh);
+}
+.msg.mine{align-self:flex-start}
+.msg.mine .bub{background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; border-color:transparent}
+.msg.mine .who{text-align:start}
+.msg img{display:block;max-width:100%;border-radius:10px;margin-top:6px}
+.bub .meta{font-size:.64rem;opacity:.7;margin-top:4px;display:flex;gap:8px;align-items:center}
+.bub .acts{display:flex;gap:10px;margin-top:6px;font-size:.72rem;font-weight:700}
+.bub .acts button{background:none;border:0;padding:0;color:inherit;opacity:.75;cursor:pointer;font:inherit;font-weight:700}
+.msg.deleted .bub{opacity:.6;font-style:italic}
+.empty{text-align:center;color:var(--muted);font-size:.84rem;padding:34px 12px}
+/* ─── نوار نوشتن ─── */
+#composer{
+  position:fixed; inset-inline:0; bottom:0; z-index:30;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(10px);
+  border-top:1px solid var(--line); padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  display:flex; gap:8px; align-items:flex-end;
+}
+#composer[hidden]{display:none}
+#composer textarea{resize:none; max-height:120px; min-height:44px; padding:11px 12px}
+#composer .send{width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-size:1.1rem;cursor:pointer}
+#composer .att{width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid var(--line);background:#fbfbfe;font-size:1.05rem;cursor:pointer}
+.editbar{display:none;align-items:center;gap:8px;padding:7px 10px;background:#fff8e6;border-top:1px solid #f0e2bd;font-size:.76rem;font-weight:700;color:#8a6d1f}
+.editbar.on{display:flex}
+/* ─── برگهٔ کدها و پشتیبانی ─── */
+.sheet{
+  position:fixed; inset:0; z-index:40; background:rgba(12,14,30,.42);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet.on{display:flex}
+.sheet .in{
+  width:100%; max-width:620px; max-height:88vh; overflow:auto;
+  background:var(--bg); border-radius:20px 20px 0 0; padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet .hd b{font-size:.95rem}
+.code{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.83rem}
+.code:last-child{border-bottom:0}
+.code code{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#eef0ff;color:var(--brand);padding:2px 7px;border-radius:7px;font-weight:700}
+.toast{
+  position:fixed; inset-inline:0; bottom:78px; z-index:60; display:flex; justify-content:center;
+  pointer-events:none; opacity:0; transition:opacity .2s;
+}
+.toast.on{opacity:1}
+.toast span{background:#12142a; color:#fff; font-size:.78rem; font-weight:700; padding:9px 14px; border-radius:11px; max-width:88%}
+#feed{padding-bottom:8px}
+.pad{height:74px}
+@media(min-width:700px){ main{padding:16px 18px 28px} .bub{font-size:.92rem} }
+@media(prefers-color-scheme:dark){
+  :root{ --bg:#0f1220; --card:#171a2b; --ink:#eef0f8; --muted:#9aa2bd; --line:#262a40; }
+  body{background:var(--bg)}
+  .top{background:rgba(15,18,32,.92)}
+  input[type=text],textarea{background:#12152a;color:var(--ink)}
+  .btn.ghost{background:#22263c;color:var(--ink)}
+  .ch .ci,.room .tag.gray{background:#22263c}
+  .room .tag{background:#252a4a}
+  .editbar{background:#2a2410;border-color:#4a3f16;color:#e8cf86}
+  .code code{background:#252a4a}
+}
+</style>
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body>
+<header class="top">
+  <button class="ico" id="back" aria-label="بازگشت" hidden>›</button>
+  <div class="ttl">
+    <b id="title">پیام‌رسان مدرسه</b>
+    <span id="subtitle">کلاس و کانال درس‌هایت</span>
+  </div>
+  <button class="ico" id="btnSupport" aria-label="پشتیبانی آنلاین" title="پشتیبانی آنلاین">🎧<i class="dot" id="supDot"></i></button>
+  <button class="ico" id="btnMore" aria-label="بیشتر" title="بیشتر">⋯<i class="dot" id="unreadDot"></i></button>
+</header>
+
+<main>
+  <div id="joinBox" class="card join" hidden>
+    <label for="codeIn">ورود به کلاس با کد</label>
+    <div class="row">
+      <input type="text" id="codeIn" placeholder="مثلاً 7A-4K9M" autocomplete="off" spellcheck="false" maxlength="16">
+      <button class="btn" id="btnJoin">عضویت</button>
+    </div>
+    <div class="hint">کد کلاس را دبیر یا مدیر مدرسه به تو می‌دهد.</div>
+  </div>
+  <div id="view"></div>
+  <div class="pad"></div>
+</main>
+
+<section id="composer" hidden>
+  <div class="editbar" id="editbar">
+    <span id="editTxt">در حال ویرایش پیام</span>
+    <button class="btn ghost" id="btnCancelEdit" style="margin-inline-start:auto;padding:5px 10px;font-size:.74rem">بی‌خیال</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:flex-end;width:100%">
+    <button class="att" id="btnAttach" aria-label="پیوست عکس" title="پیوست عکس">📷</button>
+    <textarea id="msgIn" rows="1" placeholder="پیامت را بنویس…" maxlength="2000"></textarea>
+    <button class="send" id="btnSend" aria-label="ارسال" title="ارسال">➤</button>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" hidden>
+</section>
+
+<section class="sheet" id="moreSheet" aria-hidden="true">
+  <div class="in">
+    <div class="hd"><b id="moreTitle">بیشتر</b><button class="ico" id="moreClose" aria-label="بستن">✕</button></div>
+    <div id="moreBody"></div>
+  </div>
+</section>
+
+<section class="sheet" id="supSheet" aria-hidden="true">
+  <div class="in">
+    <div class="hd"><b>پشتیبانی آنلاین</b><button class="ico" id="supClose" aria-label="بستن">✕</button></div>
+    <div id="supMsgs" style="display:flex;flex-direction:column;gap:7px;min-height:120px;max-height:52vh;overflow:auto"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input type="text" id="supIn" placeholder="پیامت به پشتیبانی…" maxlength="900">
+      <button class="btn" id="supSend">ارسال</button>
+    </div>
+    <div class="hint" style="margin-top:6px">هر ۵ ثانیه تازه می‌شود. پاسخ‌ها همین‌جا می‌آید.</div>
+  </div>
+</section>
+
+<div class="toast" id="toast"><span id="toastTxt"></span></div>
+<script src="assets/hk-live.js?v=3" defer></script>
+  <script src="assets/messenger.js?v=2" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+
+

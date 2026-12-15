@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>پنل مالک — ساخت و انتشار جزوه | رهنما</title>
+<meta name="description" content="پنل مالک رهنما: ساخت جزوه از متن یا فایل، تعیین پایه و کتاب و فصل و درس، پیش‌نویس و انتشار، ورود گروهی، آمار و تنظیمات سریع سایت.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-base="" data-grade="8">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-text">رهنما<small>دورهٔ اول متوسطه · کلاس مجازی</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a class="r15-ai-link" href="ai-studio.html">لنسیج ای ای</a>
+      <a href="jozve.html">جزوه‌ها</a>
+      <a href="library.html">جزوهٔ رهنما</a>
+      <a href="exam-bank.html">بانک نمونه‌سؤال</a>
+      <a href="panel.html">پنل من</a>
+      <a href="admin.html">مدیریت</a>
+      <button class="icon-btn" data-dock-saved aria-label="ذخیره‌شده‌ها"></button>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+      <button class="icon-btn" data-nav-toggle aria-label="فهرست"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="ow-page">
+  <div class="wrap">
+
+    <!-- ============ سرصفحه ============ -->
+    <section class="ow-hero">
+      <div class="ow-hero-top">
+        <span class="ow-badge gold">پنل مالک سایت</span>
+        <span class="ow-badge" id="owWho">—</span>
+        <span class="ow-badge">دسترسی: مالک و مدیرها</span>
+        </div>
+      <h1>جزوه را این‌جا بساز، در سایت منتشر کن</h1>
+      <p>
+        متن را بچسبان یا فایل <b>txt / md / html / json</b> را رها کن؛ سپس پایه، کتاب، فصل و درس را تعیین کن.
+        هر جزوه اول <b>پیش‌نویس</b> می‌ماند و با یک کلیک روی سایت منتشر می‌شود — منتشرشده‌ها در
+        <a href="library.html">جزوهٔ رهنما</a> برای همهٔ دانش‌آموزها دیده می‌شوند.
+      </p>
+    </section>
+
+    <!-- ============ دروازه ============ -->
+    <section class="ow-card" id="owGate" hidden>
+      <div class="ow-empty" id="owGateMsg">—</div>
+      <div class="ow-acts">
+        <a class="ow-btn primary" href="profile.html">ورود به حساب</a>
+        <a class="ow-btn" href="index.html">بازگشت به خانه</a>
+      </div>
+    </section>
+
+    <!-- ============ پنل ============ -->
+    <section id="owMain" hidden>
+      <div class="ow-msg" id="owMsg" role="status" aria-live="polite"></div>
+
+      <div class="ow-tabs" id="owTabs" role="tablist" aria-label="بخش‌های پنل مالک">
+        <button class="ow-tab" data-tab="compose" role="tab" aria-selected="true">۱ · ساخت جزوه</button>
+        <button class="ow-tab" data-tab="library" role="tab" aria-selected="false">۲ · کتابخانهٔ جزوه‌ها</button>
+        <button class="ow-tab" data-tab="bulk" role="tab" aria-selected="false">۳ · ورود گروهی</button>
+        <button class="ow-tab" data-tab="insights" role="tab" aria-selected="false">۴ · آمار و گزارش</button>
+        <button class="ow-tab" data-tab="tools" role="tab" aria-selected="false">۵ · تنظیمات سریع</button>
+        <button class="ow-tab" data-tab="help" role="tab" aria-selected="false">۶ · راهنما و امکانات</button>
+        <button class="ow-tab" data-tab="panels" role="tab" aria-selected="false">۷ · همهٔ پنل‌ها و دسترسی‌ها</button>
+        <button class="ow-tab" data-tab="support" role="tab" aria-selected="false">۸ · پشتیبانی کاربران</button>
+        <button class="ow-tab" data-tab="ai" role="tab" aria-selected="false">۹ · هوش مصنوعی</button>
+        <button class="ow-tab" data-tab="admins" role="tab" aria-selected="false">۱۰ · ادمین‌ها و تگ‌ها</button>
+        <button class="ow-tab" data-tab="coowners" role="tab" aria-selected="false">۱۱ · مالکان همکار ♛</button>
+      </div>
+
+      <!-- ---------- ۱. ساخت جزوه ---------- -->
+      <div class="ow-pane" data-pane="compose" data-on="1" role="tabpanel">
+        <div class="ow-grid">
+          <div class="ow-card">
+            <h3>محتوای جزوه</h3>
+            <p class="ow-note">متن را بچسبان، یا فایل را این‌جا رها کن. فایل‌های JSON به‌صورت خودکار وارد «ورود گروهی» می‌شوند.</p>
+
+            <div class="ow-drop" id="owDrop" role="button" tabindex="0" aria-label="بارگذاری فایل">
+              <b>فایل را بکش و این‌جا رها کن</b>
+              <span>txt · md · html · json · csv — تا ۲۰۰ هزار نویسه</span>
+              <input type="file" id="owFile" accept=".txt,.md,.markdown,.html,.htm,.json,.csv,text/plain">
+            </div>
+            <div id="owAtt" style="margin-top:10px"></div>
+
+            <label class="ow-f" style="margin-top:14px">
+              <span>عنوان جزوه *</span>
+              <input type="text" id="fTitle" placeholder="مثال: نکته‌های طلایی ریاضی هشتم — فصل ۱" maxlength="140">
+            </label>
+
+            <div class="ow-row">
+              <label class="ow-f">
+                <span>پایه</span>
+                <select id="fGrade">
+                  <option value="7">هفتم</option>
+                  <option value="8" selected>هشتم</option>
+                  <option value="9">نهم</option>
+                </select>
+              </label>
+              <label class="ow-f">
+                <span>کتاب</span>
+                <select id="fBook"></select>
+              </label>
+              <label class="ow-f">
+                <span>نوع محتوا</span>
+                <select id="fKind">
+                  <option value="jozve">جزوهٔ کامل</option>
+                  <option value="notes">نکته‌های کلیدی</option>
+                  <option value="cheatsheet">مرور شب امتحان</option>
+                  <option value="exam">نمونه‌سؤال</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="ow-row">
+              <label class="ow-f">
+                <span>فصل</span>
+                <input type="text" id="fChapter" list="fChapList" placeholder="نام فصل یا بخش" maxlength="90">
+                <datalist id="fChapList"></datalist>
+              </label>
+              <label class="ow-f">
+                <span>درس</span>
+                <input type="text" id="fLesson" placeholder="مثال: درس ۱ تا ۴" maxlength="90">
+              </label>
+            </div>
+
+            <label class="ow-f">
+              <span>متن جزوه *</span>
+              <textarea id="fBody" placeholder="متن کامل جزوه… می‌توانی از قالب آماده هم استفاده کنی."></textarea>
+            </label>
+            <div class="ow-note" id="owCount" style="margin:-6px 0 12px"></div>
+
+            <label class="ow-f">
+              <span>خلاصه (برای فهرست و جست‌وجو)</span>
+              <input type="text" id="fSummary" placeholder="یک یا دو جمله دربارهٔ این جزوه" maxlength="220">
+            </label>
+
+            <div class="ow-row">
+              <label class="ow-f">
+                <span>برچسب‌ها (با ، جدا کن)</span>
+                <input type="text" id="fTags" placeholder="عدد صحیح، گویا، مرور">
+              </label>
+              <label class="ow-f">
+                <span>زمان مطالعه (دقیقه)</span>
+                <input type="number" id="fMin" min="1" max="600" placeholder="خودکار">
+              </label>
+              <label class="ow-f">
+                <span>قالب متن</span>
+                <select id="fFormat">
+                  <option value="text">متن ساده</option>
+                  <option value="md">مارک‌داون</option>
+                  <option value="html">HTML</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="ow-opt" style="margin-bottom:12px">
+              <div class="t"><b>انتشار روی سایت</b><span>اگر خاموش بماند، فقط پیش‌نویس ذخیره می‌شود و در <a href="library.html">جزوهٔ رهنما</a> دیده نمی‌شود.</span></div>
+              <button class="ow-sw" id="fPublish" aria-pressed="false" aria-label="انتشار"></button>
+            </div>
+
+            <div class="ow-acts">
+              <button class="ow-btn primary" id="owSave">ذخیرهٔ جزوه</button>
+              <button class="ow-btn" id="owTpl">قالب آماده</button>
+              <button class="ow-btn" id="owReset">پاک‌کردن فرم</button>
+            </div>
+            <div class="ow-note" id="owEditHint" style="margin-top:10px"></div>
+          </div>
+
+          <div>
+            <div class="ow-prev" id="owPrev"></div>
+            <div class="ow-card" style="margin-top:14px">
+              <h3>چه چیزی در سایت دیده می‌شود؟</h3>
+              <p class="ow-note">این پیش‌نمایش دقیقاً همان چیزی است که دانش‌آموز در «جزوهٔ رهنما» می‌بیند: عنوان، نوع، پایه و کتاب، فصل و درس، برچسب‌ها، زمان مطالعه و متن.</p>
+              <div class="ow-opts">
+                <div class="ow-opt"><div class="t"><b>پیش‌نویس</b><span>فقط برای مالک و مدیرها — برای بازبینی و ویرایش بعدی.</span></div></div>
+                <div class="ow-opt"><div class="t"><b>منتشرشده</b><span>در فهرست عمومی، جست‌وجوی سایت و صفحهٔ جزوه دیده می‌شود.</span></div></div>
+                <div class="ow-opt"><div class="t"><b>پیوست</b><span>نام و حجم فایل‌های همراه ثبت می‌شود تا دانش‌آموز بداند منبع چیست.</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۲. کتابخانه ---------- -->
+      <div class="ow-pane" data-pane="library" data-on="0" role="tabpanel">
+        <div class="ow-card">
+          <h3>کتابخانهٔ جزوه‌ها</h3>
+          <p class="ow-note">جست‌وجو کن، فیلتر بگذار، ویرایش کن، منتشر یا به پیش‌نویس برگردان، و در صورت نیاز حذف کن.</p>
+          <div class="ow-row" style="margin-bottom:12px">
+            <label class="ow-f"><span>جست‌وجو</span><input type="text" id="lSearch" placeholder="عنوان، فصل، برچسب…"></label>
+            <label class="ow-f"><span>پایه</span>
+              <select id="lGrade">
+                <option value="">همه</option>
+                <option value="7">هفتم</option>
+                <option value="8">هشتم</option>
+                <option value="9">نهم</option>
+              </select>
+            </label>
+            <label class="ow-f"><span>نوع</span>
+              <select id="lKind">
+                <option value="">همه</option>
+                <option value="jozve">جزوهٔ کامل</option>
+                <option value="notes">نکته‌های کلیدی</option>
+                <option value="cheatsheet">مرور شب امتحان</option>
+                <option value="exam">نمونه‌سؤال</option>
+              </select>
+            </label>
+          </div>
+          <div class="ow-list" id="owListBox"><div class="ow-empty">در حال بارگذاری…</div></div>
+        </div>
+      </div>
+
+      <!-- ---------- ۳. ورود گروهی ---------- -->
+      <div class="ow-pane" data-pane="bulk" data-on="0" role="tabpanel">
+        <div class="ow-card">
+          <h3>ورود گروهی (JSON)</h3>
+          <p class="ow-note">
+            یک آرایه از جزوه‌ها بده (حداکثر ۶۰ مورد در هر بار). هر مورد می‌تواند
+            <b>title، grade، book، subject، chapter، lesson، kind، format، summary، tags، body، published</b> داشته باشد.
+          </p>
+          <label class="ow-f"><span>محتوای JSON</span><textarea id="owImpText" style="min-height:220px" placeholder='[{"title":"…","grade":"8","book":"math","body":"…"}]'></textarea></label>
+          <div class="ow-acts">
+            <button class="ow-btn primary" id="owImpRun">ورود کن</button>
+            <button class="ow-btn" id="owImpDemo">نمونه بگذار</button>
+            <label class="ow-btn" style="cursor:pointer">انتخاب فایل JSON<input type="file" id="owImpFile" accept=".json,application/json" style="display:none"></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۴. آمار ---------- -->
+      <div class="ow-pane" data-pane="insights" data-on="0" role="tabpanel">
+        <div class="ow-card">
+          <h3>آمار کتابخانهٔ جزوه</h3>
+          <p class="ow-note">تصویر کلی از آن‌چه ساخته‌ای: تعداد، نوع، پایه، بازدید و حجم متن.</p>
+          <div id="owStatBox"><div class="ow-empty">در حال بارگذاری…</div></div>
+          <div class="ow-acts">
+            <a class="ow-btn" href="/api/admin/export?what=users" target="_blank" rel="noopener">خروجی کاربران (CSV)</a>
+            <a class="ow-btn" href="/api/admin/export?what=progress" target="_blank" rel="noopener">خروجی پیشرفت (CSV)</a>
+            <a class="ow-btn" href="admin.html">گزارش‌های کامل مدیر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۵. تنظیمات سریع ---------- -->
+      <div class="ow-pane" data-pane="tools" data-on="0" role="tabpanel">
+        <div class="ow-card">
+          <h3>تنظیمات سریع سایت</h3>
+          <p class="ow-note">روشن و خاموش‌کردن بخش‌های اصلی سایت. تغییرها بی‌درنگ ذخیره می‌شوند.</p>
+          <div class="ow-opts" id="owOptBox"><div class="ow-empty">در حال بارگذاری…</div></div>
+          <div class="ow-acts">
+            <button class="ow-btn ok" id="owSeed">ساخت دو نمونهٔ آماده</button>
+            <a class="ow-btn" href="settings.html">تنظیمات کامل</a>
+            <a class="ow-btn" href="admin.html">پنل مدیریت</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۶. راهنما ---------- -->
+      <div class="ow-pane" data-pane="help" data-on="0" role="tabpanel">
+        <div class="ow-grid">
+          <div class="ow-card">
+            <h3>راهنمای گام‌به‌گام</h3>
+            <div class="ow-opts">
+              <div class="ow-opt"><div class="t"><b>گام ۱ — محتوا</b><span>متن را در کادر «متن جزوه» بچسبان یا فایل را روی کادر خط‌چین رها کن. برای جزوه‌های بلند، «قالب آماده» را بزن و جاهای خالی را پر کن.</span></div></div>
+              <div class="ow-opt"><div class="t"><b>گام ۲ — مقصد</b><span>پایه، کتاب، فصل و درس را تعیین کن. فهرست فصل‌ها از خودِ جزوه‌های سایت خوانده می‌شود، پس با ساختار درس‌ها یکی است.</span></div></div>
+              <div class="ow-opt"><div class="t"><b>گام ۳ — بازبینی</b><span>ستون پیش‌نمایش را ببین. اگر خوب است «انتشار روی سایت» را روشن کن.</span></div></div>
+              <div class="ow-opt"><div class="t"><b>گام ۴ — ذخیره</b><span>«ذخیرهٔ جزوه» را بزن. بعد از این، در زبانهٔ کتابخانه می‌توانی ویرایش، منتشر یا حذف کنی.</span></div></div>
+            </div>
+          </div>
+          <div class="ow-card">
+            <h3>امکانات این پنل</h3>
+            <div class="ow-opts">
+              <div class="ow-opt"><div class="t"><b>ورود گروهی</b><span>چند جزوه را یک‌جا با JSON وارد کن (حداکثر ۶۰ مورد در هر بار).</span></div></div>
+              <div class="ow-opt"><div class="t"><b>سقف ظرفیت</b><span>تا ۴۰۰ جزوه و ۲۰۰٬۰۰۰ نویسه برای هر جزوه.</span></div></div>
+              <div class="ow-opt"><div class="t"><b>امنیت محتوا</b><span>در قالب HTML، تگ‌های اسکریپت و رویدادهای درون‌خطی هنگام ذخیره پاک می‌شوند.</span></div></div>
+              <div class="ow-opt"><div class="t"><b>آمار</b><span>تعداد، نوع، پایه، بازدید و حجم متن — همراه خروجی CSV از پنل مدیریت.</span></div></div>
+              <div class="ow-opt"><div class="t"><b>سایر پنل‌ها</b><span>پنل من، پنل مدیر، پنل دبیر، ناظم، داشبورد و کارنامه — همه از نوار «ابزارهای پنل» بالا دسترسی دارند.</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۷. همهٔ پنل‌ها ---------- -->
+      <!-- ---------- ۸. پشتیبانی کاربران ---------- -->
+      <div class="ow-pane" data-pane="support" data-on="0" role="tabpanel">
+        <div class="ow-card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0">صندوق پشتیبانی</h3>
+            <span id="owSupUnread" style="min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e34a6f;color:#fff;font-size:.68rem;font-weight:800;display:none;place-items:center" aria-live="polite"></span>
+            <button id="owSupRefresh" type="button" style="margin-inline-start:auto;border:1px solid var(--line,#e6e8f2);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer">بازخوانی</button>
+          </div>
+          <p class="ow-note">هر کاربری که به پشتیبانی پیام داده این‌جا می‌آید. روی هر گفت‌وگو بزن تا مشخصاتش را ببینی و جواب بدهی.</p>
+          <div id="owSupList" style="display:grid;gap:8px"><div class="ow-note">در حال بارگذاری…</div></div>
+        </div>
+        <div class="ow-card" id="owSupThreadCard" hidden>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 style="margin:0">گفت‌وگو</h3>
+            <button id="owSupBack" type="button" style="margin-inline-start:auto;border:1px solid var(--line,#e6e8f2);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer">بازگشت به فهرست</button>
+          </div>
+          <div id="owSupWho" class="ow-note" style="font-weight:700;margin:6px 0 2px"></div>
+          <div id="owSupMsgs" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:10px 0"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="owSupIn" type="text" placeholder="پاسخ به کاربر…" maxlength="900" style="flex:1;font:inherit;font-size:.9rem;padding:10px 12px;border:1px solid var(--line,#e6e8f2);border-radius:10px">
+            <button id="owSupSend" type="button" style="border:0;border-radius:10px;padding:10px 16px;font:inherit;font-size:.86rem;font-weight:800;background:var(--brand,#2563eb);color:#fff;cursor:pointer">ارسال</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۹. هوش مصنوعی ---------- -->
+      <div class="ow-pane" data-pane="ai" data-on="0" role="tabpanel">
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>مدیریت دستیار هوشمند</h3>
+          <p class="ow-note">هر تغییری این‌جا ذخیره شود، بی‌درنگ روی کل سایت اعمال می‌شود.</p>
+          <div style="display:grid;gap:12px;margin-top:8px">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="aiEnabled"> دستیار روشن باشد</label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="aiMaintenance"> حالت تعمیر (به کاربر «در حال تعمیر» نشان بده)</label>
+            <label style="font-weight:700">سقف پرسش در هر ساعت
+              <input id="aiHourly" type="number" min="1" max="200" dir="ltr" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line,#e6e8f2);border-radius:10px">
+            </label>
+            <label style="font-weight:700">سقف پرسش در هر روز
+              <input id="aiDaily" type="number" min="1" max="5000" dir="ltr" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line,#e6e8f2);border-radius:10px">
+            </label>
+            <label style="font-weight:700">لحن و دستور ثابت دستیار
+              <textarea id="aiStyle" rows="3" maxlength="600" placeholder="مثلاً: کوتاه و ساده جواب بده و همیشه یک مثال بزن…" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line,#e6e8f2);border-radius:10px"></textarea>
+            </label>
+            <label style="font-weight:700">متن حالت تعمیر
+              <input id="aiMaintNote" type="text" maxlength="200" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line,#e6e8f2);border-radius:10px">
+            </label>
+            <div><button id="aiSave" type="button" style="border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:.88rem;font-weight:800;background:var(--brand,#2563eb);color:#fff;cursor:pointer">ذخیرهٔ تنظیم‌ها</button></div>
+          </div>
+        </div>
+        <div class="ow-card">
+          <h3>وضعیت فعلی</h3>
+          <div id="aiState" class="ow-note">در حال بارگذاری…</div>
+        </div>
+      </div>
+
+      <div class="ow-pane" data-pane="panels" data-on="0" role="tabpanel">
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>پنل‌های خودم</h3>
+          <p class="ow-note">هر پنل نقش خودش را دارد. همهٔ آن‌ها به همین حساب و همین دادهٔ سایت وصل‌اند.</p>
+          <div class="pn-quick" style="gap:8px">
+            <a href="owner.html" style="color:var(--brand)">پنل مالک — ساخت و انتشار جزوه</a>
+            <a href="console.html">کنسول مدیریت ۷ — اعلان، پرچم، کاربران، خروجی</a>
+            <a href="hub.html">مرکز فرمان</a>
+            <a href="admin.html">مدیریت سایت — کاربران، گزارش‌ها، پشتیبان</a>
+            <a href="panel-manager.html">پنل مدیر — ناظم و مدیریت کلاس</a>
+            <a href="panel-teacher.html">پنل دبیر — کلاس، نمره، تکلیف</a>
+            <a href="panel.html">پنل من — دانش‌آموز</a>
+            <a href="class.html">کلاس مجازی</a>
+            <a href="class-support.html">پشتیبانی کلاس</a>
+            <a href="dashboard.html">داشبورد</a>
+            <a href="report.html">کارنامه</a>
+            <a href="profile.html">حساب من</a>
+            <a href="settings.html">تنظیمات</a>
+            <a href="community.html">انجمن</a>
+          </div>
+        </div>
+
+        <div class="ow-card" style="margin-bottom:14px">
+          <h3>پنل‌های محتوایی</h3>
+          <p class="ow-note">سازها و کتابخانه‌هایی که محتوای سایت را می‌سازند.</p>
+          <div class="pn-quick" style="gap:8px">
+            <a href="library.html">جزوهٔ رهنما — نمایش عمومی جزوه‌های منتشرشده</a>
+            <a href="jozve-hub.html">جزوه‌ها — کتاب‌های درسی</a>
+            <a href="jozve-share.html">جزوه‌های هم‌کلاسی‌ها</a>
+            <a href="exam-bank.html">بانک نمونه‌سؤال و مرور شب امتحان</a>
+            <a href="exam-maker.html">آزمون‌ساز</a>
+            <a href="exam.html">آزمون جامع</a>
+            <a href="flashcards.html">فلش‌کارت</a>
+            <a href="study-tools.html">ابزارهای مطالعه</a>
+            <a href="toolbox.html">جعبهٔ ابزار</a>
+            <a href="pdf-tools.html">ابزار PDF</a>
+            <a class="r15-ai-link" href="ai-studio.html">لنسیج ای ای</a>
+            
+          </div>
+        </div>
+
+        <div class="ow-card">
+          <h3>دسترسی و نقش‌ها</h3>
+          <p class="ow-note">هر کاربر یک نقش دارد و هر نقش فقط به پنل خودش راه دارد. نقش‌ها در پنل مدیریت تعیین می‌شوند.</p>
+          <div class="ow-opts">
+            <div class="ow-opt"><div class="t"><b>مالک سایت</b><span>دسترسی کامل: پنل مالک، مدیریت، همهٔ جزوه‌ها و تنظیمات. تنها نقشی که می‌تواند جزوه بسازد و منتشر کند.</span></div></div>
+            <div class="ow-opt"><div class="t"><b>مدیر</b><span>پنل مدیریت: کاربران، گزارش‌ها، پشتیبان‌گیری، تنظیمات سایت، و همچنین ساخت و انتشار جزوه.</span></div></div>
+            <div class="ow-opt"><div class="t"><b>ناظم</b><span>پنل مدیر: مدیریت کلاس‌ها، اعضا و هم‌رسانی.</span></div></div>
+            <div class="ow-opt"><div class="t"><b>دبیر</b><span>پنل دبیر: برگزاری کلاس، بارگذاری درس، نمره و تکلیف.</span></div></div>
+            <div class="ow-opt"><div class="t"><b>دانش‌آموز</b><span>پنل من، کارنامه، آزمون‌ها، فلش‌کارت و ابزارهای مطالعه.</span></div></div>
+          </div>
+          <div class="ow-acts">
+            <a class="ow-btn primary" href="admin.html">رفتن به پنل مدیریت</a>
+            <a class="ow-btn" href="settings.html">تنظیمات عمومی</a>
+            <button class="ow-btn" id="owSeed2">ساخت دو نمونهٔ آمادهٔ جزوه</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- ۱۱. مالکان همکار ---------- -->
+      <div class="ow-pane" data-pane="coowners" data-on="0" role="tabpanel">
+        <div class="ow-card" style="margin-bottom:14px;border-color:#f59e0b">
+          <h3>♛ شبکهٔ مالکان سایت (مالک ارشد + مالکان همکار)</h3>
+          <p class="ow-note">
+            مالک ارشد می‌تواند مالکان همکار جدید اضافه کند. هر مالک همکار دقیقاً همان اختیارات مالک ارشد را دارد:
+            پنل مالک، پنل مدیریت، انتشار جزوه، مدیریت کاربران، ادمین‌ها، تنظیمات سایت و همهٔ پنل‌ها.
+            مالکان همکار کنار مالک ارشد در فهرست مالکان دیده می‌شوند و در صورت نیاز با یک کلیک عزل می‌شوند.
+          </p>
+          <div id="owCoMsg" class="ow-msg" role="status" aria-live="polite"></div>
+
+          <div class="ow-row" style="margin-top:10px">
+            <label class="ow-f">
+              <span>ایمیل مالک همکار جدید *</span>
+              <input type="email" id="owCoEmail" placeholder="owner@example.com" dir="ltr">
+            </label>
+            <label class="ow-f">
+              <span>نام نمایشی (اختیاری)</span>
+              <input type="text" id="owCoName" placeholder="مثلاً: علی رضایی">
+            </label>
+          </div>
+          <div class="ow-acts" style="margin-top:6px">
+            <button class="ow-btn primary" id="owCoAdd">♛ افزودن مالک همکار</button>
+            <button class="ow-btn" id="owCoReload">↺ تازه‌سازی فهرست</button>
+            <a class="ow-btn" id="owCoJumpAdmin" href="admin.html">پنل مدیریت</a>
+          </div>
+        </div>
+
+        <div class="ow-card">
+          <h3>فهرست مالکان فعال</h3>
+          <p class="ow-note">مالک ارشد همیشه در بالای فهرست است و قابل حذف نیست.</p>
+          <div id="owCoList"><div class="ow-note">در حال بارگذاری…</div></div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap sh-foot-wrap">
+    <div class="sh-foot-cols">
+      <div><h4>درس‌خوانی</h4><ul><li><a href="jozve.html">جزوه‌ها</a></li><li><a href="library.html">جزوهٔ رهنما</a></li><li><a href="exam-bank.html">بانک نمونه‌سؤال</a></li><li><a href="flashcards.html">فلش‌کارت</a></li></ul></div>
+      <div><h4>پنل‌ها</h4><ul><li><a href="panel.html">پنل من</a></li><li><a href="owner.html">پنل مالک</a></li><li><a href="panel-manager.html">پنل مدیر</a></li><li><a href="panel-teacher.html">پنل دبیر</a></li></ul></div>
+      <div><h4>پیگیری</h4><ul><li><a href="report.html">کارنامه</a></li><li><a href="dashboard.html">داشبورد</a></li><li><a href="settings.html">تنظیمات</a></li><li><a href="admin.html">مدیریت سایت</a></li></ul></div>
+      <div><h4>رهنما</h4><ul><li><a href="about.html">دربارهٔ ما</a></li><li><a href="faq.html">پرسش‌های پرتکرار</a></li><li><a href="terms.html">قوانین</a></li><li><a href="privacy.html">حریم خصوصی</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>پنل مالک · رهنما</span><span>ساخته‌شده برای مطالعهٔ بهتر</span></div>
+  </div>
+</footer>
+
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/plus.js?v=4" defer></script>
+  <script src="assets/ux-plus.js?v=1" defer></script>
+  <script src="assets/bundle.min.js?v=27.0" defer></script>
+  <script src="assets/owner.js?v=15.1" defer></script>
+  <script src="assets/owner-panels.js?v=1.1" defer></script>
+  <script src="assets/owner-admins.js?v=2.0" defer></script>
+  <script src="assets/owner-coowners.js?v=1.0" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

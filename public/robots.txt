@@ -1,9 +1,9 @@
-# robots.txt — www.hamkardarsi.ir
+# robots.txt — رهنما
 User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.hamkardarsi.ir/sitemap.xml
+Sitemap: sitemap.xml
 
 # خوراک تازه‌ها (Atom)
-# https://www.hamkardarsi.ir/feed.xml
+# feed.xml

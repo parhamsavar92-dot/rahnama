@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مرور فاصله‌دار | رهنما ۷</title>
+<meta name="description" content="جعبهٔ لایتنر هوشمند: کارت‌ها را در فاصله‌های درست مرور کن تا هیچ نکته‌ای فراموش نشود. همگام بین دستگاه‌ها.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<link rel="stylesheet" href="assets/theme-dark.css?v=2">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<style>
+  .srs-stage{perspective:1200px;margin:14px auto 10px;max-width:640px}
+  .srs-card{position:relative;min-height:230px;border-radius:20px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+  .srs-card.flip{transform:rotateY(180deg)}
+  .srs-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--border);border-radius:20px;background:var(--surface);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;text-align:center;box-shadow:var(--os-shadow)}
+  .srs-face.back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--surface),var(--surface-2))}
+  .srs-face .tag{font-size:11px;font-weight:800;color:var(--brand);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+  .srs-face b{font-size:clamp(16px,2.4vw,21px);line-height:1.7}
+  .srs-face p{margin:0;font-size:14px;line-height:2;color:var(--text-soft)}
+  .srs-face small{color:var(--muted);font-size:11.5px}
+  .srs-rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto}
+  .srs-rate button{padding:11px 6px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.5}
+  .srs-rate button small{display:block;font-weight:600;font-size:10.5px;color:var(--muted)}
+  .srs-rate button:hover{transform:translateY(-1px)}
+  .srs-rate .b1{border-color:#f3c6c6;color:#b91c1c;background:#fff7f7}
+  .srs-rate .b2{border-color:#f2d8ae;color:#b45309;background:#fffaf2}
+  .srs-rate .b3{border-color:#bfe3c9;color:#15803d;background:#f6fdf8}
+  .srs-rate .b4{border-color:#bcd6f5;color:#1d4ed8;background:#f5f9ff}
+  .srs-boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
+  .srs-boxes div{background:var(--surface-2);border-radius:10px;padding:7px 4px;text-align:center}
+  .srs-boxes b{display:block;font-size:15px}
+  .srs-boxes span{font-size:10px;color:var(--muted)}
+</style>
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="srs" data-grade="8">
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-text">رهنما<small>مرور فاصله‌دار</small></span></a>
+  <nav class="header-nav">
+    <a href="index.html">خانه</a><a href="hub.html">مرکز فرمان</a><a href="flashcards.html">فلش‌کارت</a>
+    <a href="insight.html">تحلیل</a><button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+  </nav>
+</div></header>
+
+<main class="os-wrap" style="padding-top:20px;padding-bottom:44px">
+  <div class="os-spread">
+    <div>
+      <span class="eyebrow">لایتنر هوشمند · ۶ جعبه</span>
+      <h1 style="margin:6px 0 4px;font-size:clamp(22px,3.6vw,30px)">مرور <span class="grad-text">فاصله‌دار</span></h1>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">هر کارت بعد از مرور، به جعبهٔ بعدی می‌رود و دیرتر برمی‌گردد. کارتی که یادت نماند، فردا دوباره می‌آید.</p>
+    </div>
+    <button class="os-status" data-os-status data-s="unknown" type="button"><i class="dot"></i><span>…</span></button>
+  </div>
+
+  <div class="os-grid" style="margin:14px 0">
+    <div class="os-card os-glow"><div class="os-kpi"><i>📥</i><b id="srsDue">۰</b><span>کارت آمادهٔ مرور امروز</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>🗂</i><b id="srsTotal">۰</b><span>کل کارت‌ها</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>✅</i><b id="srsDone">۰</b><span>مرور امروز</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>📈</i><b id="srsRate">—</b><span>دقت مرور</span></div></div>
+  </div>
+
+  <div class="os-card">
+    <div class="os-spread" style="margin-bottom:8px">
+      <div class="os-row">
+        <select class="os-select" id="srsGrade" style="width:auto">
+          <option value="7">پایهٔ هفتم</option><option value="8" selected>پایهٔ هشتم</option><option value="9">پایهٔ نهم</option>
+        </select>
+        <select class="os-select" id="srsBook" style="width:auto"><option value="">همهٔ درس‌ها</option></select>
+      </div>
+      <div class="os-row">
+        <button class="os-btn os-btn-sm os-btn-ghost" id="srsReset">شروع تازه</button>
+        <button class="os-btn os-btn-sm os-btn-primary" id="srsStart">شروع مرور</button>
+      </div>
+    </div>
+
+    <div id="srsEmpty" class="os-empty" hidden><b>کاری برای امروز نیست 🎉</b>همهٔ کارت‌ها مرور شده‌اند. فردا دوباره سر بزن یا «همهٔ کارت‌ها» را انتخاب کن.</div>
+
+    <div id="srsPlay" hidden>
+      <div class="os-spread" style="font-size:12px;color:var(--muted)">
+        <span id="srsCount">—</span><span id="srsBoxTag">—</span>
+      </div>
+      <div class="os-bar" style="margin:8px 0 4px"><i id="srsFill" style="width:0%"></i></div>
+      <div class="srs-stage">
+        <div class="srs-card" id="srsCard" role="button" tabindex="0" aria-label="برگرداندن کارت">
+          <div class="srs-face front"><span class="tag" id="srsTag">سؤال</span><b id="srsQ">…</b><small>برای دیدن پاسخ، روی کارت بزن</small></div>
+          <div class="srs-face back"><span class="tag">پاسخ</span><p id="srsA">…</p><small id="srsSrc"></small></div>
+        </div>
+      </div>
+      <div class="srs-rate" id="srsRate2">
+        <button class="b1" data-q="0">یادم نبود<small>فردا</small></button>
+        <button class="b2" data-q="1">سخت بود<small>۲ روز</small></button>
+        <button class="b3" data-q="2">خوب بود<small>۴ روز</small></button>
+        <button class="b4" data-q="3">راحت بود<small>۸ روز</small></button>
+      </div>
+      <p style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:10px">میان‌بر: Space برای برگرداندن · ۱ تا ۴ برای درجه‌بندی</p>
+    </div>
+  </div>
+
+  <div class="os-card os-mt">
+    <div class="os-card-head"><h3>وضعیت جعبه‌ها</h3><span class="os-chip">مرور فاصله‌دار</span></div>
+    <div class="srs-boxes" id="srsBoxes"></div>
+    <p style="margin-top:10px">جعبهٔ ۱ تازه‌ترین و جعبهٔ ۶ بادوام‌ترین کارت‌ها را دارد. هدف این نیست که همه در جعبهٔ ۶ باشند؛ هدف این است که هیچ کارتی از یاد نرود.</p>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><div class="footer-bottom"><span>© <span data-year>۱۴۰۴</span> — رهنما</span><a href="hub.html">مرکز فرمان</a></div></div></footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = document, KEY = "os:srs-cards";
+  var INTV = [1, 2, 4, 8, 16, 32];  /* روز تا مرور بعدی، بر اساس جعبه */
+  var deck = [], cur = 0, idx = -1, flipped = false, todayDone = 0, todayRight = 0;
+
+  function fa(n) { return String(n == null ? "" : n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function txt(id, v) { var n = D.getElementById(id); if (n) n.textContent = v; }
+  function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+
+  var state = ls(KEY, {}) || {};
+  var meta = ls(KEY + ":meta", { day: 0, done: 0, right: 0 }) || { day: 0, done: 0, right: 0 };
+  if (meta.day !== dayStart()) { meta = { day: dayStart(), done: 0, right: 0 }; save(KEY + ":meta", meta); }
+  todayDone = meta.done || 0; todayRight = meta.right || 0;
+
+  function syncDown() {
+    if (!(window.HKOS && HKOS.api)) return;
+    HKOS.api("/api/srs", { method: "GET" }).then(function (j) {
+      if (j && j.cards && Object.keys(j.cards).length) {
+        /* ادغام: قدیمی‌ترها را نگه می‌داریم، ولی وضعیت پیشرفته‌تر (جعبهٔ بالاتر) اولویت دارد */
+        Object.keys(j.cards).forEach(function (k) {
+          var r = j.cards[k] || {};
+          if (!state[k] || (+r.box || 0) > (+state[k].box || 0) || ((+r.seen || 0) > (+state[k].seen || 0))) state[k] = r;
+        });
+        save(KEY, state);
+      }
+      build();
+    }).catch(function () { build(); });
+  }
+  function syncUp() {
+    if (!(window.HKOS && HKOS.api)) return;
+    HKOS.api("/api/srs", { method: "POST", body: JSON.stringify({ cards: state }) }).catch(function () { });
+  }
+
+  function buildDeck(sd) {
+    var out = [];
+    (sd.lessons || []).forEach(function (l) {
+      if (!l) return;
+      var terms = l.terms || [];
+      terms.slice(0, 3).forEach(function (t, i) {
+        if (!t || !t[0]) return;
+        out.push({ id: l.b + ":" + l.id + ":t" + i, b: l.b, q: t[0], a: t[1] || "", src: l.t || "" });
+      });
+      if (l.t && l.pts && l.pts.length) {
+        out.push({ id: l.b + ":" + l.id + ":p", b: l.b, q: "سه نکتهٔ کلیدی «" + l.t + "» را بگو.", a: l.pts.slice(0, 3).join(" • "), src: l.t || "" });
+      }
+    });
+    return out;
+  }
+
+  function paintStats() {
+    var now = Date.now();
+    var total = 0, due = 0, boxes = [0, 0, 0, 0, 0, 0];
+    deck.forEach(function (c) {
+      total++;
+      var r = state[c.id] || { box: 0, due: 0 };
+      if (!r.due || r.due <= now) due++;
+      var b = Math.min(Math.max(+r.box || 0, 0), 5);
+      boxes[b]++;
+    });
+    txt("srsDue", fa(due));
+    txt("srsTotal", fa(total));
+    txt("srsDone", fa(todayDone));
+    txt("srsRate", todayDone ? fa(Math.round((todayRight / todayDone) * 100)) + "٪" : "—");
+    var bx = D.getElementById("srsBoxes");
+    if (bx) bx.innerHTML = boxes.map(function (n, i) {
+      return "<div><b>" + fa(n) + "</b><span>جعبهٔ " + fa(i + 1) + "</span></div>";
+    }).join("");
+    return due;
+  }
+
+  function queue() {
+    var now = Date.now();
+    var g = D.getElementById("srsGrade").value;
+    var b = D.getElementById("srsBook").value;
+    var list = deck.filter(function (c) {
+      if (b && c.b !== b) return false;
+      var r = state[c.id];
+      return !r || !r.due || r.due <= now;
+    });
+    /* اگر خالی بود، همهٔ کارت‌های همان درس */
+    if (!list.length) list = deck.filter(function (c) { return !b || c.b === b; });
+    return list.sort(function (x, y) {
+      var a1 = (state[x.id] && state[x.id].due) || 0, a2 = (state[y.id] && state[y.id].due) || 0;
+      return a1 - a2;
+    });
+  }
+
+  function start() {
+    var q = queue();
+    if (!q.length) { D.getElementById("srsEmpty").hidden = false; D.getElementById("srsPlay").hidden = true; return; }
+    deck = deck; window.__q = q; cur = 0;
+    D.getElementById("srsEmpty").hidden = true;
+    D.getElementById("srsPlay").hidden = false;
+    show(0);
+  }
+
+  function show(i) {
+    var q = window.__q || [];
+    if (i >= q.length) {
+      D.getElementById("srsPlay").hidden = true;
+      D.getElementById("srsEmpty").hidden = false;
+      D.querySelector("#srsEmpty b").textContent = "مرور این دور تمام شد 🎉";
+      D.querySelector("#srsEmpty").lastChild.textContent = " کارت‌های مرورشده به جعبهٔ بعدی رفتند و در زمان درست برمی‌گردند.";
+      paintStats();
+      return;
+    }
+    cur = i;
+    var c = q[i];
+    var card = D.getElementById("srsCard");
+    card.classList.remove("flip"); flipped = false;
+    txt("srsQ", c.q);
+    txt("srsA", c.a);
+    txt("srsSrc", c.src || "");
+    var r = state[c.id] || { box: 0 };
+    txt("srsTag", (c.b || "درس") + " · جعبهٔ " + fa((+r.box || 0) + 1));
+    txt("srsBoxTag", "جعبهٔ " + fa((+r.box || 0) + 1) + " از ۶");
+    txt("srsCount", fa(i + 1) + " از " + fa(q.length));
+    var f = D.getElementById("srsFill");
+    if (f) f.style.width = Math.round((i / q.length) * 100) + "%";
+  }
+
+  function grade(q) {
+    var list = window.__q || [];
+    var c = list[cur];
+    if (!c) return;
+    var r = state[c.id] || { box: 0, seen: 0, ok: 0, bad: 0 };
+    r.seen = (+r.seen || 0) + 1;
+    var box = +r.box || 0;
+    if (q === 0) { box = 0; r.bad = (+r.bad || 0) + 1; }
+    else if (q === 1) { box = Math.max(0, box); r.bad = (+r.bad || 0) + 1; }
+    else { box = Math.min(5, box + 1); r.ok = (+r.ok || 0) + 1; }
+    r.box = box;
+    r.due = Date.now() + INTV[box] * 864e5;
+    r.at = Date.now();
+    state[c.id] = r;
+    save(KEY, state);
+    todayDone++; meta.done = todayDone;
+    if (q >= 2) todayRight++;
+    meta.right = todayRight; meta.day = dayStart(); save(KEY + ":meta", meta);
+    syncUp();
+    if (q === 0) { /* کارت سخت دوباره در همین دور */ list.push(c); }
+    paintStats();
+    show(cur + 1);
+  }
+
+  function build() {
+    var g = D.getElementById("srsGrade").value;
+    var f = "assets/study-data" + (g === "8" ? "" : "-g" + g) + ".json";
+    fetch(f).then(function (r) { return r.json(); }).then(function (sd) {
+      var fresh = buildDeck(sd);
+      /* کارت‌های قدیمی همان شناسه را نگه می‌داریم تا پیشرفت از دست نرود */
+      deck = fresh;
+      var sel = D.getElementById("srsBook");
+      var books = {}; fresh.forEach(function (c) { books[c.b] = 1; });
+      fetch("assets/jozve-index.json").then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (ix) {
+        var names = {};
+        ((ix && ix[g]) || []).forEach(function (b) { names[b.key] = b.name; });
+        sel.innerHTML = '<option value="">همهٔ درس‌ها</option>' + Object.keys(books).map(function (k) {
+          return '<option value="' + esc(k) + '">' + esc(names[k] || k) + "</option>";
+        }).join("");
+        paintStats();
+      });
+    }).catch(function () {
+      D.getElementById("srsEmpty").hidden = false;
+      D.querySelector("#srsEmpty b").textContent = "دادهٔ کارت‌ها نیامد";
+      D.querySelector("#srsEmpty").lastChild.textContent = " فایل درس‌ها در دسترس نیست؛ اتصال را بررسی کن.";
+    });
+  }
+
+  /* رویدادها */
+  var cardEl = D.getElementById("srsCard");
+  function flip() { cardEl.classList.toggle("flip"); flipped = cardEl.classList.contains("flip"); }
+  cardEl.addEventListener("click", flip);
+  cardEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  D.getElementById("srsRate2").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-q]");
+    if (!b) return;
+    grade(+b.getAttribute("data-q"));
+  });
+  D.getElementById("srsStart").addEventListener("click", start);
+  D.getElementById("srsGrade").addEventListener("change", function () { build(); });
+  D.getElementById("srsBook").addEventListener("change", function () { paintStats(); });
+  D.getElementById("srsReset").addEventListener("click", function () {
+    if (!confirm("همهٔ پیشرفت مرور پاک شود و از جعبهٔ اول شروع شود؟")) return;
+    state = {}; save(KEY, state); syncUp(); paintStats(); start();
+  });
+  D.addEventListener("keydown", function (e) {
+    var play = D.getElementById("srsPlay");
+    if (!play || play.hidden) return;
+    if (e.code === "Space") { e.preventDefault(); flip(); }
+    if (["1", "2", "3", "4"].indexOf(e.key) > -1) grade(+e.key - 1);
+  });
+
+  syncDown();
+})();
+</script>
+</body>
+</html>

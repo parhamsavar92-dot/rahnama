@@ -3,16 +3,16 @@
   "name": "rahnama",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  /* همین تنظیمات در wrangler.toml هم هست؛ هر دو با هم به‌روز نگه داشته شوند. */
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    /* «none» یعنی Cloudflare دیگر «/x.html» را با ۳۰۷ به «/x» نفرستد.
-       آن ۳۰۷ باعث ERR_FAILED در Service Worker می‌شد (توضیح کامل در src/worker.js). */
-    "html_handling": "none",
-    "run_worker_first": [
-      "/api/*"
-    ]
+    /* «none» یعنی Cloudflare دیگر «/x.html» را با ۳۰۷ به «/x» نفرستد. */
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
   },
+  "observability": { "enabled": true },
   "d1_databases": [
     {
       "binding": "DB",
@@ -20,14 +20,9 @@
       "database_id": "fe4de79b-4aa6-42bb-9239-d7a29d3fbf86"
     }
   ],
+  "ai": { "binding": "AI" },
   "vars": {
-    "OWNER_EMAIL": "parham.savar92@gmail.com",
-    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-  },
-  "ai": {
-    "binding": "AI"
-  },
-  "observability": {
-    "enabled": true
+    "COOKIE_SAMESITE": "Lax",
+    "OWNER_EMAIL": "parham.savar92@gmail.com"
   }
 }

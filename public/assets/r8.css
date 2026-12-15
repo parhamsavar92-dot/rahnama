@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    رهنما — لایهٔ ۸: «یخ و شیشه»  |  r8.css
    --------------------------------------------------------------------------
    ظاهر سه‌بعدی و یخی با انیمیشن‌های نرم — یکدست روی همهٔ صفحه‌ها.
@@ -74,8 +74,8 @@ body {
     radial-gradient(34vmax 34vmax at 82% 84%, color-mix(in srgb, var(--r8-ice-3) 36%, transparent), transparent 66%),
     /* کاغذ شطرنجی خیلی کمرنگ — حس «دفتر مشق» می‌دهد و چون ثابت است
        هزینهٔ رندر ندارد. */
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--brand, #6d5efc) 4%, transparent) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--brand, #6d5efc) 4%, transparent) 0 1px, transparent 1px 28px);
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--brand, var(--brand)) 4%, transparent) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--brand, var(--brand)) 4%, transparent) 0 1px, transparent 1px 28px);
   animation: r8-drift 90s ease-in-out infinite alternate;
 }
 html[data-theme="dark"] .r8-aurora { opacity: .5; }
@@ -154,7 +154,7 @@ html[data-theme="dark"] .site-header {
   .card:hover, .subject-card:hover, .tool-card:hover, .cls-card:hover, .hk-card:hover {
     transform: translate3d(0, -6px, 0);
     box-shadow: var(--r8-depth-3), inset 0 1px 0 var(--r8-hair);
-    border-color: color-mix(in srgb, var(--accent, #6d5efc) 34%, var(--r8-glass-brd));
+    border-color: color-mix(in srgb, var(--accent, var(--brand)) 34%, var(--r8-glass-brd));
   }
 }
 /* توجه: شیب سه‌بعدی کارت‌ها این‌جا تعریف نمی‌شود.
@@ -170,9 +170,9 @@ html[data-theme="dark"] .site-header {
 .btn:hover { transform: translate3d(0, -2px, 0); box-shadow: var(--r8-depth-2); }
 .btn:active { transform: translate3d(0, 1px, 0) scale(.985); }
 .btn-primary {
-  background-image: linear-gradient(135deg, var(--brand, #6d5efc),
-      color-mix(in srgb, var(--r8-ice-1) 40%, var(--brand, #6d5efc)));
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--brand, #6d5efc) 32%, transparent),
+  background-image: linear-gradient(135deg, var(--brand, var(--brand)),
+      color-mix(in srgb, var(--r8-ice-1) 40%, var(--brand, var(--brand))));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--brand, var(--brand)) 32%, transparent),
               inset 0 1px 0 rgba(255, 255, 255, .32);
 }
 /* برق یخ روی دکمهٔ اصلی (ultra.css از .btn::before استفاده کرده، پس ::after آزاد است) */
@@ -203,8 +203,8 @@ input[type="number"], input[type="search"], select, textarea {
 }
 .pd-in:focus, input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--accent, #6d5efc) 58%, var(--r8-glass-brd));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #6d5efc) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent, var(--brand)) 58%, var(--r8-glass-brd));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--brand)) 15%, transparent);
 }
 
 /* ================================================== ۷. برچسب، فهرست، جدول */

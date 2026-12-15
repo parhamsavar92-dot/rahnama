@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جزوه‌ها | رهنما</title>
+<meta name="description" content="همهٔ جزوه‌های پایه‌های هفتم، هشتم و نهم در یک صفحهٔ مرتب: کتاب را انتخاب کن و درس‌به‌درس بخوان.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=26.3">
+<link rel="stylesheet" href="assets/mobile.css?v=24.0">
+<link rel="stylesheet" href="assets/theme-dark.css?v=24.0">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<link rel="stylesheet" href="assets/v7.css?v=7.7">
+<style>
+.jh-hero{padding:34px 0 10px}
+.jh-hero h1{font-size:clamp(24px,3.2vw,34px);margin:8px 0 6px;letter-spacing:-.5px}
+.jh-hero p{color:var(--text-soft);font-size:13.5px;line-height:2;margin:0;max-width:640px}
+.jh-tabs{display:inline-flex;gap:6px;background:var(--surface-3);padding:5px;border-radius:14px;margin:20px 0 8px}
+.jh-tabs button{border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;color:var(--text-soft);
+  padding:10px 18px;border-radius:11px;cursor:pointer;transition:.18s}
+.jh-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 4px 14px -8px rgba(16,18,42,.4)}
+.jh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:14px 0 40px}
+.jh-card{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:16px;text-decoration:none;color:inherit;transition:.2s;overflow:hidden}
+.jh-card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--c,#6d5efc);opacity:.9}
+.jh-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c,#6d5efc) 40%,var(--line));
+  box-shadow:0 18px 36px -24px color-mix(in srgb,var(--c,#6d5efc) 70%,transparent)}
+.jh-top{display:flex;align-items:center;gap:10px}
+.jh-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;
+  color:#fff;background:linear-gradient(140deg,var(--c,#6d5efc),color-mix(in srgb,var(--c,#6d5efc) 55%,#000));flex:none}
+.jh-name{font-weight:800;font-size:15px}
+.jh-cat{font-size:11px;color:var(--text-soft)}
+.jh-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.jh-meta span{font-size:11px;background:var(--surface-3);border-radius:99px;padding:4px 9px;color:var(--text-soft)}
+.jh-go{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;
+  border-top:1px dashed var(--line);font-size:12px;font-weight:700;color:var(--c,#6d5efc)}
+.jh-none{text-align:center;color:var(--text-soft);padding:40px 0;font-size:13px}
+</style>
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="jozve-hub" data-subject="jozve">
+<script src="assets/gate.js?v=7.7"></script>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="index.html"><span class="brand-mark">ج</span><b>رهنما</b></a>
+    <button class="icon-btn nav-toggle" data-nav-toggle aria-label="فهرست" aria-controls="mainNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="header-nav" id="mainNav">
+      <a href="index.html">خانه</a>
+      <a href="jozve-hub.html" aria-current="page">جزوه‌ها</a>
+      <a href="exam-maker.html">آزمون‌ساز</a>
+      <a href="toolbox.html">جعبهٔ ابزار</a>
+      <a href="ai-studio.html">دستیار</a>
+      <a href="dashboard.html">مطالعه</a>
+      <a href="profile.html">حساب من</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="jh-hero">
+    <span class="eyebrow">۳۶ کتاب · ۶۴۵ درس · سه پایه</span>
+    <h1>کتابت را انتخاب کن، <span class="grad-text">درس را باز کن</span></h1>
+    <p>هر کتاب یک صفحهٔ جدا دارد: خلاصهٔ مفهومی، نکات کلیدی، جدول‌ها و تمرین‌های حل‌شده — همه در یک مسیر روشن.</p>
+    <div class="jh-tabs" role="tablist" aria-label="انتخاب پایه">
+      <button type="button" role="tab" data-g="7" aria-selected="false">پایهٔ هفتم</button>
+      <button type="button" role="tab" data-g="8" aria-selected="true">پایهٔ هشتم</button>
+      <button type="button" role="tab" data-g="9" aria-selected="false">پایهٔ نهم</button>
+    </div>
+  </section>
+
+  <section id="jhGrid" class="jh-grid" aria-live="polite"></section>
+  <div class="jh-none" id="jhNone" hidden>برای این پایه کتابی ثبت نشده است.</div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><p>رهنما — جزوهٔ درس‌به‌درس پایه‌های هفتم، هشتم و نهم</p></div></footer>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var grid=$("#jhGrid"), none=$("#jhNone"), data=null, grade="8";
+  function fa(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  function paint(){
+    if(!data) return;
+    var list=data[grade]||[];
+    grid.innerHTML="";
+    none.hidden=list.length>0;
+    list.forEach(function(b){
+      var a=document.createElement("a");
+      a.className="jh-card";a.href=b.url;a.style.setProperty("--c",b.color||"#6d5efc");
+      a.innerHTML=
+        '<div class="jh-top"><span class="jh-ico">'+esc((b.name||"?").trim().charAt(0))+'</span>'+
+        '<span><span class="jh-name">'+esc(b.name)+'</span><br><span class="jh-cat">'+esc(b.cat||"")+'</span></span></div>'+
+        '<div class="jh-meta"><span>'+fa(b.units||0)+' درس</span><span>'+fa(b.mcq||0)+' سؤال</span></div>'+
+        '<div class="jh-go"><span>ورود به جزوه</span><span aria-hidden="true">←</span></div>';
+      grid.appendChild(a);
+    });
+    document.querySelectorAll(".jh-tabs button").forEach(function(b){
+      b.setAttribute("aria-selected",b.getAttribute("data-g")===grade?"true":"false");
+    });
+  }
+  document.querySelectorAll(".jh-tabs button").forEach(function(b){
+    b.addEventListener("click",function(){grade=b.getAttribute("data-g");paint()});
+  });
+  fetch("assets/jozve-index.json",{cache:"no-cache"}).then(function(r){return r.json()})
+    .then(function(j){data=j;var g=(window.HK&&HK.auth&&HK.auth.me&&HK.auth.me()||{}).grade;if(g&&data[g])grade=String(g);paint()})
+    .catch(function(){none.hidden=false;none.textContent="فهرست جزوه‌ها بارگذاری نشد؛ صفحه را دوباره باز کن."});
+})();
+</script>
+<script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>

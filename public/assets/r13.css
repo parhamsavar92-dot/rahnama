@@ -296,3 +296,73 @@ body.r8-lite .header-nav.open a { animation: none; }
   #readbar, #toTop { display: none !important; }
   .r13-on .r13-reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* ==========================================================================
+   منوی موبایل — راه خروج روشن  (افزودهٔ بازبینی موبایل)
+   --------------------------------------------------------------------------
+   قبلاً منوی بازِ گوشی هیچ دکمهٔ بستنی داخل خودش نداشت و پرده/قفل اسکرول هم
+   نبود؛ کاربر باید حدس می‌زد با ضربهٔ بیرون یا دکمهٔ بازگشت بیرون بیاید.
+   ========================================================================== */
+.nav-close { display: none; }
+
+@media (max-width: 900px) {
+  .header-nav.open .nav-close {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    inline-size: 100%; margin: 0 0 6px; padding: 11px 14px;
+    border: 1px solid var(--hair, var(--border, #e6e6ef)); border-radius: 14px;
+    background: color-mix(in srgb, var(--brand, var(--brand)) 12%, var(--surface, #fff));
+    color: var(--text, #1b1b29); font: inherit; font-size: .88rem; font-weight: 800;
+    cursor: pointer;
+  }
+  .header-nav.open .nav-close b { font-size: 1.1rem; line-height: 1; }
+  .header-nav.open .nav-close:active { transform: scale(.985); }
+
+  /* پردهٔ پشت منو: لمس آن منو را می‌بندد */
+  .nav-scrim {
+    position: fixed; inset: 0; z-index: 95;
+    background: rgba(12, 14, 30, .38);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .22s ease, visibility .22s ease;
+  }
+  .nav-scrim.open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+  /* تا وقتی منو باز است، صفحهٔ پشت آن اسکرول نمی‌شود */
+  html.r13-navopen { overflow-y: hidden; }
+}
+
+@media (min-width: 901px) {
+  .nav-scrim { display: none !important; }
+}
+
+/* ==========================================================================
+   بازبینی موبایل — قفل اسکرول، یک‌نواریِ پایین، و اسکرول افقی
+   --------------------------------------------------------------------------
+   ۱) قفل اسکرول منوی موبایل کار نمی‌کرد، چون قاعدهٔ «html.dock-on» با
+      !important مقدار overflow-y را روی visible می‌گذاشت و مقدارِ ما را
+      باطل می‌کرد. این‌جا با انتخابگر قوی‌تر و !important جبران شده است.
+   ۲) روی گوشی دو نوار پایین هم‌زمان وجود داشت (.r7-tabbar و .dk-bar) که
+      هم شلوغی می‌ساخت و هم پس از اصلاحِ جای‌گذاریِ fixed، روی هم می‌افتادند.
+      فقط یکی می‌ماند: .r7-tabbar (خالص با CSS و پایدار).
+   ۳) پنل «مگا»ی بستهٔ هدر با visibility:hidden بیرون از لبهٔ چپ می‌ایستاد و
+      عرض سند دسکتاپ را ۱۰۳ پیکسل بیشتر می‌کرد (اسکرول افقی ناخواسته).
+      حالا تا باز نشده، هیچ فضایی اشغال نمی‌کند و انیمیشن باز شدنش حفظ شده.
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  html.r13-navopen,
+  html.dock-on.r13-navopen { overflow-y: hidden !important; }
+}
+
+@media (max-width: 820px) {
+  html.dock-on .dk-bar,
+  .dk-bar { display: none !important; }
+}
+
+.mega-wrap:not(.open) .mega-panel { display: none; }
+@media (min-width: 901px) {
+  .mega-wrap.open .mega-panel { animation: mega-in .2s ease both; }
+  @keyframes mega-in {
+    from { opacity: 0; transform: translateX(50%) translateY(-8px); }
+    to   { opacity: 1; transform: translateX(50%) translateY(0); }
+  }
+}

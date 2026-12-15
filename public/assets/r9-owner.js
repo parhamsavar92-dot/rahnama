@@ -309,8 +309,10 @@
   }
 
   function startLive() {
-    // ۱) تازه‌سازی زمان‌دار (مالک تغییر می‌دهد → تا ۲۰ ثانیه بعد این‌جا دیده می‌شود)
-    setInterval(load, 20000);
+    /* ۱) کانال زنده: هر تغییر مدیر/مالک بی‌درنگ این‌جا دیده می‌شود.
+       ۲) پرس‌وجوی دوره‌ای فقط پشتیبان است (پیش‌تر ۲۰ ثانیه). */
+    if (W.HK && W.HK.live) W.HK.live.on("admin", load).on("me", load).on("settings", load);
+    setInterval(load, 60000);
     // ۲) برگشتن به تب یا پنجره
     D.addEventListener("visibilitychange", function () { if (!D.hidden) load(); });
     W.addEventListener("focus", function () { load(); });

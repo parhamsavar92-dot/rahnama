@@ -1,0 +1,242 @@
+/* ==========================================================================
+   رهنما — لایهٔ پنل‌ها (owner.css)
+   --------------------------------------------------------------------------
+   یک زبان ظاهری تازه برای همهٔ پنل‌های سایت: شیشه‌ای، تمیز و «مجلسی».
+   کلاس‌های ow-* مخصوص پنل مالک‌اند و کلاس‌های pn-* مشترکِ همهٔ پنل‌ها.
+   همه‌چیز از متغیرهای خودِ سایت تغذیه می‌شود؛ رنگ تازه‌ای اجباری نمی‌کند.
+   ========================================================================== */
+
+.ow-page, .pn-page { padding-bottom: 40px; }
+
+/* ---------- سرصفحهٔ پنل ---------- */
+.ow-hero {
+  position: relative; overflow: hidden;
+  margin: 22px 0 18px; padding: 26px 26px 22px;
+  border: 1px solid var(--r13-hair, var(--border)); border-radius: 24px;
+  background:
+    radial-gradient(720px 240px at 100% 0%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
+    linear-gradient(135deg, color-mix(in srgb, var(--brand) 8%, var(--surface)), var(--surface));
+  box-shadow: 0 18px 44px -28px color-mix(in srgb, var(--brand) 45%, transparent);
+  backdrop-filter: saturate(150%) blur(14px);
+}
+.ow-hero h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.6vw, 1.85rem); }
+.ow-hero p { margin: 0; color: var(--text-soft); line-height: 2; max-width: 80ch; }
+.ow-hero-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.ow-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .72rem; font-weight: 800; padding: 5px 12px; border-radius: 99px;
+  color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 26%, transparent);
+}
+.ow-badge.gold { color: #b07d18; background: color-mix(in srgb, #e0a020 16%, transparent); border-color: color-mix(in srgb, #e0a020 34%, transparent); }
+
+/* ---------- کارت‌های آماری ---------- */
+.ow-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin: 16px 0 0; }
+.ow-kpi {
+  padding: 14px 16px; border-radius: 16px;
+  border: 1px solid var(--r13-hair, var(--border));
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(10px);
+}
+.ow-kpi b { display: block; font-size: 1.32rem; font-weight: 900; line-height: 1.5; }
+.ow-kpi span { font-size: .72rem; color: var(--muted); font-weight: 700; }
+
+/* ---------- نوار زبانه‌ها ---------- */
+.ow-tabs {
+  position: sticky; top: calc(var(--header-h) + 6px); z-index: 30;
+  display: flex; gap: 6px; overflow-x: auto; padding: 8px;
+  margin: 18px 0 20px; border-radius: 18px;
+  border: 1px solid var(--r13-hair, var(--border));
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  scrollbar-width: none;
+}
+.ow-tabs::-webkit-scrollbar { display: none; }
+.ow-tab {
+  flex: 0 0 auto; cursor: pointer;
+  padding: 9px 15px; border-radius: 12px; border: 1px solid transparent;
+  background: transparent; color: var(--text-soft);
+  font: inherit; font-size: .82rem; font-weight: 800; white-space: nowrap;
+  transition: background .2s var(--r13-ease, ease), color .2s var(--r13-ease, ease), transform .2s var(--r13-ease-back, ease);
+}
+.ow-tab:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--brand) 8%, transparent); }
+.ow-tab[aria-selected="true"] {
+  color: #fff; background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 65%, #000));
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.ow-pane { display: none; animation: ow-in .32s var(--r13-ease, ease) both; }
+.ow-pane[data-on="1"] { display: block; }
+@keyframes ow-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- شبکهٔ دوستونهٔ سازندهٔ جزوه ---------- */
+.ow-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1020px) { .ow-grid { grid-template-columns: 1fr; } }
+
+.ow-card {
+  border: 1px solid var(--r13-hair, var(--border)); border-radius: 20px;
+  background: var(--surface); padding: 18px;
+  box-shadow: 0 12px 34px -30px rgba(0, 0, 0, .5);
+}
+.ow-card > h3 { margin: 0 0 4px; font-size: 1rem; }
+.ow-card > .ow-note { margin: 0 0 14px; font-size: .76rem; color: var(--muted); line-height: 1.95; }
+
+.ow-f { display: block; margin-bottom: 12px; }
+.ow-f > span { display: block; font-size: .74rem; font-weight: 800; margin-bottom: 6px; color: var(--text-soft); }
+.ow-f input[type="text"], .ow-f input[type="number"], .ow-f select, .ow-f textarea {
+  width: 100%; font: inherit; font-size: .86rem; color: var(--text);
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.ow-f textarea { min-height: 240px; line-height: 2; resize: vertical; font-family: inherit; }
+.ow-f input:focus, .ow-f select:focus, .ow-f textarea:focus {
+  outline: none; border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+.ow-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+
+/* کشیدن و رها کردن فایل */
+.ow-drop {
+  border: 1.6px dashed color-mix(in srgb, var(--brand) 40%, var(--border));
+  border-radius: 16px; padding: 20px 16px; text-align: center;
+  background: color-mix(in srgb, var(--brand) 4%, var(--surface-2));
+  cursor: pointer; transition: background .2s ease, border-color .2s ease;
+}
+.ow-drop:hover, .ow-drop.over {
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface-2));
+  border-color: var(--brand);
+}
+.ow-drop b { display: block; font-size: .88rem; margin-bottom: 5px; }
+.ow-drop span { font-size: .74rem; color: var(--muted); }
+.ow-drop input[type="file"] { display: none; }
+
+/* نوار ابزار */
+.ow-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ow-btn {
+  cursor: pointer; font: inherit; font-size: .82rem; font-weight: 800;
+  padding: 10px 16px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  transition: transform .18s var(--r13-ease-back, ease), box-shadow .18s ease, background .18s ease;
+}
+.ow-btn:hover { transform: translateY(-1px); }
+.ow-btn.primary {
+  border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 62%, #000));
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.ow-btn.danger { color: #dc2626; border-color: color-mix(in srgb, #dc2626 34%, var(--border)); }
+.ow-btn.ok { color: #16a34a; border-color: color-mix(in srgb, #16a34a 34%, var(--border)); }
+.ow-btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
+.ow-btn.sm { padding: 7px 12px; font-size: .74rem; border-radius: 10px; }
+
+/* پیش‌نمایش */
+.ow-prev {
+  border: 1px solid var(--r13-hair, var(--border)); border-radius: 20px;
+  background: var(--surface-2); padding: 18px; min-height: 260px;
+}
+.ow-prev h4 { margin: 0 0 6px; font-size: 1.02rem; }
+.ow-prev .ow-meta { font-size: .72rem; color: var(--muted); margin-bottom: 12px; line-height: 1.9; }
+.ow-prev .ow-body { font-size: .87rem; line-height: 2.15; white-space: pre-wrap; word-break: break-word; }
+.ow-prev .ow-tag {
+  display: inline-block; font-size: .68rem; font-weight: 800; padding: 3px 9px;
+  border-radius: 99px; margin: 0 0 6px 6px;
+  color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+/* ---------- جدول کتابخانه ---------- */
+.ow-list { display: grid; gap: 10px; }
+.ow-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  border: 1px solid var(--r13-hair, var(--border)); border-radius: 16px;
+  background: var(--surface); padding: 14px 16px;
+  transition: border-color .18s ease, transform .18s ease;
+}
+.ow-item:hover { border-color: color-mix(in srgb, var(--brand) 34%, var(--border)); transform: translateY(-1px); }
+.ow-item h4 { margin: 0 0 5px; font-size: .9rem; }
+.ow-item .ow-meta { font-size: .72rem; color: var(--muted); line-height: 1.9; }
+.ow-item .ow-meta b { color: var(--text-soft); font-weight: 800; }
+.ow-item-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ow-pill { font-size: .66rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+.ow-pill.live { color: #16a34a; background: color-mix(in srgb, #16a34a 14%, transparent); }
+.ow-pill.draft { color: #b45309; background: color-mix(in srgb, #f59e0b 16%, transparent); }
+.ow-empty { text-align: center; padding: 40px 16px; color: var(--muted); line-height: 2; font-size: .85rem; }
+
+/* ---------- پیام ---------- */
+.ow-msg {
+  margin: 12px 0; padding: 12px 15px; border-radius: 14px; font-size: .82rem; line-height: 2;
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.ow-msg.good { color: #15803d; border-color: color-mix(in srgb, #16a34a 34%, var(--border)); background: color-mix(in srgb, #16a34a 9%, var(--surface)); }
+.ow-msg.bad { color: #b91c1c; border-color: color-mix(in srgb, #dc2626 34%, var(--border)); background: color-mix(in srgb, #dc2626 9%, var(--surface)); }
+.ow-msg.info { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 30%, var(--border)); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+
+/* ---------- فهرست گزینه‌ها (سوییچ) ---------- */
+.ow-opts { display: grid; gap: 8px; }
+.ow-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--r13-hair, var(--border)); background: var(--surface);
+}
+.ow-opt .t { flex: 1; min-width: 0; }
+.ow-opt .t b { display: block; font-size: .83rem; }
+.ow-opt .t span { font-size: .72rem; color: var(--muted); line-height: 1.9; }
+.ow-sw {
+  flex: 0 0 auto; width: 46px; height: 26px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface-3, var(--surface-2)); position: relative; cursor: pointer;
+  transition: background .22s ease, border-color .22s ease;
+}
+.ow-sw::after {
+  content: ""; position: absolute; inset-inline-start: 3px; top: 3px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
+  transition: transform .22s var(--r13-ease-back, ease);
+}
+.ow-sw[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); }
+.ow-sw[aria-pressed="true"]::after { transform: translateX(-20px); }
+html[dir="ltr"] .ow-sw[aria-pressed="true"]::after { transform: translateX(20px); }
+
+/* ---------- مشترکِ همهٔ پنل‌ها (pn-*) ---------- */
+.pn-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 16px 0; padding: 12px 14px; border-radius: 18px;
+  border: 1px solid var(--r13-hair, var(--border));
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: saturate(155%) blur(14px);
+}
+.pn-bar .pn-title { font-size: .8rem; font-weight: 900; margin-inline-end: auto; }
+.pn-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.pn-quick a {
+  font-size: .74rem; font-weight: 800; text-decoration: none;
+  padding: 7px 12px; border-radius: 10px; color: var(--text-soft);
+  border: 1px solid var(--border); background: var(--surface-2);
+  transition: transform .16s ease, color .16s ease, border-color .16s ease;
+}
+.pn-quick a:hover { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 40%, var(--border)); transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-pane { animation: none; }
+  .ow-tab:hover, .ow-item:hover, .ow-btn:hover { transform: none; }
+}
+@media print {
+  .ow-tabs, .ow-acts, .ow-item-acts, .pn-bar { display: none !important; }
+  .ow-card, .ow-prev { border-color: #ccc; box-shadow: none; }
+}
+
+/* --------------------------------------------------------------------------
+   دکمه‌های ویرایش و پاک‌کردن پیام در گفت‌وگوی کلاس مجازی
+   -------------------------------------------------------------------------- */
+.cls-macts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.cls-macts .zt-act,
+.cls-macts button {
+  font: inherit; font-size: .72rem; line-height: 1.9; cursor: pointer;
+  padding: 2px 10px; border-radius: 9px;
+  border: 1px solid var(--r13-hair, var(--border));
+  background: var(--surface-2); color: inherit;
+  transition: background .15s ease, border-color .15s ease;
+}
+.cls-macts .zt-act:hover,
+.cls-macts button:hover { background: var(--surface-3, #eef1ff); }
+.cls-macts .zt-act.danger,
+.cls-macts button.danger { color: #dc2626; border-color: #fecaca; }
+.cls-macts .zt-act:disabled,
+.cls-macts button:disabled { opacity: .55; cursor: default; }

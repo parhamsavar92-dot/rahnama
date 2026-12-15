@@ -1,27 +1,40 @@
 {
   "name": "rahnama",
-  "version": "6.0.0",
+  "version": "8.0.0",
   "private": true,
   "type": "module",
   "description": "رهنما — سامانهٔ آموزش دورهٔ اول متوسطه (هفتم، هشتم، نهم): جزوه، آزمون، فلش‌کارت، کلاس مجازی و دستیار هوشمند",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "node tests/dev-server.mjs",
     "serve": "node tests/dev-server.mjs",
-    "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute rahnama-db --remote --file=schema.sql",
+    "start": "node server/rahnama-server.mjs",
     "build:engine": "python3 tools/build-engine.py",
     "test": "node --no-warnings tests/server.test.mjs",
-    "domain": "node deploy/set-domain.mjs",
-    "publish": "node deploy/publish.mjs",
-    "share": "node deploy/share.mjs",
     "apk:tools": "node android/tools/fetch-tools.mjs",
     "apk:sync": "node android/tools/sync-assets.mjs",
-    "apk": "node android/tools/build-apk.mjs"
+    "apk": "node android/tools/build-apk.mjs",
+    "test:pdf": "node tests/pdf-tools.test.mjs",
+    "audit:links": "node tools/audit-links.mjs",
+    "test:ai": "node tests/ai-options.test.mjs",
+    "test:fc": "node tests/flashcards.test.mjs",
+    "test:all": "node --no-warnings tests/server.test.mjs && node tests/pdf-tools.test.mjs && node tests/ai-options.test.mjs && node tests/flashcards.test.mjs && node tests/roles.test.mjs && node --no-warnings tests/hardening.test.mjs",
+    "build:bundle": "node tools/build-bundle.mjs",
+    "test:roles": "node tests/roles.test.mjs",
+    "test:hardening": "node --no-warnings tests/hardening.test.mjs",
+    "test:race": "node --no-warnings tests/concurrency.test.mjs",
+    "test:live": "node --no-warnings tests/live.test.mjs",
+    "preflight": "node tools/preflight.mjs",
+    "os:pages": "node tools/add-os.mjs",
+    "deploy": "wrangler deploy",
+    "dev:cf": "wrangler dev",
+    "db:init": "wrangler d1 execute rahnama-db --remote --file=schema.sql"
   },
+  "dependencies": {},
   "devDependencies": {
-    "wrangler": "^4.0.0"
-  },
-  "dependencies": {
+    "wrangler": "^4.0.0",
     "@pdf-lib/fontkit": "^1.1.1",
     "arabic-persian-reshaper": "^1.0.1",
     "pdf-lib": "^1.17.1",

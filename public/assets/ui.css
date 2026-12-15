@@ -1,0 +1,132 @@
+/* ==========================================================================
+   رهنما — لایهٔ یکپارچگی ظاهری (ui.css)
+   --------------------------------------------------------------------------
+   سایت در طول زمان از چند لایهٔ تازه روی هم ساخته شده و ظاهرش جاهایی ناهمگون
+   بود: شعاع گوشه‌ها، سایه‌ها، رنگ دکمه‌ها، فاصلهٔ بخش‌ها و اندازهٔ سرتیترها
+   از صفحه‌ای به صفحهٔ دیگر فرق می‌کرد. این لایه یک «زبان ظاهری» می‌سازد و
+   همه را روی یک ریتم می‌نشاند. هیچ ساختاری را عوض نمی‌کند؛ فقط نظم می‌دهد.
+
+   این بلوک باید آخر از همه بار شود تا بر لایه‌های پیشین غلبه کند.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- ۱. ریتم */
+:root {
+  --ui-r-sm: 10px;
+  --ui-r: 14px;
+  --ui-r-lg: 20px;
+  --ui-r-pill: 999px;
+
+  --ui-s1: 6px;
+  --ui-s2: 10px;
+  --ui-s3: 16px;
+  --ui-s4: 22px;
+  --ui-s5: 32px;
+  --ui-s6: 48px;
+
+  --ui-hair: 1px solid var(--border, #e6e8f0);
+  --ui-sh-1: 0 1px 2px rgba(24, 28, 58, .05);
+  --ui-sh-2: 0 6px 18px rgba(24, 28, 58, .07);
+  --ui-sh-3: 0 18px 44px rgba(24, 28, 58, .10);
+  --ui-ring: 0 0 0 3px color-mix(in srgb, var(--brand, var(--brand)) 26%, transparent);
+  --ui-ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* ------------------------------------------------------- ۲. سرتیتر و فاصله */
+.ow-hero, .bk-hero, .bd-hero, section.section, main > section { padding-block: var(--ui-s5); }
+.section-head, .ow-hero-in { margin-bottom: var(--ui-s4); }
+
+h1, .ow-hero h1, .bk-hero h1 { letter-spacing: -.01em; line-height: 1.5; }
+h2, .section-head h2 { letter-spacing: -.005em; line-height: 1.6; }
+h3, .ow-card h3 { line-height: 1.7; }
+p, li, .ow-note { line-height: 2.05; }
+
+/* خط جداکنندهٔ نرم زیر سرتیترها به‌جای رنگ‌های پراکنده */
+.section-head h2::after,
+.ow-card > h3::after {
+  content: "";
+  display: block;
+  inline-size: 44px;
+  block-size: 3px;
+  margin-top: 10px;
+  border-radius: var(--ui-r-pill);
+  background: linear-gradient(90deg, var(--brand, var(--brand)), color-mix(in srgb, var(--brand, var(--brand)) 35%, transparent));
+  opacity: .85;
+}
+
+/* ------------------------------------------------------------ ۳. کارت‌ها */
+.ow-card, .tool-card, .bk-kpi, .ow-kpi, .dk-card, .zt-card, .cls-panel {
+  border-radius: var(--ui-r-lg);
+  border: var(--ui-hair);
+  box-shadow: var(--ui-sh-1);
+  transition: box-shadow .22s var(--ui-ease), transform .22s var(--ui-ease), border-color .22s var(--ui-ease);
+}
+@media (hover: hover) {
+  .ow-card:hover, .tool-card:hover { box-shadow: var(--ui-sh-2); transform: translateY(-2px); }
+}
+.ow-kpi, .bk-kpi { border-radius: var(--ui-r); box-shadow: none; }
+.ow-kpi b, .bk-kpi b { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ ۴. دکمه‌ها */
+.btn, .ow-btn, .zt-btn, .bk-btn, .pn-btn, .hk-btn, .cls-macts button {
+  border-radius: var(--ui-r);
+  font-weight: 700;
+  transition: transform .16s var(--ui-ease), box-shadow .16s var(--ui-ease), background .16s var(--ui-ease), border-color .16s var(--ui-ease);
+}
+.btn:active, .ow-btn:active, .zt-btn:active, .bk-btn:active { transform: translateY(1px) scale(.995); }
+.btn-sm, .ow-btn-sm { border-radius: var(--ui-r-sm); }
+.btn-primary, .ow-btn-primary {
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--brand, var(--brand)) 26%, transparent);
+}
+.btn-primary:hover, .ow-btn-primary:hover { box-shadow: 0 12px 26px color-mix(in srgb, var(--brand, var(--brand)) 32%, transparent); }
+
+/* ------------------------------------------------- ۵. فیلدها و فوکوس */
+input, select, textarea, .ow-field input, .ow-field select, .ow-field textarea {
+  border-radius: var(--ui-r);
+  border: var(--ui-hair);
+  transition: border-color .16s var(--ui-ease), box-shadow .16s var(--ui-ease);
+  font: inherit;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-ring);
+  border-color: color-mix(in srgb, var(--brand, var(--brand)) 55%, var(--border, #e6e8f0));
+}
+
+/* ------------------------------------------------------- ۶. نشان و برچسب */
+.ow-badge, .badge, .chip, .bk-has {
+  border-radius: var(--ui-r-pill);
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+
+/* ---------------------------------------------------- ۷. ناوبری یکدست */
+.dk-menu a, .pn-quick a, .header-nav a { transition: background .16s var(--ui-ease), color .16s var(--ui-ease); border-radius: var(--ui-r-sm); }
+.header-nav a { padding-inline: 10px; }
+.header-nav a:hover { background: var(--surface-2, #f1f3fb); }
+.dk-menu a:hover { background: var(--surface-2, #f1f3fb); }
+
+/* ------------------------------------------------ ۸. جدول و فهرست‌های درس */
+table { border-collapse: separate; border-spacing: 0; border-radius: var(--ui-r); overflow: hidden; }
+th { background: var(--surface-2, #f1f3fb); font-weight: 800; }
+td, th { padding: 10px 12px; border-bottom: var(--ui-hair); }
+tr:last-child td { border-bottom: 0; }
+
+.bk-chap, .bk-lsn, .fn-item, .jz-sec { border-radius: var(--ui-r); }
+
+/* ------------------------------------------------- ۹. هم‌خوانی حالت شب */
+[data-theme="dark"] {
+  --ui-sh-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --ui-sh-2: 0 10px 26px rgba(0, 0, 0, .45);
+  --ui-sh-3: 0 20px 50px rgba(0, 0, 0, .55);
+  --ui-ring: 0 0 0 3px color-mix(in srgb, var(--brand, #8b7cff) 34%, transparent);
+}
+
+/* ------------------------------------------------------- ۱۰. دسترس‌پذیری */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+@media print {
+  .dk-bar, .dk-rail, #toTop, .site-header, .site-footer, .ow-actions, #appInstallBtn { display: none !important; }
+  .ow-card { box-shadow: none !important; border-color: #ddd !important; break-inside: avoid; }
+}

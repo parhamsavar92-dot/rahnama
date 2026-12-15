@@ -31,23 +31,44 @@
   var HERE = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 
   /* ------------------------------------------------ ۱) نوار پایین موبایل */
+  /* تب دوم «همهٔ بخش‌ها» است: همان برگهٔ منوی کامل سایت را باز می‌کند
+     (برگه‌ای که aria-label آن «همهٔ بخش‌های رهنما» است و جست‌وجو هم دارد).
+     پیش‌تر این‌جا «مطالعه» بود که فقط به داشبورد پیشرفت می‌رفت؛ داشبورد
+     همچنان از داخل همین برگه و از گروه «آزمون و سنجش» در دسترس است. */
   var TABS = [
     { f: "index.html", t: "خانه", i: "🏠" },
-    { f: "dashboard.html", t: "مطالعه", i: "📚" },
+    { menu: 1, t: "همهٔ بخش‌ها", i: "🧭" },
     { f: "exam.html", t: "آزمون", i: "✍️" },
     { f: "ai.html", t: "دستیار", i: "🤖" },
     { f: "profile.html", t: "پروفایل", i: "👤" }
   ];
+  var TAB_PAGES = ["index.html", "exam.html", "ai.html", "profile.html"];
   function tabbar() {
     if ($(".r7-tabbar")) return;
     var nav = D.createElement("nav");
     nav.className = "r7-tabbar";
     nav.setAttribute("aria-label", "دسترسی سریع");
+    /* اگر در یکی از چهار تب اصلی نباشیم، دکمهٔ «همهٔ بخش‌ها» حالت فعال می‌گیرد
+       تا کاربر بفهمد جای دیگری از سایت است. */
+    var elsewhere = TAB_PAGES.indexOf(HERE) === -1;
     nav.innerHTML = TABS.map(function (x) {
+      if (x.menu) {
+        /* بازشدنش با «data-dock-open» است که dock.js یک شنوندهٔ سراسری
+           برایش دارد؛ پس هیچ وابستگی سختی به داخل dock.js ساخته نمی‌شود. */
+        return '<button type="button" class="r7-tab-menu' + (elsewhere ? " on" : "") +
+          '" data-dock-open aria-haspopup="dialog" aria-label="همهٔ بخش‌های سایت">' +
+          '<b aria-hidden="true">' + x.i + "</b>" + x.t + "</button>";
+      }
       var on = HERE === x.f ? " class=\"on\"" : "";
       return '<a href="' + esc(url(x.f)) + '"' + on + '><b aria-hidden="true">' + x.i + "</b>" + x.t + "</a>";
     }).join("");
     D.body.appendChild(nav);
+    /* تور نجات: اگر به هر دلیلی برگهٔ منو در دسترس نبود، دکمه بی‌اثر نماند و
+       به همان مقصد قبلی («داشبورد پیشرفت») برود. */
+    var mb = $(".r7-tab-menu", nav);
+    if (mb) mb.addEventListener("click", function () {
+      if (!(W.Dock && W.Dock.open)) location.href = url("dashboard.html");
+    });
   }
 
   /* ------------------------------------------------ ۲) ناوبری بی‌وقفه */

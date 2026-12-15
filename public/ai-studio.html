@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light" data-accent="ocean">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لنسیج ای ای — دستیار هوشمند همه‌کاره | گفتگو، پژوهش و یادگیری</title>
+<meta name="description" content="لنسیج ای ای: دستیار هوشمند فارسی با پاسخ زنده، منابع از ۵۳۰ درس دورهٔ اول متوسطه و جست‌وجوی وب. گفتگوی ساده، سریع و دقیق برای درس، برنامه‌ریزی و پژوهش.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="رهنما">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="لنسیج ای ای — دستیار هوشمند همه‌کاره">
+<meta property="og:description" content="گفتگوی هوشمند فارسی با منابع درسی و جست‌وجوی زندهٔ وب.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/fonts.css?v=15">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+ <link rel="stylesheet" href="assets/ai-studio.css?v=24">
+ <link rel="stylesheet" href="assets/ai-pro.css?v=26.2">
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+<link rel="stylesheet" href="assets/modern-ux.css">
+<style>
+/* نوار انتخاب پرسونای تخصصی هوش مصنوعی */
+.persona-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
+  scrollbar-width: none;
+  z-index: 10;
+}
+.persona-bar::-webkit-scrollbar { display: none; }
+.persona-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(125, 125, 125, 0.2);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.persona-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.persona-btn.active {
+  background: var(--gradient-ai);
+  color: #fff !important;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+}
+</style>
+</head>
+<body data-page="ai-studio" data-r15-nobtn="1">
+
+<div class="app">
+
+  <!-- ================= نوار کناری ================= -->
+  <aside class="sb" id="sb" aria-label="گفتگوها">
+    <div class="sb-top">
+      <span class="sb-logo">ره</span>
+      <span class="sb-brand">لنسیج ای ای<small>دستیار همه‌کاره</small></span>
+      <button class="sb-close" id="sbClose" aria-label="بستن فهرست">✕</button>
+    </div>
+
+    <button class="new-chat" id="newChat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      گفتگوی تازه
+    </button>
+
+    <div class="sb-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="chatSearch" placeholder="جست‌وجو در گفتگوها…" autocomplete="off">
+    </div>
+
+    <div class="sb-scroll" id="chatList"></div>
+
+    <div class="sb-foot">
+      <a class="user-card" href="profile.html" id="userCard">
+        <span class="u-av" id="userAv">م</span>
+        <span class="u-name" id="userName">مهمان<small>برای ذخیرهٔ سابقه وارد شو</small></span>
+      </a>
+      <nav class="sb-links">
+        <a href="index.html">خانه</a>
+        <a href="jozve.html">جزوه‌ها</a>
+        <a href="exam-bank.html">آزمون‌ها</a>
+        <a href="panel.html">پنل من</a>
+        <a href="ai-studio.html">لنسیج ای ای</a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ================= بخش اصلی ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="tb-menu" id="sbOpen" aria-label="فهرست گفتگوها">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="tb-title" id="tbTitle">گفتگوی تازه</div>
+      <div class="tb-spacer"></div>
+
+      <span class="tb-chip" id="netChip"><span class="dot"></span><span id="netTxt">در حال بررسی…</span></span>
+
+      <select class="sel" id="modelSel" aria-label="موتور پاسخ" title="موتور پاسخ">
+        <option value="">خودکار (قوی‌ترین)</option>
+        <option value="anthropic">Anthropic</option>
+        <option value="openai">OpenAI / سازگار</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="workersai">Workers AI</option>
+      </select>
+
+      <select class="sel" id="gradeSel" aria-label="پایهٔ تحصیلی" title="پایهٔ تحصیلی">
+        <option value="">همهٔ پایه‌ها</option>
+        <option value="7">پایهٔ هفتم</option>
+        <option value="8" selected>پایهٔ هشتم</option>
+        <option value="9">پایهٔ نهم</option>
+      </select>
+
+      <button class="tb-btn" id="rhnLang" type="button" title="تغییر زبان" aria-label="تغییر زبان">فا</button>
+      <button class="tb-btn" id="themeBtn" title="رنگ و ظاهر" aria-label="رنگ و ظاهر">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="8.5" r="1"/></svg>
+      </button>
+
+      <button class="tb-btn" id="exportBtn" title="خروجی گفتگو" aria-label="خروجی گفتگو">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+      </button>
+
+      <button class="tb-btn" id="newChatTop" title="گفتگوی تازه" aria-label="گفتگوی تازه">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </header>
+
+    <!-- نوار حالت‌های تخصصی هوش مصنوعی -->
+    <div class="persona-bar" id="personaBar" role="tablist" aria-label="حالت‌های تخصصی هوش مصنوعی">
+      <button class="persona-btn active" data-persona="general" role="tab">🤖 دستیار همه‌کاره</button>
+      <button class="persona-btn" data-persona="math" role="tab">📐 استاد ریاضی و هندسه</button>
+      <button class="persona-btn" data-persona="science" role="tab">🔬 مدرس علوم تجربی</button>
+      <button class="persona-btn" data-persona="farsi" role="tab">📖 ادبیات و نگارش فارسی</button>
+      <button class="persona-btn" data-persona="arabic" role="tab">🕌 عربی و پیام‌های آسمان</button>
+      <button class="persona-btn" data-persona="english" role="tab">🇬🇧 مکالمه و زبان انگلیسی</button>
+      <button class="persona-btn" data-persona="exam" role="tab">📝 طراح آزمون و تست</button>
+      <button class="persona-btn" data-persona="mindmap" role="tab">🗂 فلش‌کارت و نقشه ذهنی</button>
+      <button class="persona-btn" data-persona="planner" role="tab">🎯 مشاور و برنامه‌ریز تحصیلی</button>
+    </div>
+
+    <div class="thread" id="thread">
+      <div class="thread-inner" id="threadInner">
+
+        <section class="welcome" id="welcome">
+          <div class="w-orb">ره</div>
+          <h1>چطور می‌توانم کمکت کنم؟</h1>
+          <p class="w-sub">درس، تمرین، خلاصه، برنامه یا پژوهش — بپرس و پاسخ گام‌به‌گام بگیر.</p>
+
+          <div class="w-cards" id="suggests">
+            <button class="w-card" data-prompt="راهبردهای حل مسئله در ریاضی را با یک مثال ساده و قدم‌به‌قدم توضیح بده.">
+              <span class="w-ico">📐</span>
+              <b>توضیح قدم‌به‌قدم درس</b>
+              <span>یک مفهوم سخت را ساده و مرحله‌ای یاد بگیر</span>
+            </button>
+            <button class="w-card" data-prompt="از متن زیر یک آزمون چهارگزینه‌ای با پاسخ تشریحی بساز: ">
+              <span class="w-ico">📝</span>
+              <b>ساخت آزمون و تمرین</b>
+              <span>از هر متن، سؤال استاندارد با پاسخ بساز</span>
+            </button>
+            <button class="w-card" data-prompt="یک خلاصهٔ نکته‌ای و جدول جمع‌بندی از این فصل بده: ">
+              <span class="w-ico">🎯</span>
+              <b>خلاصه و جمع‌بندی</b>
+              <span>نکته‌های کلیدی برای مرور شب امتحان</span>
+            </button>
+            <button class="w-card" data-prompt="یک برنامهٔ مطالعهٔ هفتگی برای پایهٔ هشتم بساز؛ روزی دو ساعت و شامل مرور و آزمون.">
+              <span class="w-ico">🗓️</span>
+              <b>برنامهٔ مطالعه</b>
+              <span>برنامهٔ هفتگی متناسب با وقت و هدف تو</span>
+            </button>
+            <button class="w-card" data-prompt="فرمول‌های مهم این فصل را با یک مثال عددی برای هر کدام توضیح بده: ">
+              <span class="w-ico">🧮</span>
+              <b>فرمول‌ها با مثال</b>
+              <span>فرمول، کاربرد و حل نمونه در یک پاسخ</span>
+            </button>
+            <button class="w-card" data-prompt="این جملهٔ انگلیسی را ترجمه کن، گرامرش را توضیح بده و سه تمرین مشابه بساز: ">
+              <span class="w-ico">🌍</span>
+              <b>زبان و ترجمه</b>
+              <span>ترجمهٔ دقیق، تحلیل گرامر و تمرین</span>
+            </button>
+          </div>
+
+          <div class="w-caps">
+            <span>منابع از ۵۳۰ درس</span>
+            <span>جست‌وجوی زندهٔ وب</span>
+            <span>پاسخ ساختارمند</span>
+            <span>حل گام‌به‌گام</span>
+            <span>خلاصه و آزمون</span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+<style>
+.ai-quick{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.ai-quick::-webkit-scrollbar{display:none}
+.ai-quick button{flex:none;border:1px solid var(--border,#e5e7f3);background:var(--surface,#fff);
+  color:var(--text,#141633);border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;
+  cursor:pointer;transition:.16s;white-space:nowrap}
+.ai-quick button:hover{border-color:var(--brand,#5b54f5);color:var(--brand,#5b54f5);
+  background:color-mix(in srgb,var(--brand,#5b54f5) 7%,transparent);transform:translateY(-1px)}
+</style>
+<div class="ai-quick" id="aiQuick" role="group" aria-label="ابزارهای سریع">
+  <button type="button" data-p="این درس را در ۷ خط خلاصه کن و بعد ۵ نکتهٔ کلیدی را جدا بنویس: ">خلاصهٔ درس</button>
+  <button type="button" data-p="این مفهوم را خیلی ساده و با یک مثال روزمره توضیح بده: ">توضیح ساده</button>
+  <button type="button" data-p="از این مبحث ۱۰ سؤال چهارگزینه‌ای استاندارد با پاسخ و تحلیل بساز: ">ساخت آزمون</button>
+  <button type="button" data-p="یک برنامهٔ مطالعهٔ ۷ روزه (روزی ۴۵ دقیقه) برای این درس بده که مرور فاصله‌دار داشته باشد: ">برنامهٔ مطالعه</button>
+  <button type="button" data-p="این تمرین را قدم‌به‌قدم حل کن، هر مرحله را توضیح بده و اشتباه‌های رایج را بگو: ">حل تمرین</button>
+  <button type="button" data-p="متن زیر را ترجمه کن و نقش دستوری کلمه‌ها را مشخص کن: ">ترجمه و اعراب</button>
+</div>
+
+    <div class="composer-wrap">
+      <div class="composer" id="composer">
+        <div id="attachBox"></div>
+        <textarea id="input" rows="1" placeholder="پیامت را بنویس…  (Enter برای ارسال، Shift+Enter خط تازه)" aria-label="متن پیام"></textarea>
+        <div class="c-row">
+          <button class="c-btn" id="attachBtn" title="افزودن فایل متنی" aria-label="افزودن فایل متنی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.6 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg>
+          </button>
+          <button class="c-btn" id="micBtn" title="ورودی صوتی" aria-label="ورودی صوتی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button class="c-btn on" id="webBtn" title="استفاده از منابع زندهٔ وب" aria-label="منابع زندهٔ وب" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          </button>
+          <button class="c-btn" id="clearBtn" title="پاک‌کردن متن" aria-label="پاک‌کردن متن">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
+          </button>
+          <span class="c-spacer"></span>
+          <span class="c-count" id="count">۰ / ۸۰۰۰</span>
+          <button class="send" id="sendBtn" aria-label="ارسال" title="ارسال">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 4l-8 16-2-6z"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="c-note">لنسیج ای ای ممکن است اشتباه کند؛ منابع را بررسی کن. <b id="quotaNote"></b></p>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".txt,.md,.csv,.json,text/plain" hidden>
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/ai-studio.js?v=26.2" defer></script>
+<script src="assets/ai-pro.js?v=26.2" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+<script>
+(function(){
+  var box=document.getElementById("aiQuick"),ta=document.getElementById("input");
+  if(!box||!ta) return;
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-p]"); if(!b) return;
+    ta.value=b.getAttribute("data-p"); ta.focus();
+    ta.dispatchEvent(new Event("input",{bubbles:true}));
+    try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(x){}
+  });
+})();
+</script>
+</body>
+</html>
+
+

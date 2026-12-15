@@ -1,0 +1,149 @@
+/* ==========================================================================
+   رهنما — استایل گزینه‌های سایت (prefs.css)
+   خطوط نظم: هر گزینه یک نشانهٔ data-rp-* روی <html> می‌گذارد و این‌جا واکنش
+   می‌گیرد. هیچ‌کدام با !important کل سایت را نمی‌شکنند؛ فقط متغیرها و
+   ویژگی‌های محدود را عوض می‌کنند.
+   ========================================================================== */
+
+/* --------------------------------------------------- ۱. اندازهٔ متن و خطوط */
+:root { --rp-fs: 1rem; --rp-lh: 2; --rp-readw: 74ch; }
+
+body.rp-ready,
+[data-rp-fs] body {
+  font-size: var(--rp-fs);
+}
+
+/* کادرهای متن بلند از ارتفاع خط و پهنای خواندن پیروی می‌کنند */
+.rp-readable,
+.ow-note, .section-head p, .jz-body, .bk-body, article p, .lesson-body p {
+  line-height: var(--rp-lh);
+}
+
+[data-rp-readw] .section-head > p,
+[data-rp-readw] .ow-card > p.ow-note {
+  max-inline-size: var(--rp-readw);
+}
+
+/* --------------------------------------------------------------- ۲. قلم */
+[data-rp-fs] body, [data-rp-fs] button, [data-rp-fs] input, [data-rp-fs] select, [data-rp-fs] textarea {
+  font-family: var(--rp-font, inherit);
+}
+
+/* ------------------------------------------------------------ ۳. گردی گوشه */
+[data-rp-radius="sharp"] { --ui-r: 2px; --ui-r-sm: 2px; --ui-r-pill: 3px; }
+[data-rp-radius="soft"]  { --ui-r: 20px; --ui-r-sm: 12px; --ui-r-pill: 999px; }
+
+/* ----------------------------------------------------------- ۴. جمع‌وجور */
+[data-rp-compact="1"] { --rp-gap: 8px; }
+[data-rp-compact="1"] .section { padding-block: 16px !important; }
+[data-rp-compact="1"] .ow-card { padding: 10px 12px !important; }
+[data-rp-compact="1"] .site-footer { padding-block: 14px !important; }
+[data-rp-compact="1"] .ow-kpis { gap: 6px !important; }
+[data-rp-compact="1"] table td, [data-rp-compact="1"] table th { padding: 6px 8px !important; }
+
+/* --------------------------------------------------------- ۵. تضاد بالا */
+[data-rp-contrast="1"] {
+  --rp-hard: #0b1020;
+}
+[data-rp-contrast="1"] body { color: var(--rp-hard); }
+[data-rp-contrast="1"] .ow-card,
+[data-rp-contrast="1"] .cls-panel,
+[data-rp-contrast="1"] .ow-field input,
+[data-rp-contrast="1"] .ow-field select {
+  border-color: currentColor !important;
+  border-width: 2px !important;
+}
+[data-rp-contrast="1"] .ow-note { opacity: 1 !important; color: var(--rp-hard); }
+[data-rp-contrast="1"] a { text-decoration: underline; }
+[data-rp-contrast="1"] :focus-visible { outline: 3px solid var(--brand, var(--brand)) !important; outline-offset: 2px !important; }
+
+/* -------------------------------------------------------- ۶. خط زیر پیوند */
+[data-rp-links="1"] a:not(.ow-btn):not(.brand) { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ------------------------------------------------------ ۷. نوار بالای چسبان */
+[data-rp-sticky="0"] .site-header { position: static !important; }
+[data-rp-sticky="1"] .site-header { position: sticky; top: 0; z-index: 40; backdrop-filter: saturate(150%) blur(10px); }
+
+/* --------------------------------------------------------- ۸. اندازهٔ کارت */
+[data-rp-cards="sm"] .ow-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; }
+[data-rp-cards="lg"] .ow-grid { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important; }
+
+/* ------------------------------------------------------ ۹. دکمه‌های لمسی */
+[data-rp-bigtouch="1"] .ow-btn, [data-rp-bigtouch="1"] .icon-btn, [data-rp-bigtouch="1"] .dk-menu a {
+  min-block-size: 48px; padding-block: 12px; font-size: 1.02rem;
+}
+[data-rp-bigtouch="1"] .ow-field input, [data-rp-bigtouch="1"] .ow-field select { min-block-size: 48px; }
+
+/* ----------------------------------------------------------- ۱۰. تمرکز */
+[data-rp-focus="1"] .site-footer,
+[data-rp-focus="1"] .dk-bar,
+[data-rp-focus="1"] .dk-rail,
+[data-rp-focus="1"] #toTop,
+[data-rp-focus="1"] .site-header .header-nav,
+[data-rp-focus="1"] .pn-quick { display: none !important; }
+[data-rp-focus="1"] main { max-inline-size: 900px; margin-inline: auto; }
+[data-rp-focus="1"] .site-header { position: static !important; box-shadow: none; }
+
+/* ------------------------------------------------------- ۱۱. پنهان پانویس */
+[data-rp-hidefooter="1"] .site-footer { display: none !important; }
+
+/* --------------------------------------------------------- ۱۲. حرکت‌ها */
+[data-rp-motion="off"] *, [data-rp-motion="off"] *::before, [data-rp-motion="off"] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+[data-rp-motion="on"] .ow-card { transition: transform .18s ease, box-shadow .18s ease; }
+[data-rp-motion="on"] .ow-card:hover { transform: translateY(-2px); }
+
+/* ------------------------------------------------------ ۱۳. تیرگی تصویر */
+[data-theme="dark"][data-rp-imgdim="1"] img:not([data-rp-keep]) {
+  filter: brightness(.86) contrast(1.02);
+}
+
+/* ----------------------------------------------------------- ۱۴. خط‌کش */
+.rp-ruler {
+  position: fixed; inset-inline: 0; top: 0; block-size: 32px;
+  pointer-events: none; z-index: 9999; opacity: 0;
+  transition: opacity .25s ease;
+  background: linear-gradient(180deg,
+    rgba(var(--brand-rgb), 0) 0%,
+    rgba(var(--brand-rgb), .07) 35%,
+    rgba(var(--brand-rgb), .16) 100%);
+  border-bottom: 2px dashed color-mix(in srgb, var(--brand, var(--brand)) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .rp-ruler { transition: none; } }
+
+/* ------------------------------------------------------- ۱۵. صفحهٔ گزینه‌ها */
+.op-wrap { display: grid; gap: 14px; }
+.op-group { border: var(--ui-hair, 1px solid #e6e8f0); border-radius: var(--ui-r, 14px); background: var(--surface, #fff); overflow: hidden; }
+.op-ghead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface-2, #f7f8fd); cursor: pointer; }
+.op-ghead h2 { margin: 0; font-size: 1.02rem; }
+.op-ghead .op-count { margin-inline-start: auto; font-size: .78rem; opacity: .7; }
+.op-gbody { padding: 8px 14px 14px; display: grid; gap: 4px; }
+.op-row { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: 10px 14px; align-items: center; padding: 10px 0; border-bottom: var(--ui-hair, 1px solid #eef0f7); }
+.op-row:last-child { border-bottom: 0; }
+.op-row.op-off { opacity: .45; }
+.op-lbl b { display: block; font-size: .94rem; }
+.op-lbl span { display: block; font-size: .76rem; opacity: .72; line-height: 1.75; }
+.op-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.op-ctl input[type="range"] { flex: 1; min-inline-size: 140px; accent-color: var(--brand, var(--brand)); }
+.op-val { font-variant-numeric: tabular-nums; font-weight: 700; min-inline-size: 46px; text-align: center; }
+.op-sw { position: relative; inline-size: 52px; block-size: 28px; flex: 0 0 auto; }
+.op-sw input { position: absolute; opacity: 0; inline-size: 100%; block-size: 100%; margin: 0; cursor: pointer; }
+.op-sw i { position: absolute; inset: 0; border-radius: 999px; background: #cbd2e6; transition: background .2s ease; pointer-events: none; }
+.op-sw i::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+.op-sw input:checked + i { background: var(--brand, var(--brand)); }
+.op-sw input:checked + i::after { transform: translateX(-24px); }
+[dir="rtl"] .op-sw input:checked + i::after { transform: translateX(-24px); }
+.op-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.op-preset { text-align: start; border: var(--ui-hair, 1px solid #e6e8f0); border-radius: var(--ui-r-sm, 12px); background: var(--surface, #fff); padding: 12px; cursor: pointer; }
+.op-preset:hover, .op-preset:focus-visible { border-color: var(--brand, var(--brand)); }
+.op-preset b { display: block; margin-bottom: 4px; }
+.op-preset span { font-size: .78rem; opacity: .75; line-height: 1.8; }
+.op-preview { display: grid; gap: 10px; padding: 14px; border-radius: var(--ui-r, 14px); background: var(--surface-2, #f7f8fd); }
+.op-preview p { margin: 0; line-height: var(--rp-lh); }
+.op-io { display: grid; gap: 10px; }
+.op-io textarea { inline-size: 100%; min-block-size: 140px; font-family: ui-monospace, monospace; font-size: .8rem; }
+@media (max-width: 620px) { .op-row { grid-template-columns: 1fr; } }

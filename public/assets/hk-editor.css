@@ -92,7 +92,7 @@
   background: linear-gradient(135deg, #0ea5e9, var(--brand) 55%, var(--brand-2));
   background-size: 180% 180%;
   animation: hk-grad 9s ease infinite;
-  box-shadow: 0 12px 30px rgba(109, 94, 252, .36);
+  box-shadow: 0 12px 30px rgba(var(--brand-rgb), .36);
 }
 .hk-ed-fab:hover { transform: translateY(-2px); }
 

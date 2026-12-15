@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کنسول مدیریت | رهنما ۷</title>
+<meta name="description" content="کنسول یکپارچهٔ مدیر: کاربران و نقش‌ها، اعلان سراسری، پرچم‌های ویژگی، گزارش رخداد و سلامت سامانه.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<link rel="stylesheet" href="assets/theme-dark.css?v=2">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<style>
+  .cs-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin:14px 0}
+  .cs-tabs button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--muted);
+    padding:9px 12px;border-radius:10px 10px 0 0;cursor:pointer;position:relative}
+  .cs-tabs button[aria-selected="true"]{color:var(--brand);background:var(--accent-soft)}
+  .cs-pane{display:none}.cs-pane.on{display:block}
+  .cs-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .cs-tools .os-input,.cs-tools .os-select{width:auto;min-width:150px}
+  .cs-role{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-3);color:var(--muted)}
+  .cs-role.owner{background:#efe9ff;color:#6d28d9}
+  .cs-role.admin{background:#e0f2fe;color:#0369a1}
+  .cs-role.teacher{background:#ecfdf5;color:#047857}
+  .cs-role.student{background:var(--surface-3);color:var(--muted)}
+  .cs-flag{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .cs-flag:last-child{border-bottom:0}
+  .cs-flag label{display:flex;align-items:center;gap:9px;cursor:pointer}
+  .cs-flag input{width:17px;height:17px;accent-color:var(--brand)}
+  .cs-flag small{color:var(--muted);display:block;font-size:11.5px;margin-top:2px}
+  .cs-deny{max-width:520px;margin:60px auto;text-align:center}
+  .cs-deny i{font-size:38px;display:block;margin-bottom:8px}
+</style>
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="console" data-grade="8">
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-text">رهنما<small>کنسول مدیریت</small></span></a>
+  <nav class="header-nav">
+    <a href="index.html">خانه</a><a href="hub.html">مرکز فرمان</a><a href="admin.html">پنل قدیم</a>
+    <a href="owner.html">پنل مالک</a><a href="profile.html">حساب من</a>
+    <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+  </nav>
+</div></header>
+
+<main class="os-wrap" style="padding-top:20px;padding-bottom:44px">
+  <div id="csDeny" class="cs-deny" hidden>
+    <i>🔒</i>
+    <h1 style="font-size:22px;margin:0 0 6px">این صفحه برای مدیر است</h1>
+    <p style="color:var(--muted);font-size:13.5px">با حساب مدیر یا مالک وارد شو. اگر نقش تو دانش‌آموز است، از «مرکز فرمان» استفاده کن.</p>
+    <div class="os-row" style="justify-content:center;margin-top:14px">
+      <a class="os-btn os-btn-primary" href="profile.html">ورود / حساب من</a>
+      <a class="os-btn os-btn-ghost" href="hub.html">مرکز فرمان</a>
+    </div>
+  </div>
+
+  <div id="csBody" hidden>
+    <div class="os-spread">
+      <div>
+        <span class="eyebrow">مدیریت یکجا، بدون پرش بین صفحه‌ها</span>
+        <h1 style="margin:6px 0 4px;font-size:clamp(22px,3.6vw,30px)">کنسول <span class="grad-text">مدیریت</span></h1>
+        <p style="margin:0;color:var(--muted);font-size:13.5px" id="csWho">در حال شناسایی حساب…</p>
+      </div>
+      <button class="os-status" data-os-status data-s="unknown" type="button"><i class="dot"></i><span>…</span></button>
+    </div>
+
+    <div class="os-grid" style="margin:16px 0">
+      <div class="os-card os-glow"><div class="os-kpi"><i>👥</i><b id="cUsers">۰</b><span>کاربر ثبت‌شده</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>🎓</i><b id="cStudents">۰</b><span>دانش‌آموز</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>🧑‍🏫</i><b id="cStaff">۰</b><span>کادر</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>🟢</i><b id="cOnline">۰</b><span>آنلاین الان</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>📄</i><b id="cJozve">۰</b><span>جزوهٔ اشتراکی</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>⚠️</i><b id="cAbuse">۰</b><span>گزارش باز</span></div></div>
+    </div>
+
+    <div class="cs-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="users">کاربران</button>
+      <button role="tab" aria-selected="false" data-tab="admins">ادمین‌ها</button>
+      <button role="tab" aria-selected="false" data-tab="notify">اعلان‌ها</button>
+      <button role="tab" aria-selected="false" data-tab="flags">پرچم‌ها</button>
+      <button role="tab" aria-selected="false" data-tab="audit">رخدادها</button>
+      <button role="tab" aria-selected="false" data-tab="errors">خطاها</button>
+      <button role="tab" aria-selected="false" data-tab="export">خروجی</button>
+    </div>
+
+    <section class="cs-pane on" id="pane-users">
+      <div class="os-card">
+        <div class="cs-tools">
+          <input class="os-input" id="csQ" placeholder="جست‌وجوی نام یا ایمیل…">
+          <select class="os-select" id="csRole"><option value="">همهٔ نقش‌ها</option><option value="student">دانش‌آموز</option><option value="teacher">دبیر</option><option value="deputy">ناظم</option><option value="mobasser">مبصر</option><option value="admin">مدیر</option><option value="owner">مالک</option></select>
+          <button class="os-btn os-btn-sm" id="csReload">تازه‌سازی</button>
+          <span class="os-chip" id="csCount">—</span>
+        </div>
+        <div style="overflow:auto;max-height:60vh">
+          <table class="os-table">
+            <thead><tr><th>نام</th><th>نقش</th><th>پایه</th><th>آخرین فعالیت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+            <tbody id="csUsers"><tr><td colspan="6"><div class="os-skel"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-pane" id="pane-admins">
+      <div class="os-grid-2">
+        <div class="os-card">
+          <div class="os-card-head"><h3>ادمین کردن یک کاربر</h3><span class="os-chip info">فقط مالک سایت</span></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.9">
+            کاربر را جست‌وجو کن، نقش و «تگ ادمین» را انتخاب کن. تگ کنار نامش در همهٔ صفحه‌ها دیده می‌شود
+            و او به «پنل ادمین» جداگانه دسترسی می‌گیرد (بدون دیدن اطلاعات حساس).
+          </p>
+          <div class="cs-tools">
+            <input class="os-input" id="admQ" placeholder="نام یا ایمیل کاربر…">
+            <button class="os-btn os-btn-sm" id="admFind">جست‌وجو</button>
+          </div>
+          <div id="admFindList" style="margin-top:10px"></div>
+        </div>
+
+        <div class="os-card">
+          <div class="os-card-head"><h3>ادمین‌های فعلی</h3><button class="os-btn os-btn-sm os-btn-ghost" id="admReload">تازه‌سازی</button></div>
+          <div style="overflow:auto;max-height:52vh">
+            <table class="os-table">
+              <thead><tr><th>نام</th><th>نقش</th><th>تگ</th><th>عملیات</th></tr></thead>
+              <tbody id="admList"><tr><td colspan="4"><div class="os-skel"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-pane" id="pane-notify">
+      <div class="os-grid-2">
+        <div class="os-card">
+          <div class="os-card-head"><h3>اعلان تازه</h3><span class="os-chip info">زنده روی همهٔ صفحه‌ها</span></div>
+          <div class="os-field"><label class="os-label" for="nTitle">عنوان</label><input class="os-input" id="nTitle" maxlength="120" placeholder="مثلاً: آزمون جامع هفتهٔ آینده"></div>
+          <div class="os-field"><label class="os-label" for="nBody">متن</label><textarea class="os-textarea" id="nBody" maxlength="800" placeholder="توضیح کوتاه و روشن…"></textarea></div>
+          <div class="os-row">
+            <select class="os-select" id="nLevel" style="width:auto"><option value="info">اطلاع</option><option value="ok">خبر خوب</option><option value="warn">هشدار</option><option value="danger">فوری</option></select>
+            <select class="os-select" id="nAud" style="width:auto"><option value="all">همه</option><option value="students">فقط دانش‌آموزان</option><option value="staff">فقط کادر</option></select>
+            <label class="os-row" style="font-size:12.5px;gap:6px"><input type="checkbox" id="nPin"> سنجاق بالای فهرست</label>
+          </div>
+          <div class="os-row" style="justify-content:flex-end;margin-top:10px"><button class="os-btn os-btn-primary" id="nSend">ارسال اعلان</button></div>
+        </div>
+        <div class="os-card">
+          <div class="os-card-head"><h3>اعلان‌های فعال</h3><button class="os-btn os-btn-sm os-btn-ghost" id="nReload">تازه‌سازی</button></div>
+          <div id="nList"><div class="os-skel" style="width:70%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cs-pane" id="pane-flags">
+      <div class="os-card" style="max-width:720px">
+        <div class="os-card-head"><h3>پرچم‌های ویژگی</h3><span class="os-chip">بدون نیاز به انتشار مجدد</span></div>
+        <div id="fList"></div>
+        <div class="os-field" style="margin-top:12px"><label class="os-label" for="fNotice">نوار اطلاعیهٔ سراسری (خالی = خاموش)</label>
+          <input class="os-input" id="fNotice" maxlength="240" placeholder="مثلاً: فردا ساعت ۱۰ آزمون هماهنگ پایهٔ نهم"></div>
+        <div class="os-row" style="justify-content:flex-end"><button class="os-btn os-btn-primary" id="fSave">ذخیره</button></div>
+      </div>
+    </section>
+
+    <section class="cs-pane" id="pane-audit">
+      <div class="os-card">
+        <div class="os-card-head"><h3>گزارش رخداد</h3><button class="os-btn os-btn-sm os-btn-ghost" id="aReload">تازه‌سازی</button></div>
+        <div id="aList"><div class="os-skel" style="width:60%"></div></div>
+      </div>
+    </section>
+
+    <section class="cs-pane" id="pane-errors">
+      <div class="os-card">
+        <div class="os-card-head"><h3>خطاهای مرورگر کاربران</h3><span class="os-chip warn">فقط برای مالک</span></div>
+        <div id="eList"><div class="os-skel" style="width:60%"></div></div>
+      </div>
+    </section>
+
+    <section class="cs-pane" id="pane-export">
+      <div class="os-card" style="max-width:640px">
+        <div class="os-card-head"><h3>خروجی و پشتیبان</h3></div>
+        <p style="font-size:12.5px">خروجی JSON شامل آمار، پرچم‌ها و اعلان‌هاست و هیچ رمز یا نشستی در آن نیست. برای پشتیبان کامل پایگاه‌داده از دستور <code>wrangler d1 export</code> استفاده کن.</p>
+        <div class="os-row os-mt"><button class="os-btn os-btn-primary" id="xDownload">دریافت خروجی</button>
+          <a class="os-btn os-btn-ghost" href="server-status.html">وضعیت سامانه</a></div>
+        <div id="xOut" class="os-mt"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><div class="footer-bottom"><span>© <span data-year>۱۴۰۴</span> — رهنما</span><a href="hub.html">مرکز فرمان</a></div></div></footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = document, TAB = "users";
+  function $(s) { return D.querySelector(s); }
+  function fa(n) { return String(n == null ? "" : n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function txt(id, v) { var n = D.getElementById(id); if (n) n.textContent = v; }
+  function api(p, o) {
+    if (window.HKOS && HKOS.api) return HKOS.api(p, o);
+    var opt = Object.assign({ credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" } }, o || {});
+    return fetch(p, opt).then(function (r) { return r.json().catch(function () { return null; }); });
+  }
+  function toast(m, k) { if (window.HKOS) HKOS.toast(m, k); }
+  function when(t) {
+    if (!t) return "—";
+    var d = new Date(t), n = Date.now(), df = n - t;
+    if (df < 60000) return "همین حالا";
+    if (df < 3600000) return fa(Math.round(df / 60000)) + " دقیقه پیش";
+    if (df < 864e5) return fa(Math.round(df / 3600000)) + " ساعت پیش";
+    return fa(d.toLocaleDateString("fa-IR"));
+  }
+  var ROLE = { owner: "مالک سایت", admin: "مدیر", deputy: "ناظم", teacher: "دبیر", mobasser: "مبصر", student: "دانش‌آموز" };
+
+  var FLAGS = [
+    ["signup", "ثبت‌نام", "بستن آن، ثبت‌نام کاربر تازه را متوقف می‌کند."],
+    ["ai", "دستیار هوشمند", "دسترسی به دستیار و لنسیج."],
+    ["messenger", "پیام‌رسان", "گفت‌وگوی کلاس و مدرسه."],
+    ["exams", "آزمون‌ها", "آزمون جامع و آزمون‌ساز."],
+    ["community", "زنگ تفریح", "فید عمومی و مطالب کاربران."],
+    ["library", "کتابخانه", "منابع و فایل‌های کتابخانه."],
+    ["hub", "مرکز فرمان", "نمایش صفحهٔ hub در فهرست‌ها."],
+    ["maintenance", "حالت تعمیر", "به کاربران پیام نگهداری نشان داده می‌شود."]
+  ];
+
+  function showBody(ok, me) {
+    $("#csDeny").hidden = ok;
+    $("#csBody").hidden = !ok;
+    if (ok && me) txt("csWho", "وارد شده به‌عنوان " + (me.name || "مدیر") + " · " + (ROLE[me.role] || me.role || ""));
+  }
+
+  function stats() {
+    api("/api/console/stats", { method: "GET" }).then(function (j) {
+      if (!j || !j.stats) { showBody(false); return; }
+      var s = j.stats;
+      txt("cUsers", fa(s.users)); txt("cStudents", fa(s.students)); txt("cStaff", fa(s.staff));
+      txt("cOnline", fa(s.online)); txt("cJozve", fa(s.jozve)); txt("cAbuse", fa(s.abuseOpen));
+      showBody(true, null);
+      api("/api/os/overview").then(function (o) { if (o && o.me) showBody(true, o.me); });
+      paintFlags(j.flags || {});
+      loadUsers(); loadNotesAdmin(); loadAudit();
+    }).catch(function () { showBody(false); });
+  }
+
+  /* ---------- کاربران ---------- */
+  function loadUsers() {
+    var q = encodeURIComponent($("#csQ").value || "");
+    var r = encodeURIComponent($("#csRole").value || "");
+    api("/api/console/users?q=" + q + "&role=" + r).then(function (j) {
+      var tb = $("#csUsers");
+      if (!j || !j.users) { tb.innerHTML = '<tr><td colspan="6"><div class="os-empty"><b>دسترسی ندارید</b></div></td></tr>'; return; }
+      txt("csCount", fa(j.total) + " کاربر");
+      tb.innerHTML = j.users.map(function (u) {
+        return "<tr><td><b>" + esc(u.name) + "</b><div style=\"font-size:11px;color:var(--muted)\">" + esc(u.email) + "</div></td>" +
+          '<td><span class="cs-role ' + esc(u.role) + '">' + esc(ROLE[u.role] || u.role) + "</span></td>" +
+          "<td>" + fa(u.grade || "—") + "</td><td>" + when(u.lastAt) + "</td>" +
+          "<td>" + (u.banned ? '<span class="os-chip err">مسدود</span>' : u.verified ? '<span class="os-chip ok">فعال</span>' : '<span class="os-chip warn">تأییدنشده</span>') + "</td>" +
+          '<td><div class="os-t-actions">' +
+          '<button class="os-btn os-btn-sm" data-act="ban" data-id="' + esc(u.id) + '">' + (u.banned ? "رفع مسدودی" : "مسدود") + "</button>" +
+          '<button class="os-btn os-btn-sm os-btn-ghost" data-act="kick" data-id="' + esc(u.id) + '">خروج دستگاه‌ها</button>' +
+          '<select class="os-select" style="width:auto;padding:4px 6px;font-size:11.5px" data-role="' + esc(u.id) + '">' +
+          Object.keys(ROLE).map(function (k) { return '<option value="' + k + '"' + (u.role === k ? " selected" : "") + ">" + ROLE[k] + "</option>"; }).join("") +
+          "</select></div></td></tr>";
+      }).join("") || '<tr><td colspan="6"><div class="os-empty"><b>کاربری پیدا نشد</b></div></td></tr>';
+    });
+  }
+  $("#csReload").onclick = loadUsers;
+  $("#csQ").oninput = function () { clearTimeout(window.__qt); window.__qt = setTimeout(loadUsers, 300); };
+  $("#csRole").onchange = loadUsers;
+  $("#csUsers").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
+    var real = act === "ban" ? (b.textContent.indexOf("رفع") > -1 ? "unban" : "ban") : act;
+    if (real === "kick" && !confirm("همهٔ نشست‌های این کاربر بسته شود؟")) return;
+    api("/api/console/users", { method: "POST", body: JSON.stringify({ id: id, action: real }) }).then(function (j) {
+      toast(j && j.ok ? "انجام شد" : ((j && j.error) || "خطا"), j && j.ok ? "ok" : "err");
+      loadUsers();
+    });
+  });
+  $("#csUsers").addEventListener("change", function (e) {
+    var s = e.target.closest("select[data-role]");
+    if (!s) return;
+    api("/api/console/users", { method: "POST", body: JSON.stringify({ id: s.getAttribute("data-role"), action: "role", role: s.value }) })
+      .then(function (j) { toast(j && j.ok ? "نقش تغییر کرد" : ((j && j.error) || "خطا"), j && j.ok ? "ok" : "err"); loadUsers(); });
+  });
+
+  /* ---------- اعلان ---------- */
+  function niceLevel(l) { return l === "ok" ? "✓" : l === "warn" ? "!" : l === "danger" ? "×" : "i"; }
+  function loadNotesAdmin() {
+    api("/api/notify").then(function (j) {
+      var host = $("#nList");
+      var items = (j && j.items) || [];
+      host.innerHTML = items.length ? items.map(function (n) {
+        return '<div class="os-note lvl-' + esc(n.level) + '"><span class="os-note-ic">' + niceLevel(n.level) + "</span><div style=\"flex:1\">" +
+          "<b>" + esc(n.title) + " " + (n.pin ? "📌" : "") + "</b>" + (n.body ? "<p>" + esc(n.body) + "</p>" : "") +
+          '<time>' + when(n.t) + " · " + esc(n.byName || "") + "</time></div>" +
+          '<button class="os-btn os-btn-sm os-btn-ghost" data-ndel="' + esc(n.id) + '">حذف</button></div>';
+      }).join("") : '<div class="os-empty"><b>اعلانی نیست</b>اولین اعلان را از فرم کنار بفرست.</div>';
+    });
+  }
+  $("#nReload").onclick = loadNotesAdmin;
+  $("#nList").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-ndel]");
+    if (!b) return;
+    api("/api/notify/" + encodeURIComponent(b.getAttribute("data-ndel")), { method: "DELETE" }).then(function (j) {
+      toast(j && j.ok ? "حذف شد" : "خطا", j && j.ok ? "ok" : "err"); loadNotesAdmin();
+    });
+  });
+  $("#nSend").onclick = function () {
+    var payload = {
+      title: $("#nTitle").value, body: $("#nBody").value,
+      level: $("#nLevel").value, audience: $("#nAud").value, pin: $("#nPin").checked
+    };
+    if (!payload.title.trim()) { toast("عنوان لازم است", "warn"); return; }
+    this.disabled = true;
+    var btn = this;
+    api("/api/notify", { method: "POST", body: JSON.stringify(payload) }).then(function (j) {
+      btn.disabled = false;
+      if (j && j.ok) {
+        toast("اعلان منتشر شد", "ok");
+        $("#nTitle").value = ""; $("#nBody").value = ""; $("#nPin").checked = false;
+        loadNotesAdmin();
+      } else toast((j && j.error) || "ارسال نشد", "err");
+    }).catch(function () { btn.disabled = false; toast("ارسال نشد", "err"); });
+  };
+
+  /* ---------- پرچم ---------- */
+  function paintFlags(f) {
+    var host = $("#fList");
+    if (!host) return;
+    host.innerHTML = FLAGS.map(function (x) {
+      var on = f[x[0]] !== false;
+      if (x[0] === "maintenance") on = !!f.maintenance;
+      return '<div class="cs-flag"><label for="fl-' + x[0] + '"><input type="checkbox" id="fl-' + x[0] + '" data-fl="' + x[0] + '"' + (on ? " checked" : "") + ">" +
+        "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></label></div>";
+    }).join("");
+    var n = $("#fNotice");
+    if (n) n.value = f.notice || "";
+  }
+  $("#fSave").onclick = function () {
+    var out = { notice: $("#fNotice").value };
+    D.querySelectorAll("#fList input[data-fl]").forEach(function (i) { out[i.getAttribute("data-fl")] = i.checked; });
+    api("/api/os/flags", { method: "POST", body: JSON.stringify(out) }).then(function (j) {
+      toast(j && j.ok ? "پرچم‌ها ذخیره شد" : ((j && j.error) || "خطا"), j && j.ok ? "ok" : "err");
+    });
+  };
+
+  /* ---------- رخداد/خطا ---------- */
+  function loadAudit() {
+    api("/api/console/audit").then(function (j) {
+      var host = $("#aList");
+      var items = (j && j.items) || [];
+      host.innerHTML = items.length ? '<table class="os-table"><thead><tr><th>زمان</th><th>کاربر</th><th>کار</th><th>هدف</th></tr></thead><tbody>' +
+        items.map(function (a) {
+          return "<tr><td>" + when(a.t) + "</td><td>" + esc(a.byName || "—") + "</td><td><code>" + esc(a.action) + "</code></td><td>" + esc(a.target || a.meta || "") + "</td></tr>";
+        }).join("") + "</tbody></table>" : '<div class="os-empty"><b>رخدادی ثبت نشده</b>هر تغییر مدیریتی همین‌جا ثبت می‌شود.</div>';
+    }).catch(function () { });
+  }
+  $("#aReload").onclick = loadAudit;
+  function loadErrors() {
+    api("/api/os/errors").then(function (j) {
+      var host = $("#eList");
+      var items = (j && j.items) || [];
+      host.innerHTML = items.length ? items.map(function (e) {
+        return '<div class="os-note lvl-warn"><span class="os-note-ic">!</span><div><b>' + esc(e.msg) + "</b>" +
+          "<p>" + esc(e.url || "") + (e.line ? " · خط " + fa(e.line) : "") + "</p><time>" + when(e.t) + "</time></div></div>";
+      }).join("") : '<div class="os-empty"><b>خطایی گزارش نشده</b>این خوب است.</div>';
+    }).catch(function () {
+      $("#eList").innerHTML = '<div class="os-empty"><b>فقط مالک سایت</b>این بخش برای حساب مالک باز است.</div>';
+    });
+  }
+
+  /* ---------- خروجی ---------- */
+  $("#xDownload").onclick = function () {
+    api("/api/console/export").then(function (j) {
+      if (!j || !j.ok) { toast((j && j.error) || "خروجی ساخته نشد", "err"); return; }
+      var blob = new Blob([JSON.stringify(j, null, 2)], { type: "application/json" });
+      var a = D.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rahnama-export-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      txt("xOut", "خروجی ساخته شد: " + fa(j.stats ? j.stats.users : 0) + " کاربر");
+      toast("خروجی آماده شد", "ok");
+    });
+  };
+
+  /* ---------- ادمین‌ها و تگ ---------- */
+  var ROLES = [["student", "دانش‌آموز"], ["teacher", "دبیر"], ["deputy", "ناظم"], ["mobasser", "مبصر"], ["admin", "مدیر"]];
+  var TAGS = ["ادمین محتوا", "ادمین آزمون", "ادمین گزارش", "ادمین پشتیبانی", "ناظم سایت"];
+
+  function roleOptions(cur) {
+    return ROLES.map(function (r) {
+      return '<option value="' + r[0] + '"' + (r[0] === cur ? " selected" : "") + ">" + r[1] + "</option>";
+    }).join("");
+  }
+  function tagOptions(cur) {
+    var o = '<option value="">بدون تگ</option>';
+    TAGS.concat(cur ? [cur] : []).filter(function (t, i, a) { return a.indexOf(t) === i; })
+      .forEach(function (t) { o += '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + esc(t) + "</option>"; });
+    return o;
+  }
+
+  function applyAdmin(id, role, tag, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "…"; }
+    api("/api/console/admins", { method: "POST", body: JSON.stringify({ id: id, role: role, tag: tag }) })
+      .then(function (j) {
+        if (!j || j.error) { toast((j && j.error) || "ثبت نشد", "err"); if (btn) { btn.disabled = false; btn.textContent = "ثبت"; } return; }
+        toast("نقش و تگ ثبت شد", "ok");
+        loadAdmins();
+        var fl = D.getElementById("admFindList"); if (fl) fl.innerHTML = "";
+      });
+  }
+
+  function loadAdmins() {
+    var tb = D.getElementById("admList");
+    if (!tb) return;
+    api("/api/console/admins").then(function (j) {
+      if (!j || j.error) {
+        tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">' + esc((j && j.error) || "دسترسی ندارید") + "</td></tr>";
+        return;
+      }
+      var rows = j.staff || [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">هنوز ادمینی تعیین نشده است.</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.map(function (u) {
+        return "<tr><td>" + esc(u.name) + "<br><span style=\"font-size:11px;color:var(--muted)\">" + esc(u.email) + "</span></td>" +
+          '<td><select class="os-select" data-r="' + esc(u.id) + '" style="width:auto">' + roleOptions(u.role) + "</select></td>" +
+          '<td><select class="os-select" data-t="' + esc(u.id) + '" style="width:auto">' + tagOptions(u.tag) + "</select></td>" +
+          '<td><button class="os-btn os-btn-sm" data-save="' + esc(u.id) + '">ثبت</button></td></tr>';
+      }).join("");
+      tb.querySelectorAll("[data-save]").forEach(function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-save");
+          var r = tb.querySelector('[data-r="' + id + '"]');
+          var t = tb.querySelector('[data-t="' + id + '"]');
+          applyAdmin(id, r ? r.value : undefined, t ? t.value : undefined, b);
+        };
+      });
+    });
+  }
+  var admReload = D.getElementById("admReload");
+  if (admReload) admReload.onclick = loadAdmins;
+
+  var admFind = D.getElementById("admFind");
+  if (admFind) admFind.onclick = function () {
+    var qv = (D.getElementById("admQ").value || "").trim();
+    api("/api/console/users?q=" + encodeURIComponent(qv)).then(function (j) {
+      var host = D.getElementById("admFindList");
+      var list = (j && j.users) || [];
+      list = list.filter(function (u) { return u.role !== "owner"; }).slice(0, 8);
+      if (!list.length) { host.innerHTML = '<div style="font-size:12px;color:var(--muted)">کاربری با این مشخصات پیدا نشد.</div>'; return; }
+      host.innerHTML = list.map(function (u) {
+        return '<div class="os-row" style="justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px">' +
+          '<div style="font-size:12.5px"><b>' + esc(u.name) + "</b><br><span style=\"color:var(--muted);font-size:11px\">" + esc(u.email) + "</span></div>" +
+          '<div class="os-row" style="gap:6px">' +
+          '<select class="os-select" id="fr-' + esc(u.id) + '" style="width:auto">' + roleOptions(u.role === "student" ? "admin" : u.role) + "</select>" +
+          '<select class="os-select" id="ft-' + esc(u.id) + '" style="width:auto">' + tagOptions(u.adminTag || "") + "</select>" +
+          '<button class="os-btn os-btn-sm os-btn-primary" data-apply="' + esc(u.id) + '">ثبت</button></div></div>';
+      }).join("");
+      host.querySelectorAll("[data-apply]").forEach(function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-apply");
+          var r = D.getElementById("fr-" + id), t = D.getElementById("ft-" + id);
+          applyAdmin(id, r ? r.value : undefined, t ? t.value : undefined, b);
+        };
+      });
+    });
+  };
+
+  /* ---------- تب‌ها ---------- */
+  D.querySelector(".cs-tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tab]");
+    if (!b) return;
+    TAB = b.getAttribute("data-tab");
+    D.querySelectorAll(".cs-tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+    D.querySelectorAll(".cs-pane").forEach(function (p) { p.classList.toggle("on", p.id === "pane-" + TAB); });
+    if (TAB === "audit") loadAudit();
+    if (TAB === "admins") loadAdmins();
+    if (TAB === "errors") loadErrors();
+    if (TAB === "notify") loadNotesAdmin();
+  });
+
+  stats();
+})();
+</script>
+</body>
+</html>
+

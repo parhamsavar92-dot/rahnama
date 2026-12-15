@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل آزمون‌های مدرسه | رهنما</title>
+<meta name="description" content="پنل آزمون‌های مدرسه: فهرست آزمون‌ها با عنوان، توضیح، زمان شروع و پایان و وضعیت هر آزمون.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<style>
+  .px { max-width: 1040px; margin: 0 auto; padding: 18px 16px 60px; }
+  .px h1 { font-size: 1.3rem; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  .px .sub { color: var(--muted, var(--muted)); font-size: .84rem; margin: 0 0 16px; }
+  .px-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 16px; }
+  .px-stat { background: var(--surface, #fff); border: 1px solid var(--border-strong, var(--border-strong)); border-radius: 14px; padding: 12px 14px; }
+  .px-stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .px-stat span { color: var(--muted, var(--muted)); font-size: .76rem; }
+  .px-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .px-chip { border: 1px solid var(--border-strong, var(--border-strong)); background: var(--surface, #fff); color: var(--text, #111);
+    border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .8rem; cursor: pointer; }
+  .px-chip[aria-pressed="true"] { background:var(--accent); color: #fff; border-color: #111827; }
+  .px-search { flex: 1; min-width: 160px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border-strong, var(--border-strong));
+    background: var(--surface, #fff); color: var(--text, #111); font: inherit; font-size: .85rem; }
+  .px-card { background: var(--surface, #fff); border: 1px solid var(--border-strong, var(--border-strong)); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .px-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+  .px-row h3 { font-size: 1rem; margin: 0 0 4px; }
+  .px-row p { margin: 0; font-size: .82rem; color: var(--muted, var(--muted)); }
+  .px-badge { font-size: .7rem; padding: 4px 9px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+  .px-open { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
+  .px-soon { color: #92400e; background:var(--surface)beb; border-color: #fde68a; }
+  .px-closed { color: #374151; background: #f3f4f6; border-color: var(--border-strong); }
+  .px-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .78rem; color: var(--muted, var(--muted)); }
+  .px-meta b { color: var(--text, #111); font-weight: 600; }
+  .px-act { margin-inline-start: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .px-btn { padding: 8px 13px; border-radius: 11px; border: 0; background:var(--accent); color: #fff; font: inherit; font-size: .8rem; cursor: pointer; text-decoration: none; }
+  .px-btn.ghost { background: transparent; color: var(--text, #111); border: 1px solid var(--border-strong, var(--border-strong)); }
+  .px-empty { color: var(--muted, var(--muted)); font-size: .85rem; }
+</style>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body>
+<div class="px">
+  <h1>📚 پنل آزمون‌های مدرسه</h1>
+  <p class="sub">فهرست آزمون‌ها با عنوان، توضیح و زمان. برای دیدن برگه و فرستادن پاسخنامه، وارد صفحهٔ آزمون شو.</p>
+
+  <div class="px-stats">
+    <div class="px-stat"><b id="stAll">—</b><span>همهٔ آزمون‌ها</span></div>
+    <div class="px-stat"><b id="stOpen">—</b><span>باز برای پاسخ</span></div>
+    <div class="px-stat"><b id="stSoon">—</b><span>شروع‌نشده</span></div>
+    <div class="px-stat"><b id="stDone">—</b><span>پاسخ فرستاده‌شده توسط من</span></div>
+  </div>
+
+  <div class="px-bar">
+    <button class="px-chip" data-f="all" aria-pressed="true">همه</button>
+    <button class="px-chip" data-f="open" aria-pressed="false">باز</button>
+    <button class="px-chip" data-f="upcoming" aria-pressed="false">شروع‌نشده</button>
+    <button class="px-chip" data-f="closed" aria-pressed="false">پایان‌یافته</button>
+    <input class="px-search" id="pxQ" placeholder="جست‌وجو در عنوان یا توضیح…">
+    <button class="px-chip" id="pxReload">تازه‌سازی</button>
+  </div>
+
+  <div id="pxList"><p class="px-empty">در حال بارگذاری…</p></div>
+</div>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var NF = "۰۱۲۳۴۵۶۷۸۹";
+  var fa = function (n) { return String(n == null ? "" : n).replace(/\d/g, function (d) { return NF[+d]; }); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); };
+  var S = { exams: [], filter: "all", q: "", canManage: false };
+
+  function fmt(ts) {
+    if (!ts) return "—";
+    try {
+      return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(ts));
+    } catch (e) { return new Date(ts).toLocaleString(); }
+  }
+  function countdown(ex) {
+    var n = Date.now(), left;
+    if (ex.status === "upcoming") left = ex.startAt - n;
+    else if (ex.status === "open") left = ex.endAt - n;
+    else return "پایان یافته";
+    var d = Math.floor(left / 86400000), h = Math.floor(left % 86400000 / 3600000), m = Math.floor(left % 3600000 / 60000);
+    var txt = (d ? fa(d) + " روز و " : "") + fa(h) + " ساعت و " + fa(m) + " دقیقه";
+    return ex.status === "upcoming" ? "شروع تا " + txt : "مهلت باقی‌مانده " + txt;
+  }
+  function badge(ex) {
+    if (ex.status === "open") return '<span class="px-badge px-open">باز</span>';
+    if (ex.status === "upcoming") return '<span class="px-badge px-soon">شروع‌نشده</span>';
+    return '<span class="px-badge px-closed">پایان</span>';
+  }
+  function card(ex) {
+    var html = '<div class="px-card"><div class="px-row">' +
+      '<div style="flex:1;min-width:200px">' +
+      '<h3>' + esc(ex.title) + " " + badge(ex) + "</h3>" +
+      '<p>' + (ex.desc ? esc(ex.desc) : "بدون توضیح") + "</p>" +
+      '<div class="px-meta"><span>شروع: <b>' + fmt(ex.startAt) + "</b></span><span>پایان: <b>" + fmt(ex.endAt) + "</b></span>" +
+      "<span>" + esc(countdown(ex)) + "</span>" +
+      (ex.subCount ? "<span>پاسخنامه‌ها: <b>" + fa(ex.subCount) + "</b></span>" : "") + "</div></div>" +
+      '<div class="px-act">' +
+      (ex.status === "open" ? '<a class="px-btn" href="school-exams.html#' + esc(ex.id) + '">' + (ex.mine ? "اصلاح پاسخنامه" : "دیدن آزمون و پاسخ") + "</a>" :
+        (ex.status === "upcoming" ? '<a class="px-btn ghost" href="school-exams.html#' + esc(ex.id) + '">پیش‌نمایش</a>' : "")) +
+      (S.canManage ? '<a class="px-btn ghost" href="admin.html#school">مدیریت</a>' : "") +
+      "</div></div></div>";
+    return html;
+  }
+  function render() {
+    var list = S.exams.filter(function (x) {
+      if (S.filter !== "all" && x.status !== S.filter) return false;
+      if (!S.q) return true;
+      var hay = (x.title + " " + (x.desc || "")).toLowerCase();
+      return hay.indexOf(S.q.toLowerCase()) > -1;
+    });
+    $("#pxList").innerHTML = list.length ? list.map(card).join("") :
+      '<p class="px-empty">آزمونی با این فیلتر پیدا نشد.</p>';
+    $("#stAll").textContent = fa(S.exams.length);
+    $("#stOpen").textContent = fa(S.exams.filter(function (x) { return x.status === "open"; }).length);
+    $("#stSoon").textContent = fa(S.exams.filter(function (x) { return x.status === "upcoming"; }).length);
+    $("#stDone").textContent = fa(S.exams.filter(function (x) { return !!x.mine; }).length);
+  }
+
+  function load() {
+    fetch("/api/school/exams", { credentials: "same-origin" }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; });
+    }).then(function (j) {
+      S.exams = j.exams || []; S.canManage = !!j.canManage; render();
+    }).catch(function (e) {
+      $("#pxList").innerHTML = '<p class="px-empty">' + esc(e.message) + "</p>";
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var f = e.target.getAttribute && e.target.getAttribute("data-f");
+    if (f) {
+      S.filter = f;
+      Array.prototype.forEach.call(document.querySelectorAll(".px-chip[data-f]"), function (b) {
+        b.setAttribute("aria-pressed", b === e.target ? "true" : "false");
+      });
+      render();
+    }
+    if (e.target.id === "pxReload") load();
+  });
+  $("#pxQ").addEventListener("input", function () { S.q = this.value.trim(); render(); });
+
+  load();
+  /* آزمون تازه/تمدیدشده از کانال زنده می‌آید؛ این تایمر فقط زمان‌های نسبی
+     («۲ ساعت پیش») را تازه می‌کند. */
+  try { if (window.HK && window.HK.live) window.HK.live.on("school", load); } catch (e) { }
+  setInterval(function () { if (S.exams.length) render(); }, 60000);
+})();
+</script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>

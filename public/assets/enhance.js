@@ -46,8 +46,20 @@
      باز می‌کنید درست کار کنند. خروجی یک نشانی کامل است که هم برای fetch
      و هم برای href/src معتبر است. */
   var SELF_SRC = (document.currentScript && document.currentScript.src) ||
-    (function () { var t = document.querySelector('script[src*="enhance.js"]'); return t ? t.src : ""; })();
-  var ROOT = SELF_SRC ? SELF_SRC.replace(/assets\/enhance\.js.*$/, "") : location.href.replace(/[^\/]*$/, "");
+    (function () {
+      var t = document.querySelector('script[src*="enhance.js"], script[src*="bundle.js"]');
+      return t ? t.src : "";
+    })();
+  /* ریشهٔ سایت = پوشهٔ همین اسکریپت منهای پوشهٔ assets.
+     به نام فایل تکیه نمی‌کنیم تا با ادغام اسکریپت‌ها در bundle.js هم درست بماند. */
+  function rootOf(src) {
+    try {
+      var u = new URL(src, location.href);
+      u.search = ""; u.hash = "";
+      return u.href.replace(/[^\/]*$/, "").replace(/assets\/$/, "");
+    } catch (e) { return ""; }
+  }
+  var ROOT = SELF_SRC ? rootOf(SELF_SRC) : location.href.replace(/[^\/]*$/, "");
   function url(p) {
     var s = String(p == null ? "" : p).replace(/^\/+/, "");
     try { return new URL(s, ROOT).href; } catch (e) { return s; }

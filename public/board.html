@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تختهٔ اشتراکی کلاس مجازی | رهنما</title>
+<meta name="description" content="تختهٔ اشتراکی هم‌زمان رهنما: نوشتن، یادداشت، متن، استیکر و عکس — همه هم‌زمان برای همهٔ اعضای کلاس، با ویرایش و پاک‌کردن هرچه خودت گذاشته‌ای.">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/board.css?v=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-base="" data-grade="8" class="bd-body">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-text">رهنما<small>دورهٔ اول متوسطه · کلاس مجازی</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a class="r15-ai-link" href="ai-studio.html">لنسیج ای ای</a>
+      <a href="class.html">کلاس مجازی</a>
+      <a href="board.html">تختهٔ اشتراکی</a>
+      <a href="jozve.html">جزوه‌ها</a>
+      <a href="exam-bank.html">بانک نمونه‌سؤال</a>
+      <a href="library.html">جزوهٔ رهنما</a>
+      <button class="icon-btn" data-dock-saved aria-label="ذخیره‌شده‌ها"></button>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+      <button class="icon-btn" data-nav-toggle aria-label="فهرست"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap bd-main">
+
+  <section class="ow-hero bd-hero">
+    <div class="ow-hero-top">
+      <span class="ow-badge">تختهٔ اشتراکی</span>
+      <span class="ow-badge" id="bdWho">—</span>
+      <span class="ow-badge" id="bdOnline">حاضر: ۱</span>
+      <span class="ow-badge" id="bdState">در حال اتصال…</span>
+    </div>
+    <h1>هرچه این‌جا می‌گذاری، هم‌زمان برای همه دیده می‌شود</h1>
+    <p>
+      بنویس، یادداشت بگذار، متن اضافه کن، استیکر و عکس بچسبان. هر عنصر را فقط صاحبش
+      (یا مدیر) می‌تواند <b>ویرایش و پاک</b> کند. تخته هر ۲ ثانیه خودش را هم‌زمان می‌کند،
+      پس لازم نیست چیزی را نو کنی.
+    </p>
+  </section>
+
+  <div class="ow-msg" id="bdMsg" role="status" aria-live="polite"></div>
+
+  <section class="ow-card" id="bdGate" hidden style="margin-bottom:14px">
+    <p class="ow-note">—</p>
+    <div class="ow-acts"><a class="ow-btn primary" href="profile.html">ورود به حساب</a><a class="ow-btn" href="class.html">بازگشت به کلاس مجازی</a></div>
+  </section>
+
+  <!-- نوار ابزار -->
+  <section class="bd-bar" id="bdBar" aria-label="ابزارهای تخته">
+    <div class="bd-tools" id="bdTools" role="group" aria-label="انتخاب ابزار">
+      <button type="button" class="bd-t" data-t="select" aria-pressed="true">انتخاب<span>جابه‌جایی</span></button>
+      <button type="button" class="bd-t" data-t="pen" aria-pressed="false">قلم<span>نوشتن</span></button>
+      <button type="button" class="bd-t" data-t="note" aria-pressed="false">یادداشت<span>برچسب رنگی</span></button>
+      <button type="button" class="bd-t" data-t="text" aria-pressed="false">متن<span>نوشته</span></button>
+      <button type="button" class="bd-t" data-t="sticker" aria-pressed="false">استیکر<span>برچسب</span></button>
+      <button type="button" class="bd-t" data-t="image" aria-pressed="false">عکس<span>بارگذاری</span></button>
+    </div>
+
+    <div class="bd-opts">
+      <span class="bd-lbl">رنگ</span>
+      <div class="bd-colors" id="bdColors" role="group" aria-label="رنگ"></div>
+      <label class="bd-slider"><span>ضخامت</span><input type="range" id="bdSize" min="1" max="24" value="4"></label>
+      <label class="bd-chk"><input type="checkbox" id="bdGrid" checked> چسبیدن به شبکه</label>
+      <label class="bd-chk"><input type="checkbox" id="bdGlow" checked> قلم نورانی</label>
+    </div>
+
+    <div class="bd-magic">
+      <button type="button" class="ow-btn sm primary" id="bdConfetti">🎉 جادو</button>
+      <label class="ow-btn sm" style="cursor:pointer">📷 افزودن عکس<input type="file" id="bdFile" accept="image/*" style="display:none"></label>
+      <button type="button" class="ow-btn sm" id="bdUndo">↶ واگرد</button>
+      <button type="button" class="ow-btn sm" id="bdExport">⤓ خروجی JSON</button>
+      <button type="button" class="ow-btn sm" id="bdPrint">🖨 چاپ</button>
+      <button type="button" class="ow-btn sm danger" id="bdClear" hidden>پاک‌کردن کل تخته</button>
+    </div>
+  </section>
+
+  <!-- پالت استیکر -->
+  <section class="bd-palette" id="bdPalette" hidden aria-label="انتخاب استیکر"></section>
+
+  <!-- نوار کار روی عنصر انتخاب‌شده -->
+  <section class="bd-selbar" id="bdSelBar" hidden aria-label="کارهای عنصر">
+    <span class="bd-lbl" id="bdSelInfo">—</span>
+    <button type="button" class="ow-btn sm" data-sel="edit">ویرایش متن</button>
+    <button type="button" class="ow-btn sm" data-sel="big">بزرگ‌تر</button>
+    <button type="button" class="ow-btn sm" data-sel="small">کوچک‌تر</button>
+    <button type="button" class="ow-btn sm" data-sel="rot">چرخش</button>
+    <button type="button" class="ow-btn sm" data-sel="front">بیاور جلو</button>
+    <button type="button" class="ow-btn sm danger" data-sel="del">حذف</button>
+  </section>
+
+  <!-- تخته -->
+  <div class="bd-wrap" id="bdWrap">
+    <div class="bd-stage" id="bdStage">
+      <svg class="bd-lines" id="bdLines" aria-hidden="true"></svg>
+      <div class="bd-items" id="bdItems"></div>
+      <div class="bd-cursors" id="bdCursors" aria-hidden="true"></div>
+      <div class="bd-cf" id="bdConfettiLayer" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <p class="bd-hint">
+    میان‌بُرها: <b>Delete</b> پاک‌کردن عنصر انتخاب‌شده · <b>Ctrl+Z</b> واگرد · <b>Esc</b> لغو انتخاب ·
+    دوبار کلیک روی یادداشت یا متن = ویرایش · کلیدهای جهت‌دار جابه‌جایی دقیق.
+  </p>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap sh-foot-wrap">
+    <div class="sh-foot-cols">
+      <div><h4>کلاس</h4><ul><li><a href="class.html">کلاس مجازی</a></li><li><a href="board.html">تختهٔ اشتراکی</a></li><li><a href="class-support.html">پشتیبانی کلاس</a></li><li><a href="community.html">انجمن</a></li></ul></div>
+      <div><h4>درس‌خوانی</h4><ul><li><a href="jozve.html">جزوه‌ها</a></li><li><a href="library.html">جزوهٔ رهنما</a></li><li><a href="exam-bank.html">بانک نمونه‌سؤال</a></li><li><a href="flashcards.html">فلش‌کارت</a></li></ul></div>
+      <div><h4>ابزارها</h4><ul><li><a href="toolbox.html">جعبهٔ ابزار</a></li><li><a href="lab-plan.html">تایمر تمرکز</a></li><li><a href="lab-stats.html">داشبورد پیشرفت</a></li><li><a href="ai-studio.html">لنسیج ای ای</a></li></ul></div>
+      <div><h4>رهنما</h4><ul><li><a href="about.html">دربارهٔ ما</a></li><li><a href="faq.html">پرسش‌های پرتکرار</a></li><li><a href="terms.html">قوانین</a></li><li><a href="privacy.html">حریم خصوصی</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>تختهٔ اشتراکی · رهنما</span><span>ساخته‌شده برای مطالعهٔ بهتر</span></div>
+  </div>
+</footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/panel-plus.js?v=42.2" defer></script>
+<script src="assets/board.js?v=1.1" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

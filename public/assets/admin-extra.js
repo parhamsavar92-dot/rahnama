@@ -463,7 +463,7 @@
         api("GET", "/api/admin/stats").then(function (r) {
           var s = r.stats || { users: {}, activity: {} };
           $("#dtInfo").innerHTML = "کاربران: <b>" + fa(s.users.total || 0) + "</b> · کلاس‌ها: <b>" + fa(s.activity.classes || 0) +
-            "</b> · رویدادها: <b>" + fa(s.activity.events || 0) + "</b> · ذخیره‌سازی: <b>Cloudflare D1</b>";
+            "</b> · رویدادها: <b>" + fa(s.activity.events || 0) + "</b> · ذخیره‌سازی: <b>پایگاه‌دادهٔ سایت</b>";
         }).catch(function (e) { toast(e.message); });
         return;
       }
@@ -596,7 +596,9 @@
     });
 
     loadWall();
-    setInterval(function () { if (!D.hidden) loadWall(); }, 15000);
+    /* دیوار مدیریت با رویداد زنده تازه می‌شود. */
+    if (W.HK && W.HK.live) W.HK.live.on("feed", loadWall).on("admin", loadWall);
+    setInterval(function () { if (!D.hidden) loadWall(); }, 60000);
   }
 
   function boot() {

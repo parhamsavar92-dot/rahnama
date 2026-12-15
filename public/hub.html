@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مرکز فرمان | رهنما ۷</title>
+<meta name="description" content="یک صفحه برای همه‌چیز: وضعیت امروز، برنامهٔ مطالعه، اعلان‌ها، میان‌بر پنل‌ها و سلامت سایت رهنما.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/print.css?v=22.2" media="print">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<link rel="stylesheet" href="assets/theme-dark.css?v=2">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<style>
+  body[data-page="hub"]{background:var(--bg)}
+  .hub-hero{padding:26px 0 10px}
+  .hub-hero h1{margin:6px 0 6px;font-size:clamp(24px,4vw,34px)}
+  .hub-hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.9}
+  .hub-act{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .hub-act a{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:1px solid var(--border);
+    background:var(--surface);text-decoration:none;color:var(--text);transition:transform .12s ease,box-shadow .12s ease}
+  .hub-act a:hover{transform:translateY(-2px);box-shadow:var(--os-shadow-sm)}
+  .hub-act b{font-size:13px}
+  .hub-act span{font-size:11.5px;color:var(--muted);line-height:1.7}
+  .hub-act i{font-style:normal;font-size:19px;line-height:1}
+  .hub-plan{display:grid;gap:8px}
+  .hub-plan .it{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:11px;background:var(--surface-2);font-size:13px}
+  .hub-plan .it b{font-weight:700}
+  .hub-plan .it small{color:var(--muted);display:block;margin-top:2px}
+  .hub-spark{display:flex;align-items:flex-end;gap:4px;height:56px}
+  .hub-spark i{flex:1;background:linear-gradient(180deg,var(--brand),rgba(109,94,252,.25));border-radius:4px 4px 0 0;min-height:3px}
+</style>
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+<link rel="stylesheet" href="assets/modern-ux.css">
+</head>
+<body data-page="hub" data-grade="8">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-text">رهنما<small>مرکز فرمان</small></span></a>
+    <nav class="header-nav">
+      <a href="index.html">خانه</a>
+      <a href="hub.html" class="active">مرکز فرمان</a>
+      <a href="dashboard.html">داشبورد</a>
+      <a href="panel.html">پنل من</a>
+      <a href="profile.html">حساب من</a>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hub-hero">
+    <div class="os-wrap">
+      <div class="os-spread">
+        <div>
+          <span class="eyebrow">رهنما ۷ · یک صفحه برای همه‌چیز</span>
+          <h1>سلام <span id="hubName">دانش‌آموز</span> 👋</h1>
+          <p id="hubLine">در حال خواندن وضعیت امروزت هستم…</p>
+        </div>
+        <div class="os-stack" style="justify-items:end">
+          <button class="os-status" data-os-status data-s="unknown" type="button"><i class="dot"></i><span>در حال بررسی…</span></button>
+          <a class="os-btn os-btn-sm os-btn-ghost" href="server-status.html">جزئیات اتصال</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="os-wrap" style="padding-bottom:8px">
+    <div class="os-grid">
+      <div class="os-card os-glow"><div class="os-kpi"><i>🔥</i><b id="kStreak">۰</b><span>روز پیوستهٔ مطالعه</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>📖</i><b id="kLessons">۰</b><span>درس خوانده‌شده</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>⏱</i><b id="kMinutes">۰</b><span>دقیقه در ۷ روز گذشته</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>🎯</i><b id="kScore">—</b><span>میانگین آزمون‌ها</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>👥</i><b id="kOnline">۰</b><span>نفر آنلاین در سایت</span></div></div>
+      <div class="os-card"><div class="os-kpi"><i>🔔</i><b id="kUnread">۰</b><span>اعلان خوانده‌نشده</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:14px">
+    <div class="os-wrap os-grid-2">
+      <div class="os-card">
+        <div class="os-card-head"><h3>برنامهٔ امروز</h3><a class="os-btn os-btn-sm os-btn-ghost" href="lab-plan.html">ویرایش برنامه</a></div>
+        <div class="hub-plan" id="hubPlan"><div class="os-skel" style="width:80%"></div><div class="os-skel" style="width:60%"></div></div>
+        <div class="os-mt" id="hubSuggest"></div>
+      </div>
+      <div class="os-card">
+        <div class="os-card-head"><h3>روند ۷ روز</h3><span class="os-chip info" id="hubTrendChip">—</span></div>
+        <div class="hub-spark" id="hubSpark"></div>
+        <p style="margin-top:8px">هر ستون، دقیقهٔ مطالعهٔ یک روز است. کوتاه‌ترین ستون، روزی است که باید جبرانش کنی.</p>
+        <div class="os-mt os-row">
+          <a class="os-btn os-btn-sm os-btn-soft" href="focus.html">شروع تمرکز</a>
+          <a class="os-btn os-btn-sm os-btn-ghost" href="insight.html">تحلیل کامل</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="os-wrap">
+      <div class="os-card">
+        <div class="os-card-head"><h3>میان‌بر همهٔ پنل‌ها</h3><span class="os-chip">۲۶ مقصد</span></div>
+        <div class="hub-act">
+          <a href="my-grades.html" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.3)"><i>📋</i><b style="color:#10b981">نمرات من</b><span>کارنامه و نتایج آزمون‌های مدرسه</span></a>
+          <a href="panel-admin.html" style="background:rgba(14,165,165,0.08);border-color:rgba(14,165,165,0.3)"><i>🛡</i><b style="color:var(--brand)">میز کار ادمین</b><span>پنل مستقل مدیریت و نظارت</span></a>
+          <a href="dashboard.html"><i>📊</i><b>داشبورد مطالعه</b><span>خلاصهٔ پیشرفت و هدف‌ها</span></a>
+          <a href="insight.html"><i>📈</i><b>تحلیل یادگیری</b><span>قدرت هر درس و نقطهٔ ضعف</span></a>
+          <a href="srs.html"><i>🔁</i><b>مرور فاصله‌دار</b><span>کارت‌هایی که باید امروز ببینی</span></a>
+          <a href="focus.html"><i>⏳</i><b>اتاق تمرکز</b><span>پومودورو و فهرست کار</span></a>
+          <a href="exam.html"><i>📝</i><b>آزمون جامع</b><span>سنجش سریع همهٔ درس‌ها</span></a>
+          <a href="exam-maker.html"><i>🧩</i><b>آزمون‌ساز</b><span>ساخت آزمون دلخواه</span></a>
+          <a href="exam-bank.html"><i>🗂</i><b>بانک سؤال</b><span>هزاران سؤال طبقه‌بندی‌شده</span></a>
+          <a href="flashcards.html"><i>🃏</i><b>فلش‌کارت</b><span>مرور نکته‌ها</span></a>
+          <a href="jozve.html"><i>📚</i><b>جزوه‌ها</b><span>درس‌نامهٔ سه پایه</span></a>
+          <a href="jozve-share.html"><i>🤝</i><b>جزوهٔ همکلاسی‌ها</b><span>اشتراک و امتیاز</span></a>
+          <a href="library.html"><i>🏛</i><b>کتابخانه</b><span>منابع و فایل‌ها</span></a>
+          <a href="class.html"><i>🎥</i><b>کلاس مجازی</b><span>کلاس، تخته، حضور</span></a>
+          <a href="messenger.html"><i>💬</i><b>پیام‌رسان</b><span>گفت‌وگو با کلاس</span></a>
+          <a href="board.html"><i>🖌</i><b>تختهٔ اشتراکی</b><span>کار گروهی زنده</span></a>
+          <a href="community.html"><i>🎈</i><b>زنگ تفریح</b><span>فید و مطالب تازه</span></a>
+          <a href="study-tools.html"><i>🧰</i><b>ابزارهای مطالعه</b><span>۲۴ ابزار در یک صفحه</span></a>
+          <a href="toolbox.html"><i>🛠</i><b>جعبهٔ ابزار</b><span>ماشین‌حساب، تبدیل، تایمر</span></a>
+          <a href="pdf-tools.html"><i>📄</i><b>ابزار PDF</b><span>ادغام، تقسیم، متن</span></a>
+          <a href="report.html"><i>🧾</i><b>کارنامه</b><span>نتیجه و روند نمره‌ها</span></a>
+          <a href="top-students.html"><i>🏆</i><b>درس‌خوان‌ها</b><span>جدول رتبه‌بندی</span></a>
+          <a href="profile.html"><i>👤</i><b>حساب من</b><span>پروفایل و امنیت</span></a>
+          <a href="options.html"><i>⚙️</i><b>تنظیمات</b><span>ظاهر، اعلان، داده</span></a>
+          <a href="console.html"><i>🧭</i><b>کنسول مدیریت</b><span>کاربران، اعلان، آمار</span></a>
+          <a href="class-support.html"><i>🎧</i><b>پشتیبانی</b><span>گفت‌وگوی زنده</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="os-wrap os-grid-2">
+      <div class="os-card">
+        <div class="os-card-head"><h3>اعلان‌های سایت</h3><button class="os-btn os-btn-sm os-btn-ghost" id="hubNotesAll">همه</button></div>
+        <div id="hubNotes"><div class="os-empty"><b>در حال بارگذاری…</b></div></div>
+      </div>
+      <div class="os-card">
+        <div class="os-card-head"><h3>سلامت سامانه</h3><span class="os-chip" id="hubHealthChip">—</span></div>
+        <div class="os-stack" id="hubHealth">
+          <div class="os-skel" style="width:70%"></div><div class="os-skel" style="width:50%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap"><div class="footer-bottom">
+  <span>© <span data-year>۱۴۰۴</span> — رهنما · نسخهٔ ۷</span>
+  <a href="index.html">صفحهٔ اصلی</a>
+</div></div></footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = document;
+  function $(s) { return D.querySelector(s); }
+  function fa(n) { return String(n == null ? "" : n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function setText(id, v) { var n = D.getElementById(id); if (n) n.textContent = v; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* ---------- دادهٔ محلی و سرور ---------- */
+  var read = 0, minutes7 = 0, scores = [], log = [], tasks = [], plan = null;
+
+  function scanLocal() {
+    read = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("g8:read:") === 0 && localStorage.getItem(k) === "true") read++;
+      }
+    } catch (e) { }
+    log = ls("g8:studyLog", []) || [];
+    tasks = ls("g8:tasks", []) || [];
+    plan = ls("g8:plan", null);
+    var exams = ls("g8:exams", []) || [];
+    scores = exams.map(function (x) { return +((x && (x.percent != null ? x.percent : x.score)) || 0); }).filter(function (v) { return v > 0; });
+    var now = Date.now(), from = now - 7 * 864e5;
+    minutes7 = 0;
+    log.forEach(function (e) {
+      var t = +(e && (e.t || e.at || e.time)) || 0;
+      if (t >= from) minutes7 += (+(e.min || e.minutes || 0) || 0);
+    });
+    var days = {};
+    log.forEach(function (e) {
+      var t = +(e && (e.t || e.at || e.time)) || 0;
+      if (t < from) return;
+      var d = new Date(t); var key = d.toISOString().slice(0, 10);
+      days[key] = (days[key] || 0) + (+(e.min || e.minutes || 0) || 0);
+    });
+    return days;
+  }
+
+  function streak(days) {
+    var n = 0, d = new Date();
+    for (var i = 0; i < 400; i++) {
+      var key = d.toISOString().slice(0, 10);
+      if ((days[key] || 0) > 0) { n++; d.setDate(d.getDate() - 1); }
+      else if (i === 0) { d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return n;
+  }
+
+  function paintLocal() {
+    var days = scanLocal();
+    setText("kStreak", fa(streak(days)));
+    setText("kLessons", fa(read));
+    setText("kMinutes", fa(Math.round(minutes7)));
+    setText("kScore", scores.length ? fa(Math.round(scores.reduce(function (a, b) { return a + b; }, 0) / scores.length)) + "٪" : "—");
+
+    /* نمودار ۷ روز */
+    var sp = D.getElementById("hubSpark");
+    if (sp) {
+      var arr = [];
+      for (var i = 6; i >= 0; i--) {
+        var d = new Date(); d.setDate(d.getDate() - i);
+        var k = d.toISOString().slice(0, 10);
+        arr.push({ k: k, v: days[k] || 0, lbl: fa(d.toLocaleDateString("fa-IR", { weekday: "short" })) });
+      }
+      var max = Math.max.apply(null, arr.map(function (x) { return x.v; }).concat([20]));
+      sp.innerHTML = arr.map(function (x) {
+        return '<i style="height:' + Math.max(4, Math.round((x.v / max) * 100)) + '%" title="' + esc(x.lbl) + ": " + fa(x.v) + ' دقیقه"></i>';
+      }).join("");
+      var total = arr.reduce(function (a, b) { return a + b.v; }, 0);
+      var chip = D.getElementById("hubTrendChip");
+      if (chip) chip.textContent = total ? fa(Math.round(total)) + " دقیقه در ۷ روز" : "داده‌ای ثبت نشده";
+    }
+
+    /* برنامهٔ امروز */
+    var host = D.getElementById("hubPlan");
+    var items = [];
+    if (plan && Array.isArray(plan.items)) items = plan.items;
+    else if (plan && Array.isArray(plan.days)) items = (plan.days[new Date().getDay()] || []);
+    if (!items.length) items = tasks.filter(function (t) { return t && !t.done; }).slice(0, 5).map(function (t) { return { title: t.title || t.text || "کار", time: t.time || "" }; });
+    if (host) {
+      host.innerHTML = items.length ? items.slice(0, 6).map(function (it, i) {
+        var t = it.title || it.text || it.s || "مطالعه";
+        var tm = it.time || it.at || "";
+        return '<div class="it"><span>' + fa(i + 1) + '.</span><div><b>' + esc(t) + "</b>" + (tm ? "<small>" + esc(tm) + "</small>" : "") + "</div></div>";
+      }).join("") : '<div class="os-empty"><b>برنامه‌ای ثبت نشده</b>از «برنامه‌ریز» یک برنامهٔ هفتگی بساز تا هر روز همین‌جا ببینی.</div>';
+    }
+    var sug = D.getElementById("hubSuggest");
+    if (sug) {
+      var msgs = [];
+      if (!read) msgs.push("امروز هنوز درسی نخوانده‌ای — با یک درس کوتاه شروع کن.");
+      if (minutes7 < 60) msgs.push("در ۷ روز گذشته کمتر از یک ساعت مطالعه ثبت شده؛ روزی ۲۰ دقیقه کافی است تا روند برگردد.");
+      if (scores.length && scores.reduce(function (a, b) { return a + b; }, 0) / scores.length < 60) msgs.push("میانگین آزمون‌ها زیر ۶۰ است؛ یک آزمون کوتاه از درس ضعیف‌تر بگیر.");
+      if (!msgs.length) msgs.push("روند خوب است. امروز یک مرور فاصله‌دار کوتاه، بیشترین بازده را دارد.");
+      sug.innerHTML = '<div class="os-chip info" style="margin-bottom:6px">پیشنهاد امروز</div><p style="font-size:12.5px">' + esc(msgs[0]) + "</p>" +
+        '<div class="os-row os-mt"><a class="os-btn os-btn-sm os-btn-primary" href="srs.html">مرور امروز</a>' +
+        '<a class="os-btn os-btn-sm" href="lab-plan.html">برنامه‌ریز</a></div>';
+    }
+  }
+
+  /* ---------- سرور ---------- */
+  function paintOverview() {
+    var HKOS = window.HKOS;
+    var get = HKOS && HKOS.api ? HKOS.api : function (p, o) { return fetch(p, o || {}).then(function (r) { return r.json(); }); };
+    get("/api/os/overview", { method: "GET" }).then(function (j) {
+      if (!j || !j.ok) throw 0;
+      if (j.me) setText("hubName", j.me.name || "دانش‌آموز");
+      setText("kOnline", fa(j.online || 0));
+      var un = (j.notify && j.notify.unread) || 0;
+      setText("kUnread", fa(un));
+      var line = D.getElementById("hubLine");
+      if (line) {
+        var parts = [];
+        parts.push(j.me ? "حسابت فعال است" : "مهمان هستی؛ برای ذخیرهٔ پیشرفت وارد شو");
+        if (j.jozve && j.jozve.all) parts.push(fa(j.jozve.all) + " جزوهٔ اشتراکی در سایت");
+        parts.push("نسخهٔ " + fa(j.version || "۷"));
+        line.textContent = parts.join(" · ");
+      }
+      /* اعلان‌ها */
+      var host = D.getElementById("hubNotes");
+      var items = (j.notify && j.notify.items) || [];
+      if (host) {
+        host.innerHTML = items.length ? items.slice(0, 4).map(function (n) {
+          return '<div class="os-note lvl-' + esc(n.level) + (n.read ? "" : " unread") + '">' +
+            '<span class="os-note-ic">' + (n.level === "ok" ? "✓" : n.level === "warn" ? "!" : n.level === "danger" ? "×" : "i") + "</span>" +
+            "<div><b>" + esc(n.title) + "</b>" + (n.body ? "<p>" + esc(n.body) + "</p>" : "") + "</div></div>";
+        }).join("") : '<div class="os-empty"><b>اعلان تازه‌ای نیست</b>خبرها و اطلاعیه‌های مدیر اینجا می‌آید.</div>';
+      }
+      /* سلامت */
+      var hc = D.getElementById("hubHealthChip");
+      var hh = D.getElementById("hubHealth");
+      if (hc) { hc.textContent = "سالم"; hc.className = "os-chip ok"; }
+      if (hh) {
+        hh.innerHTML =
+          row("نسخهٔ سرور", fa(j.version || "—")) +
+          row("کاربران ثبت‌شده", fa((j.me ? 1 : 0)) + " · " + (j.online ? fa(j.online) + " آنلاین" : "—")) +
+          row("جزوه‌های همکلاسی", fa((j.jozve && j.jozve.all) || 0)) +
+          row("زمان پاسخ", fa(j.latencyMs || 0) + " میلی‌ثانیه") +
+          '<div class="os-row os-mt"><a class="os-btn os-btn-sm os-btn-ghost" href="server-status.html">گزارش کامل</a>' +
+          '<a class="os-btn os-btn-sm os-btn-ghost" href="console.html">کنسول</a></div>';
+      }
+      function row(a, b) { return '<div class="os-spread" style="font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">' + a + "</span><b>" + b + "</b></div>"; }
+    }).catch(function () {
+      setText("kOnline", "—");
+      var hc = D.getElementById("hubHealthChip");
+      if (hc) { hc.textContent = "محلی"; hc.className = "os-chip warn"; }
+      var hh = D.getElementById("hubHealth");
+      if (hh) hh.innerHTML = '<div class="os-empty"><b>سرور در دسترس نیست</b>سایت با دادهٔ همین مرورگر کار می‌کند. اتصال را در «وضعیت سایت» بررسی کن.</div>';
+      var hn = D.getElementById("hubNotes");
+      if (hn) hn.innerHTML = '<div class="os-empty"><b>اعلان‌ها نیاز به اتصال دارند</b>وقتی سرور برگشت، همین‌جا نمایش داده می‌شوند.</div>';
+    });
+  }
+
+  var all = D.getElementById("hubNotesAll");
+  if (all) all.onclick = function () { if (window.HKOS) window.HKOS.openNotes(); };
+
+  paintLocal();
+  paintOverview();
+  setTimeout(paintLocal, 1500);
+})();
+</script>
+</body>
+</html>
+

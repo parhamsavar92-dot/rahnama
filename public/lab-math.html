@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>جعبهٔ ابزار ریاضی — رهنما | پایهٔ هفتم، هشتم و نهم</title>
+<meta name="description" content="جعبهٔ ابزار ریاضی رهنما: ماشین‌حساب علمی، تبدیل یکاها، حل معادله، نظریهٔ اعداد، هندسه و اندازه، درصد و تناسب و تبدیل مبنا — همه محاسبات داخل مرورگر و بدون ارسال به سرور.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="جعبهٔ ابزار ریاضی — رهنما">
+<meta property="og:description" content="هفت ابزار ریاضی برای پایهٔ هفتم تا نهم: از پارس‌گر عبارت تا تبدیل مبنا — همه آفلاین و بدون ارسال داده.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-base="" data-grade="8">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-text">رهنما<small>دورهٔ اول متوسطه · کلاس مجازی</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a href="jozve.html">جزوه‌ها</a>
+      <a href="library.html">جزوهٔ رهنما</a>
+      <a href="exam-bank.html">بانک نمونه‌سؤال</a>
+      <a href="owner.html">پنل مالک</a>
+      <button class="icon-btn" data-dock-saved aria-label="ذخیره‌شده‌ها"></button>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+      <button class="icon-btn" data-nav-toggle aria-label="فهرست"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="ow-page">
+  <div class="wrap">
+
+    <section class="ow-hero">
+      <div class="ow-hero-top">
+        <span class="ow-badge">جعبهٔ ابزار ریاضی</span>
+        <span class="ow-badge">پایهٔ هفتم تا نهم</span>
+        <span class="ow-badge gold">۱۰۰٪ آفلاین</span>
+      </div>
+      <h1>هفت ابزار ریاضی، همه در مرورگر خودت</h1>
+      <p>
+        هر محاسبه همین‌جا در مرورگر انجام می‌شود؛ هیچ عددی به سرور فرستاده نمی‌شود.
+        ماشین‌حساب از یک پارس‌گر اختصاصی استفاده می‌کند (بدون <code>eval</code>)،
+        و بقیهٔ ابزارها گام‌به‌گام راه‌حل را نشان می‌دهند تا برای امتحان هم تمرین باشد.
+      </p>
+      <div class="ow-kpis" id="lmKpis"></div>
+    </section>
+
+    <div class="ow-tabs" id="lmTabs" role="tablist" aria-label="ابزارهای ریاضی">
+      <button class="ow-tab" data-tab="calc" type="button" role="tab" aria-selected="true">۱ · ماشین‌حساب علمی</button>
+      <button class="ow-tab" data-tab="units" type="button" role="tab" aria-selected="false">۲ · تبدیل یکاها</button>
+      <button class="ow-tab" data-tab="equation" type="button" role="tab" aria-selected="false">۳ · حل معادله</button>
+      <button class="ow-tab" data-tab="numtheory" type="button" role="tab" aria-selected="false">۴ · نظریهٔ اعداد</button>
+      <button class="ow-tab" data-tab="geometry" type="button" role="tab" aria-selected="false">۵ · هندسه و اندازه</button>
+      <button class="ow-tab" data-tab="percent" type="button" role="tab" aria-selected="false">۶ · درصد و تناسب</button>
+      <button class="ow-tab" data-tab="base" type="button" role="tab" aria-selected="false">۷ · تبدیل مبنا</button>
+    </div>
+
+    <!-- ---------- ۱. ماشین‌حساب علمی ---------- -->
+    <div class="ow-pane" data-pane="calc" data-on="1" role="tabpanel" aria-label="ماشین‌حساب علمی">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>ماشین‌حساب علمی</h3>
+          <p class="ow-note">
+            عبارت را بنویس؛ نتیجه هم‌زمان با تایپ محاسبه می‌شود. عملگرها: <b>+ − × ÷ ^ !</b> و پرانتز.
+            توابع: <b>sin cos tan asin acos atan sqrt cbrt ln log abs exp</b>. ثابت‌ها: <b>pi</b> و <b>e</b>.
+            علامت درصد هم پشتیبانی می‌شود (مثلاً <b>۲۵۰×۲۰٪</b>).
+          </p>
+          <label class="ow-f">
+            <span>عبارت ریاضی</span>
+            <input type="text" id="calcExpr" data-num dir="ltr" inputmode="text" autocomplete="off"
+                   spellcheck="false" aria-label="عبارت ریاضی" placeholder="مثال: (2+3)^2 - sqrt(16) + 5!">
+          </label>
+          <div class="ow-row">
+            <label class="ow-f"><span>واحد زاویه</span>
+              <select id="calcAngle" aria-label="واحد زاویه">
+                <option value="deg">درجه</option>
+                <option value="rad">رادیان</option>
+              </select>
+            </label>
+            <div class="ow-f"><span>حافظهٔ ماشین‌حساب</span>
+              <div class="ow-acts" style="margin:0">
+                <button class="ow-btn sm" id="calcMPlus" type="button" aria-label="افزودن نتیجه به حافظه">M+</button>
+                <button class="ow-btn sm" id="calcMR" type="button" aria-label="فراخوانی حافظه">MR</button>
+                <button class="ow-btn sm" id="calcMC" type="button" aria-label="پاک‌کردن حافظه">MC</button>
+              </div>
+            </div>
+          </div>
+          <div class="ow-row">
+            <div class="ow-f"><span>نمونه‌ها</span>
+              <div class="ow-acts" style="margin:0">
+                <button class="ow-btn sm" type="button" data-expr="2+3*4">۲+۳×۴</button>
+                <button class="ow-btn sm" type="button" data-expr="sqrt(144)">√۱۴۴</button>
+                <button class="ow-btn sm" type="button" data-expr="sin(30)">sin(۳۰°)</button>
+                <button class="ow-btn sm" type="button" data-expr="5!">۵!</button>
+                <button class="ow-btn sm" type="button" data-expr="ln(e^2)">ln(e²)</button>
+              </div>
+            </div>
+          </div>
+          <div class="ow-msg info" id="calcOut" role="status" aria-live="polite" style="margin-top:14px"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>تاریخچهٔ پاسخ‌ها</h3>
+          <p class="ow-note">برای استفادهٔ دوباره، روی هر ردیف بزن.</p>
+          <div class="ow-list" id="calcHist" aria-live="polite"></div>
+          <div class="ow-acts" style="margin-top:12px">
+            <button class="ow-btn sm" id="calcHistClear" type="button">پاک‌کردن تاریخچه</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ۲. تبدیل یکاها ---------- -->
+    <div class="ow-pane" data-pane="units" data-on="0" role="tabpanel" aria-label="تبدیل یکاها">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>تبدیل یکاها</h3>
+          <p class="ow-note">هر دو کادر زنده‌اند: در هر کدام بنویسی، آن یکی هم به‌روز می‌شود.</p>
+          <label class="ow-f"><span>دستهٔ یکا</span>
+            <select id="unitCat" aria-label="دستهٔ یکا">
+              <option value="length">طول</option>
+              <option value="mass">جرم</option>
+              <option value="area">مساحت</option>
+              <option value="volume">حجم</option>
+              <option value="time">زمان</option>
+              <option value="temp">دما</option>
+              <option value="data">دادهٔ رایانه‌ای</option>
+            </select>
+          </label>
+          <div class="ow-row">
+            <label class="ow-f"><span>از یکا</span><select id="unitFrom" aria-label="یکای مبدأ"></select></label>
+            <label class="ow-f"><span>به یکا</span><select id="unitTo" aria-label="یکای مقصد"></select></label>
+          </div>
+          <div class="ow-row">
+            <label class="ow-f"><span>مقدار ورودی</span>
+              <input type="text" id="unitA" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار ورودی">
+            </label>
+            <label class="ow-f"><span>مقدار تبدیل‌شده</span>
+              <input type="text" id="unitB" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار تبدیل‌شده">
+            </label>
+          </div>
+          <div class="ow-acts">
+            <button class="ow-btn" id="unitSwap" type="button" aria-label="جابه‌جایی یکاها">جابه‌جایی یکاها</button>
+            <button class="ow-btn" id="unitAll" type="button">نمایش تبدیل به همهٔ یکاها</button>
+          </div>
+        </div>
+        <div class="ow-card">
+          <h3>راه‌حل تبدیل</h3>
+          <div class="ow-prev" id="unitWork" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ۳. حل معادله ---------- -->
+    <div class="ow-pane" data-pane="equation" data-on="0" role="tabpanel" aria-label="حل معادله">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>حل معادله</h3>
+          <label class="ow-f"><span>نوع معادله</span>
+            <select id="eqKind" aria-label="نوع معادله">
+              <option value="linear">درجهٔ یک — ax + b = c</option>
+              <option value="quad">درجهٔ دو — ax² + bx + c = ۰</option>
+              <option value="system">دستگاه دو معادله دو مجهول</option>
+            </select>
+          </label>
+
+          <div id="eqLin" class="ow-row">
+            <label class="ow-f"><span>a</span><input type="text" id="eqLa" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب a"></label>
+            <label class="ow-f"><span>b</span><input type="text" id="eqLb" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب b"></label>
+            <label class="ow-f"><span>c</span><input type="text" id="eqLc" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب c"></label>
+          </div>
+
+          <div id="eqQuad" class="ow-row" hidden>
+            <label class="ow-f"><span>a</span><input type="text" id="eqQa" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب a"></label>
+            <label class="ow-f"><span>b</span><input type="text" id="eqQb" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب b"></label>
+            <label class="ow-f"><span>c</span><input type="text" id="eqQc" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب c"></label>
+          </div>
+
+          <div id="eqSys" hidden>
+            <div class="ow-row">
+              <label class="ow-f"><span>a₁</span><input type="text" id="eqA1" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب a یک"></label>
+              <label class="ow-f"><span>b₁</span><input type="text" id="eqB1" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب b یک"></label>
+              <label class="ow-f"><span>c₁</span><input type="text" id="eqC1" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار c یک"></label>
+            </div>
+            <div class="ow-row">
+              <label class="ow-f"><span>a₂</span><input type="text" id="eqA2" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب a دو"></label>
+              <label class="ow-f"><span>b₂</span><input type="text" id="eqB2" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="ضریب b دو"></label>
+              <label class="ow-f"><span>c₂</span><input type="text" id="eqC2" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار c دو"></label>
+            </div>
+          </div>
+
+          <div class="ow-acts"><button class="ow-btn primary" id="eqGo" type="button">حل کن</button></div>
+        </div>
+        <div class="ow-card">
+          <h3>راه‌حل گام‌به‌گام</h3>
+          <div class="ow-prev" id="eqOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ۴. نظریهٔ اعداد ---------- -->
+    <div class="ow-pane" data-pane="numtheory" data-on="0" role="tabpanel" aria-label="نظریهٔ اعداد">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>نظریهٔ اعداد</h3>
+          <p class="ow-note">اگر عدد دوم را هم بنویسی، ب.م.م و ک.م.م با روش تجزیهٔ اول محاسبه می‌شود.</p>
+          <div class="ow-row">
+            <label class="ow-f"><span>عدد اول (a)</span><input type="text" id="ntA" data-num dir="ltr" inputmode="numeric" autocomplete="off" aria-label="عدد اول"></label>
+            <label class="ow-f"><span>عدد دوم (b) — اختیاری</span><input type="text" id="ntB" data-num dir="ltr" inputmode="numeric" autocomplete="off" aria-label="عدد دوم"></label>
+          </div>
+          <div class="ow-acts">
+            <button class="ow-btn primary" id="ntGo" type="button">محاسبه</button>
+            <button class="ow-btn" id="ntPrime" type="button">آیا a اول است؟</button>
+          </div>
+          <div class="ow-msg info" id="ntMsg" role="status" aria-live="polite" style="margin-top:14px"></div>
+        </div>
+        <div class="ow-card">
+          <h3>گام‌ها و نتیجه</h3>
+          <div class="ow-prev" id="ntOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ۵. هندسه و اندازه ---------- -->
+    <div class="ow-pane" data-pane="geometry" data-on="0" role="tabpanel" aria-label="هندسه و اندازه">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>هندسه و اندازه</h3>
+          <label class="ow-f"><span>شکل / موضوع</span><select id="geoShape" aria-label="شکل هندسی"></select></label>
+          <div class="ow-row" id="geoFields"></div>
+          <div class="ow-acts"><button class="ow-btn primary" id="geoGo" type="button">محاسبه</button></div>
+          <p class="ow-note" id="geoHint" style="margin-top:12px"></p>
+        </div>
+        <div class="ow-card">
+          <h3>فرمول با جای‌گذاری عدد</h3>
+          <div class="ow-prev" id="geoOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ۶. درصد و تناسب ---------- -->
+    <div class="ow-pane" data-pane="percent" data-on="0" role="tabpanel" aria-label="درصد و تناسب">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>درصد از یک عدد</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>درصد (p)</span><input type="text" data-p="pofp" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="درصد"></label>
+            <label class="ow-f"><span>عدد (N)</span><input type="text" data-p="pofn" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="عدد"></label>
+          </div>
+          <div class="ow-msg info" data-out="pof" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>تغییر درصدی</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>مقدار قدیم</span><input type="text" data-p="chgo" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار قدیم"></label>
+            <label class="ow-f"><span>مقدار جدید</span><input type="text" data-p="chgn" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار جدید"></label>
+          </div>
+          <div class="ow-msg info" data-out="chg" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>تخفیف</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>قیمت اصلی</span><input type="text" data-p="discv" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="قیمت اصلی"></label>
+            <label class="ow-f"><span>درصد تخفیف</span><input type="text" data-p="discp" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="درصد تخفیف"></label>
+          </div>
+          <div class="ow-msg info" data-out="disc" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>سود و زیان</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>قیمت خرید</span><input type="text" data-p="plc" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="قیمت خرید"></label>
+            <label class="ow-f"><span>قیمت فروش</span><input type="text" data-p="pls" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="قیمت فروش"></label>
+          </div>
+          <div class="ow-msg info" data-out="pl" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>سود ساده</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>سرمایه</span><input type="text" data-p="intp" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="سرمایه"></label>
+            <label class="ow-f"><span>نرخ سالانه (٪)</span><input type="text" data-p="intr" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="نرخ سالانه درصد"></label>
+            <label class="ow-f"><span>مدت (سال)</span><input type="text" data-p="intt" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مدت به سال"></label>
+          </div>
+          <div class="ow-msg info" data-out="int" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>ساده‌کردن نسبت</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>جملهٔ اول</span><input type="text" data-p="rata" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="جملهٔ اول"></label>
+            <label class="ow-f"><span>جملهٔ دوم</span><input type="text" data-p="ratb" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="جملهٔ دوم"></label>
+          </div>
+          <div class="ow-msg info" data-out="rat" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>تناسب مستقیم</h3>
+          <div class="ow-row">
+            <label class="ow-f"><span>a</span><input type="text" data-p="proa" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار a"></label>
+            <label class="ow-f"><span>b</span><input type="text" data-p="prob" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار b"></label>
+            <label class="ow-f"><span>c</span><input type="text" data-p="proc" data-num dir="ltr" inputmode="decimal" autocomplete="off" aria-label="مقدار c"></label>
+          </div>
+          <div class="ow-msg info" data-out="pro" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>میانگین و میانه</h3>
+          <label class="ow-f"><span>فهرست عددها (با کاما یا فاصله)</span>
+            <input type="text" data-p="stl" data-num dir="ltr" inputmode="text" autocomplete="off" aria-label="فهرست عددها" placeholder="4, 8, 15, 16, 23, 42">
+          </label>
+          <div class="ow-msg info" data-out="st" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- ۷. تبدیل مبنا ---------- -->
+    <div class="ow-pane" data-pane="base" data-on="0" role="tabpanel" aria-label="تبدیل مبنا">
+      <div class="ow-grid">
+        <div class="ow-card">
+          <h3>تبدیل مبنا</h3>
+          <p class="ow-note">عدد را در مبنای دلخواه بنویس؛ هم گام‌های تقسیم و هم همهٔ مبناهای دیگر را می‌بینی.</p>
+          <div class="ow-row">
+            <label class="ow-f"><span>عدد</span>
+              <input type="text" id="bVal" data-num dir="ltr" inputmode="text" autocomplete="off" spellcheck="false" aria-label="عدد ورودی" placeholder="مثال: 1011">
+            </label>
+            <label class="ow-f"><span>مبنای ورودی</span>
+              <select id="bFrom" aria-label="مبنای ورودی">
+                <option value="10">۱۰ — دهدهی</option>
+                <option value="2">۲ — دودویی</option>
+                <option value="8">۸ — هشت‌دهی</option>
+                <option value="16">۱۶ — شانزده‌دهی</option>
+              </select>
+            </label>
+          </div>
+          <div class="ow-acts"><button class="ow-btn primary" id="bGo" type="button">تبدیل کن</button></div>
+          <div class="ow-msg info" id="bMsg" role="status" aria-live="polite" style="margin-top:14px"></div>
+        </div>
+        <div class="ow-card">
+          <h3>گام‌های تقسیم</h3>
+          <div class="ow-prev" id="bOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap sh-foot-wrap">
+    <div class="sh-foot-cols">
+      <div><h4>درس‌خوانی</h4><ul><li><a href="jozve.html">جزوه‌ها</a></li><li><a href="library.html">جزوهٔ رهنما</a></li><li><a href="exam-bank.html">بانک نمونه‌سؤال</a></li><li><a href="flashcards.html">فلش‌کارت</a></li></ul></div>
+      <div><h4>پنل‌ها</h4><ul><li><a href="panel.html">پنل من</a></li><li><a href="owner.html">پنل مالک</a></li><li><a href="panel-manager.html">پنل مدیر</a></li><li><a href="panel-teacher.html">پنل دبیر</a></li></ul></div>
+      <div><h4>پیگیری</h4><ul><li><a href="report.html">کارنامه</a></li><li><a href="dashboard.html">داشبورد</a></li><li><a href="settings.html">تنظیمات</a></li><li><a href="about.html">دربارهٔ ما</a></li></ul></div>
+      <div><h4>رهنما</h4><ul><li><a href="faq.html">پرسش‌های پرتکرار</a></li><li><a href="terms.html">قوانین</a></li><li><a href="privacy.html">حریم خصوصی</a></li><li><a href="report-abuse.html">گزارش تخلف</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>جعبهٔ ابزار ریاضی</span><span>ساخته‌شده برای مطالعهٔ بهتر</span></div>
+  </div>
+</footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/panel-plus.js?v=42.2" defer></script>
+<script src="assets/lab-math.js?v=1.0" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

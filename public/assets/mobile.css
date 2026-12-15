@@ -1,0 +1,393 @@
+/* ==========================================================================
+   رهنما — لایهٔ موبایل (mobile.css)
+   --------------------------------------------------------------------------
+   قاعدهٔ طلایی این فایل:
+     ۱) هر قاعده داخل «@media screen and (max-width: …)» است — پس چاپ و
+        دسکتاپ هرگز تغییر نمی‌کنند (چاپ در عرض کاغذ ≈ ۷۹۴px اجرا می‌شود و
+        اگر «screen» را نگذاریم، استایل‌های موبایل روی چاپ هم می‌افتند).
+     ۲) هیچ استایل پایه‌ای بازنویسی نمی‌شود؛ فقط اصلاح واکنش‌گرا.
+     ۳) نقاط شکست با سیستم موجود پروژه هم‌راستا است: ۱۰۲۴ / ۸۶۰ / ۷۲۰ / ۶۰۰
+        / ۴۸۰ / ۴۰۰ / ۳۴۰.
+
+   فهرست بخش‌ها:
+     ۱. فاصله‌ها و متغیرهای موبایل      ۷. آزمون و گزینه‌ها
+     ۲. نگهبان سرریز افقی               ۸. داشبورد و نمودارها
+     ۳. سربرگ و منوی موبایل             ۹. پنجره‌ها، کشوها و پوسته‌ها
+     ۴. خوانایی متن و جزوه              ۱۰. نوارهای پایین و ناحیهٔ امن
+     ۵. کارت‌ها و شبکه‌ها                ۱۱. دستگاه لمسی (هدف ۴۴px)
+     ۶. جدول و فرمول                    ۱۲. راست‌به‌چپ و اعداد
+   ========================================================================== */
+
+/* ═════════════════════ ۱. فاصله‌ها و متغیرها ═════════════════════ */
+:root {
+  --m-gutter: 16px;
+  --m-tap: 44px;         /* کمینهٔ ناحیهٔ لمس */
+  --m-tap-lg: 48px;      /* دکمه‌های اصلی */
+  --m-read: 1.02rem;     /* اندازهٔ متن بدنه در موبایل */
+  --m-lh: 1.98;          /* ارتفاع خط خوانا برای فارسی */
+}
+@media screen and (max-width: 720px) { :root { --m-gutter: 14px; } }
+@media screen and (max-width: 400px) { :root { --m-gutter: 12px; --m-read: 1rem; } }
+
+/* ═════════════════════ ۲. نگهبان سرریز افقی ═════════════════════
+   عمداً روی html/body «overflow-x:hidden» نمی‌گذاریم؛ چون عناصر fixed را
+   به سند می‌چسباند و نوارهای شناور را خراب می‌کند. به‌جایش خودِ عناصرِ
+   سرریزساز مهار می‌شوند. */
+@media screen and (max-width: 860px) {
+  img, svg, video, canvas, iframe, embed, object { max-inline-size: 100%; }
+  img, video { block-size: auto; }
+  .wrap, main, .section, .ow-card, .card, .panel, .lesson { min-inline-size: 0; }
+  /* شبکه‌های تودرتو نباید از کادر خود بزرگ‌تر شوند */
+  .ow-grid > *, .grid-2 > *, .grid-3 > *, .grid-4 > *, .grid > * { min-inline-size: 0; }
+}
+
+@media screen and (max-width: 600px) {
+  /* یک‌ستونی‌کردن شبکه‌های دوستونه‌ای که در موبایل تنگ می‌شوند */
+  .ow-grid,
+  .grid-2, .grid-3, .grid-4, .grid,
+  .subject-grid, .hero-grid, .footer-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .ow-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  /* جدول: به‌جای سرریز صفحه، فقط خودِ جدول اسکرول می‌شود و لبه‌تا‌لبه باز می‌شود */
+  .table-wrap, .table-scroll {
+    margin-inline: calc(var(--m-gutter) * -1);
+    padding-inline: var(--m-gutter);
+    border-inline: 0; border-radius: 0;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .table-wrap > table, .table-scroll > table { min-inline-size: max-content; }
+  /* طولانی‌ترین واژه‌ها و نشانی‌ها کادر را نمی‌شکنند */
+  body { overflow-wrap: anywhere; }
+  pre, code, kbd, samp { overflow-wrap: normal; word-break: normal; }
+}
+
+@media screen and (max-width: 400px) {
+  /* در گوشی‌های باریک، آمار دو‌ستونی جا نمی‌شود */
+  .ow-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ow-kpi b { font-size: 1.02rem; }
+}
+
+/* فرمول‌های ریاضی هرگز از کادر بیرون نزنند */
+@media screen and (max-width: 860px) {
+  .formula, .math, mjx-container, .katex-display, .eq, .fm {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 2px;
+  }
+  mjx-container[jax="CHTML"][display="true"] { overflow-x: auto; overflow-y: hidden; }
+}
+
+/* ═════════════════════ ۳. سربرگ و منوی موبایل ═════════════════════ */
+@media screen and (max-width: 720px) {
+  /* توجه: مقدار --header-h را دستی عوض نمی‌کنیم؛ منوی کشویی با همان متغیر
+     جای‌گذاری می‌شود و اگر با ارتفاع واقعی سربرگ نخواند، روي محتوا می‌افتد.
+     این متغیر از راه mobile.js با «ارتفاع واقعی» اندازه‌گیری و ست می‌شود. */
+
+  .site-header { position: sticky; top: 0; z-index: 100; }
+  .site-header, .header-inner, .header-in {
+    padding-inline: var(--m-gutter);
+    gap: 8px;
+    block-size: var(--header-h);
+    align-items: center;
+  }
+  /* نام سایت کوچک‌تر و بدون شکستن خط */
+  .site-header .brand { gap: 8px; min-inline-size: 0; }
+  .site-header .brand-mark { inline-size: 34px; block-size: 34px; font-size: 1rem; flex: 0 0 auto; }
+  .site-header .brand-text { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-header .brand-text small { display: none; }
+
+  /* دکمهٔ منو: ناحیهٔ لمس کامل و جای مشخص */
+  .nav-toggle {
+    display: grid; place-items: center;
+    margin-inline-start: auto;
+    inline-size: var(--m-tap); block-size: var(--m-tap);
+    border-radius: 13px; flex: 0 0 auto;
+  }
+
+  /* منو: ورقِ تمام‌عرض با اسکرول داخلی و لمس بیرون برای بستن */
+  .site-header .header-nav,
+  .header-nav {
+    display: none;
+    position: fixed;
+    inset-block-start: var(--header-h);
+    inset-inline: 0;
+    inset-block-end: auto;
+    max-block-size: min(76vh, 620px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-direction: column; align-items: stretch;
+    gap: 2px;
+    padding: 10px var(--m-gutter) calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface, #fff);
+    border-block-end: 1px solid var(--border, #e6e8f0);
+    border-end-start-radius: 18px; border-end-end-radius: 18px;
+    box-shadow: 0 22px 48px rgba(16, 20, 45, .18);
+    z-index: 99;                     /* زیر سربرگ (۱۰۰)، بالای همهٔ محتوا */
+    border-block-start: 1px solid var(--border, #e6e8f0);
+  }
+  /* پس‌زمینهٔ تاریک پشت منو تا لمس بیرون برای بستن طبیعی باشد */
+  body.nav-open::after {
+    content: "";
+    position: fixed; inset: var(--header-h) 0 0 0;
+    background: rgba(12, 16, 32, .38);
+    z-index: 98;
+    animation: m-fade .18s ease both;
+  }
+  @keyframes m-fade { from { opacity: 0 } to { opacity: 1 } }
+  .site-header .header-nav.open, .header-nav.open { display: flex; }
+  .header-nav > a {
+    display: flex; align-items: center;
+    min-block-size: var(--m-tap);
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: .95rem; font-weight: 700;
+  }
+  .header-nav > a:hover, .header-nav > a:focus-visible { background: var(--surface-2, #f1f3fb); }
+  .header-nav > a::after { display: none; }        /* زیرخط دسکتاپ در موبایل لازم نیست */
+  .header-nav > a[aria-current="page"] {
+    background: color-mix(in srgb, var(--brand, var(--brand)) 12%, transparent);
+    color: var(--brand, var(--brand));
+  }
+  /* دکمه‌های آیکونی داخل منو: ردیف کامل، نه مربع‌های ریز چسبیده */
+  .header-nav .icon-btn {
+    inline-size: 100%; min-block-size: var(--m-tap);
+    border-radius: 12px; justify-content: flex-start;
+    gap: 10px; padding: 0 12px;
+  }
+  /* نشان «باز است» تا وضعیت منو معلوم باشد */
+  .nav-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--brand, var(--brand)) 14%, transparent); }
+}
+
+/* ═════════════════════ ۴. خوانایی متن و جزوه ═════════════════════ */
+@media screen and (max-width: 720px) {
+  body { font-size: var(--m-read); line-height: var(--m-lh); }
+
+  /* متن‌های بلند: عرض خواندن کوتاه‌تر و فاصلهٔ بندها بازتر */
+  main p, .lesson p, .panel-body p, .jz-body p, article p {
+    line-height: var(--m-lh);
+    margin-block: 0 .95em;
+  }
+  main h1, .lesson h1 { font-size: clamp(1.35rem, 6.4vw, 1.75rem); line-height: 1.5; }
+  main h2, .lesson h2, .panel > summary { font-size: clamp(1.14rem, 5.2vw, 1.4rem); line-height: 1.55; }
+  main h3, .lesson h3 { font-size: clamp(1.04rem, 4.6vw, 1.2rem); line-height: 1.6; }
+  h1, h2, h3, h4 { text-wrap: pretty; }
+
+  /* فهرست‌ها: فاصلهٔ بیشتر تا چشم گم نشود */
+  main ul, main ol, .lesson ul, .lesson ol { padding-inline-start: 1.15em; }
+  main li, .lesson li { margin-block-end: .4em; line-height: var(--m-lh); }
+
+  /* فهرست مطالب: به‌صورت پنل بازشو */
+  .toc {
+    display: block;
+    max-block-size: 46vh; overflow-y: auto;
+    border: 1px solid var(--border, #e6e8f0);
+    border-radius: 14px; padding: 6px;
+    background: var(--surface, #fff);
+  }
+  .toc a { display: block; padding: 10px 11px; border-radius: 10px; min-block-size: var(--m-tap); }
+  .toc a.is-active { background: color-mix(in srgb, var(--brand, var(--brand)) 12%, transparent); }
+
+  /* دکمه‌های درس قبلی/بعدی و ابزارهای درس: تمام‌عرض و انگشتی */
+  .lesson-tools { inline-size: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .lesson-tools > * { flex: 1 1 46%; min-block-size: var(--m-tap); }
+  .lesson-nav, .pager { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lesson-nav > a, .pager > a { flex: 1 1 46%; min-block-size: var(--m-tap-lg); display: flex; align-items: center; justify-content: center; }
+}
+
+/* ═════════════════════ ۵. کارت‌ها و شبکه‌ها ═════════════════════ */
+@media screen and (max-width: 860px) {
+  .ow-card, .card, .tool-card { padding: 15px 15px 17px; border-radius: 15px; }
+  .ow-card > h3, .card h4 { line-height: 1.55; }
+  /* سرِ کارت‌ها (عنوان + نشان + دکمه) نباید روی هم بیفتد */
+  .ow-card > div, .card > div { flex-wrap: wrap; }
+  .ow-card .ow-note { line-height: 1.9; }
+}
+@media screen and (max-width: 600px) {
+  .ow-card, .card, .tool-card { padding: 14px 13px 16px; }
+  /* دکمهٔ اصلی هر کارت تمام‌عرض و انگشتی */
+  .ow-card > .ow-btn, .card > .btn, .tool-card .btn { inline-size: 100%; min-block-size: var(--m-tap-lg); }
+  .ow-card > div > .ow-btn { min-block-size: var(--m-tap); }
+  /* ردیف آمار داخل کارت: دو ستون با فاصلهٔ کافی */
+  .ow-kpi { padding: 9px 10px; border-radius: 12px; }
+  .ow-kpi > span { font-size: .7rem; line-height: 1.6; }
+}
+
+/* ═════════════════════ ۶. جدول و دادهٔ فشرده ═════════════════════ */
+@media screen and (max-width: 720px) {
+  table { font-size: .84rem; }
+  th, td { padding: 9px 10px; }
+  /* در جدول‌های کوچک، سرستون بچسبد تا معنای عدد گم نشود */
+  .table-wrap th, .table-scroll th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-2, #f1f3fb); }
+}
+
+/* ═════════════════════ ۷. آزمون و گزینه‌ها ═════════════════════ */
+@media screen and (max-width: 720px) {
+  /* گزینه‌ها: بلند، بافاصله، و حالت انتخاب با مرز (نه فقط رنگ) */
+  .quiz-opt, .opt, .option, .answer, label.opt, .choice,
+  .bank-opt, .ex-opt, .q-opt {
+    display: block;
+    padding: 13px 14px;
+    min-block-size: var(--m-tap-lg);
+    border: 1.5px solid var(--border, #e6e8f0);
+    border-radius: 13px;
+    margin-block-end: 8px;
+    line-height: 1.85;
+  }
+  .quiz-opt:has(input:checked), .opt:has(input:checked), .option:has(input:checked),
+  .answer:has(input:checked), .choice:has(input:checked),
+  .bank-opt.is-on, .bank-opt.is-selected, .ex-opt.is-on, .q-opt.is-on {
+    border-color: var(--brand, var(--brand));
+    border-width: 2.5px;
+    background: color-mix(in srgb, var(--brand, var(--brand)) 10%, transparent);
+    font-weight: 700;
+  }
+  .quiz-opt.is-correct, .bank-opt.is-correct, .ex-opt.is-correct, .q-opt.is-correct { border-color: #16a34a; border-width: 2.5px; background: color-mix(in srgb, #16a34a 12%, transparent); }
+  .quiz-opt.is-wrong, .bank-opt.is-wrong, .ex-opt.is-wrong, .q-opt.is-wrong { border-color: #dc2626; border-width: 2.5px; background: color-mix(in srgb, #dc2626 10%, transparent); }
+  /* علامت متنی در کنار رنگ، برای کاربران کوررنگ */
+  .quiz-opt.is-correct::after, .bank-opt.is-correct::after, .ex-opt.is-correct::after, .q-opt.is-correct::after { content: " ✓"; font-weight: 800; }
+  .quiz-opt.is-wrong::after, .bank-opt.is-wrong::after, .ex-opt.is-wrong::after, .q-opt.is-wrong::after { content: " ✕"; font-weight: 800; }
+
+  /* دکمه‌های آزمون: چسبیده به پایین، انگشتی، بدون پوشاندن آخرین گزینه */
+  .quiz-actions, .exam-actions, .q-actions, .bank-actions {
+    position: sticky; inset-block-end: 0;
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 10px var(--m-gutter) calc(10px + env(safe-area-inset-bottom, 0px));
+    margin-inline: calc(var(--m-gutter) * -1);
+    background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-block-start: 1px solid var(--border, #e6e8f0);
+    z-index: 5;
+  }
+  .quiz-actions > *, .exam-actions > *, .q-actions > *, .bank-actions > * { flex: 1 1 auto; min-block-size: var(--m-tap); }
+  /* زمان‌سنج و شمارهٔ سؤال: چسبان بالای محتوا، خوانا */
+  .quiz-timer, .exam-timer, .q-timer, .bank-timer {
+    position: sticky; inset-block-start: var(--header-h);
+    z-index: 4;
+    padding: 8px 12px;
+    font-weight: 800; font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-block-end: 1px solid var(--border, #e6e8f0);
+  }
+  /* متن پرسش کمی درشت‌تر از بدنه تا سریع دیده شود */
+  .quiz-q, .q-text, .bank-q, .question { font-size: 1.03rem; line-height: 1.95; }
+}
+
+/* ═════════════════════ ۸. داشبورد و نمودارها ═════════════════════ */
+@media screen and (max-width: 860px) {
+  /* نمودارها: همیشه در کادر، با نسبت طبیعی */
+  .chart, .chart-box, .graph, .spark { inline-size: 100%; max-inline-size: 100%; }
+  .chart svg, .chart-box svg, .graph svg { inline-size: 100%; block-size: auto; }
+  /* برچسب‌ها و راهنما: زیر نمودار، بدون روی‌هم‌افتادن */
+  .legend, .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; }
+  .legend > *, .chart-legend > * { min-inline-size: 0; }
+}
+@media screen and (max-width: 600px) {
+  /* برنامهٔ هفتگی: به فهرست عمودی روزها تبدیل شود */
+  .week-grid, .week-board, .plan-grid {
+    display: block !important;
+  }
+  .week-grid > *, .week-board > *, .plan-grid > * {
+    margin-block-end: 10px;
+  }
+  /* فیلترها و فرم‌های داشبورد: تک‌ستونی و انگشتی */
+  .filters, .toolbar, .form-row {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+  }
+  .filters > *, .toolbar > *, .form-row > * { inline-size: 100%; min-block-size: var(--m-tap); }
+}
+
+/* ═════════════════════ ۹. پنجره‌ها، کشوها و پوسته‌ها ═════════════════════ */
+@media screen and (max-width: 720px) {
+  dialog, .modal, .popup {
+    inline-size: auto;
+    max-inline-size: calc(100vw - 20px);
+    max-block-size: 86vh;
+    margin-inline: auto;
+    border-radius: 16px;
+  }
+  dialog > *, .modal > * { max-inline-size: 100%; }
+  /* بدنهٔ پنجره: اسکرول داخلی تا دکمهٔ ثبت گم نشود */
+  .modal-body, dialog .modal-body, .popup-body { max-block-size: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* دکمهٔ بستن: گوشهٔ بالا، همیشه در دسترس */
+  .modal .close, .modal-close, dialog .close, .popup .close, [data-close] {
+    inline-size: var(--m-tap); block-size: var(--m-tap);
+    display: grid; place-items: center;
+    position: sticky; inset-block-start: 0;
+  }
+  /* کشوی دسترسی شناور: تمام‌عرض، از پایین، با اسکرول داخلی */
+  .dk-sheet, .dk-panel {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    inset-inline: 0;
+    max-block-size: min(84vh, 700px);
+    border-start-start-radius: 20px; border-start-end-radius: 20px;
+  }
+  .dk-sheet > *, .dk-panel > * { min-inline-size: 0; }
+  /* ردیف‌های داخل کشو: انگشتی */
+  .dk-item, .dk-menu a, .dk-go { min-block-size: var(--m-tap); }
+}
+
+/* ═════════════════════ ۱۰. نوارهای پایین و ناحیهٔ امن ═════════════════════ */
+@media screen and (max-width: 720px) {
+  /* فضای امن برای نوار شناور پایین تا آخرین محتوا زیرش نماند */
+  main, .site-footer { padding-block-end: max(24px, env(safe-area-inset-bottom, 0px)); }
+  .dk-bar {
+    inset-block-end: env(safe-area-inset-bottom, 0px);
+    padding-block-end: 2px;
+  }
+  .dk-bar > * { min-block-size: 42px; }
+  /* پانویس: بدون حاشیهٔ اضافه در انتهای صفحه */
+  .site-footer .sh-foot-bottom > span:last-child { margin-inline-start: 0; }
+  .site-footer { padding-block-end: calc(28px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ═════════════════════ ۱۱. دستگاه لمسی ═════════════════════
+   روی دستگاه لمسی، هدف لمس دست‌کم ۴۴ پیکسل. */
+@media screen and (hover: none) and (pointer: coarse) {
+  a.btn, button.btn, .ow-btn, .btn, input[type="submit"], .icon-btn {
+    min-block-size: var(--m-tap);
+  }
+  input[type="text"], input[type="search"], input[type="email"], input[type="password"],
+  input[type="number"], input[type="date"], input[type="time"], select, textarea {
+    min-block-size: var(--m-tap);
+    font-size: 16px;              /* جلوگیری از زوم خودکار iOS */
+  }
+  /* در لمس، حالت hover چسبنده مزاحم است */
+  .ow-btn:hover, .btn:hover { transform: none; }
+  * { -webkit-tap-highlight-color: rgba(var(--brand-rgb), .18); }
+}
+
+/* ═════════════════════ ۱۲. راست‌به‌چپ و اعداد ═════════════════════ */
+@media screen and (max-width: 720px) {
+  /* عدد و نشانی لاتین در متن فارسی، جهت خودش را نگه دارد */
+  code, kbd, samp, .ltr, [dir="ltr"] { unicode-bidi: isolate; }
+  /* آیکون‌های جهت‌دار در RTL آینه شوند */
+  [dir="rtl"] .icon-forward, [dir="rtl"] .arrow-next { transform: scaleX(-1); }
+  /* هیچ عنوانی با نقطه‌گذاری تنها در ابتدای خط نماند */
+  p, li { text-align: start; }
+}
+
+/* ═════════════════════ ۱۲.۵ کف خوانایی متن‌های ریز ═════════════════════
+   اندازه‌گیری روی صفحهٔ اصلی در ۳۹۰px نشان داد ۲۵۵ گرهٔ متنی زیر ۱۳px وجود
+   دارد. این‌ها متن‌های یادداشت/برچسب هستند که در موبایل ناخوانا می‌شوند.
+   این قاعده یک «کف» می‌گذارد: هرچه کوچک‌تر از کف باشد بالا می‌آید و
+   بقیه دست‌نخورده می‌مانند. */
+@media screen and (max-width: 720px) {
+  .ow-note, small, .meta, .card-meta, .hint, .sub, .tag, .chip, .badge, .ow-badge,
+  figcaption, time, .time, .dk-label, .ow-kpi > span, .stat > span, .kpi > span,
+  .site-footer .sh-foot a, .site-footer .footer-bottom, .sh-foot-bottom {
+    font-size: max(12.5px, .82rem) !important;
+    line-height: 1.8;
+  }
+  /* لایه‌های تزئینی ثابت نباید پهن‌تر از نمایشگر باشند */
+  .r8-aurora, .aurora, .bg-blob { max-inline-size: 100vw; }
+}
+
+/* ═════════════════════ ۱۳. احترام به کاهش حرکت ═════════════════════ */
+@media screen and (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  .header-nav { transition: none !important; }
+}

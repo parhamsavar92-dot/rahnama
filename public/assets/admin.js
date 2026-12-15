@@ -39,16 +39,18 @@
   function guard() {
     return api("GET", "/api/auth/me").then(function (r) {
       STATE.user = r.user;
-      if (!r.user || ["admin", "owner"].indexOf(r.user.role) === -1) {
+      var isAuth = r.user && (r.user.isOwner || r.user.role === "owner" || r.user.role === "admin" || r.user.role === "manager" || (r.user.tags && r.user.tags.indexOf("admin") !== -1));
+      if (!isAuth) {
         $("#admDeny").hidden = false;
         $("#admBody").hidden = true;
         return false;
       }
       $("#admDeny").hidden = true;
       $("#admBody").hidden = false;
-      $("#admWho").textContent = r.user.name + " — " + r.user.roleFa;
+      $("#admWho").textContent = (r.user.name || r.user.email) + " — " + (r.user.roleFa || (r.user.role === "admin" ? "مدیر" : "کاربر مجاز"));
       $("[data-nav=users]").hidden = false;
-      if (r.user.role !== "admin" && r.user.role !== "owner") {
+      var nvStudy = $("[data-nav=study]"); if (nvStudy) nvStudy.hidden = false;
+      if (r.user.role !== "admin" && r.user.role !== "owner" && !r.user.isOwner) {
         $$("[data-admin-only]").forEach(function (e) { e.hidden = true; });
       }
       return true;
@@ -60,12 +62,19 @@
   }
 
   /* --------------------------------------------------- ناوبری */
+  /* ثبت‌کنندهٔ بارگذارِ «درس‌خوان‌ها»؛ خود تابع در بخش بعدی (داخل راه‌اندازی)
+     تعریف می‌شود و اینجا فقط نگه داشته می‌شود. */
+  var studyLoader = null;
   function show(name) {
     $$("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== name; });
     $$(".adm-nav button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-nav") === name); });
     $("#admSide").classList.remove("open");
     try { location.hash = name; } catch (e) {}
     if (name === "users") loadUsers();
+    /* «درس‌خوان‌ها» داخل تابع راه‌اندازی تعریف می‌شود، پس از دامنهٔ show()
+       در دسترس نیست و فراخوانی مستقیمش خطای ReferenceError می‌داد
+       (loadStudy is not defined). از طریق ثبت‌کننده صدا زده می‌شود. */
+    if (name === "study") { if (typeof studyLoader === "function") studyLoader(); }
     if (name === "events") loadEvents();
     if (name === "audit") loadAudit();
     if (name === "overview") loadStats();
@@ -296,12 +305,19 @@
   }
   function startUsersAutoRefresh() {
     if (STATE.usersTimer) return;
+    /* کاربر تازه‌ثبت‌نام‌شده از کانال زنده می‌آید؛ تایمر فقط پشتیبان است. */
+    if (W.HK && W.HK.live) {
+      W.HK.live.on("me", function () {
+        var pane = $('[data-pane="users"]');
+        if (pane && !pane.hidden && !D.hidden) loadUsers();
+      });
+    }
     STATE.usersTimer = setInterval(function () {
       var pane = $('[data-pane="users"]');
       if (pane && pane.hidden) return;                 // تب کاربران باز نیست
       if (D.hidden) return;                            // پنجره پنهان است
       loadUsers();
-    }, 25000);
+    }, 60000);
     W.addEventListener("focus", function () {
       var pane = $('[data-pane="users"]');
       if (pane && !pane.hidden) loadUsers();
@@ -314,9 +330,11 @@
     $("#admUsers").innerHTML = r.users.length ? r.users.map(function (u) {
       return "<tr>" +
         '<td><div class="who"><span class="av" style="background:linear-gradient(140deg,' + (u.color || "#6d5efc") + ",color-mix(in srgb," + (u.color || "#6d5efc") + ' 55%,#000))">' + esc((u.name || "؟").charAt(0)) + "</span>" +
-        '<span><span class="nm"><b>' + esc(u.name) + "</b>" +
-          (u.verified ? '<span class="hk-tick" title="حساب تأییدشده"></span>' : "") +
-          (u.isOwner ? '<span class="hk-ownertag">مالک</span>' : "") +
+         '<span><span class="nm"><b>' + esc(u.name) + "</b>" +
+           (u.suffix ? '<i style="font-style:normal;font-size:.72rem;color:var(--muted);margin-inline-start:6px">' + esc(u.suffix) + "</i>" : "") +
+           (u.verified ? '<span class="hk-tick" title="حساب تأییدشده"></span>' : "") +
+           (u.topStudent ? '<span class="hk-ownertag" style="background:#f6c445;color:#3b2b00">دانش‌آموز برتر</span>' : "") +
+           (u.isOwner ? '<span class="hk-ownertag">مالک</span>' : "") +
         "</span><small>" + esc(u.email) + "</small></span></div></td>" +
         '<td><span class="adm-pill ' + u.role + '">' + esc(u.roleFa) + "</span>" + (u.banned ? ' <span class="adm-pill banned">مسدود</span>' : "") + "</td>" +
         "<td>" + ({ "7": "هفتم", "8": "هشتم", "9": "نهم" }[u.grade] || "—") + "</td>" +
@@ -351,8 +369,11 @@
     var rows = [
       ["نام و نام خانوادگی", u.name || "—"],
       ["ایمیل", u.email || "—"],
-      ["شمارهٔ تماس", u.phone || "ثبت نشده"],
-      ["نقش", u.roleFa || u.role || "—"],
+       ["شمارهٔ تماس", u.phone || "ثبت نشده"],
+       ["پسوند نام", u.suffix || "—"],
+       ["نقش", u.roleFa || u.role || "—"],
+       ["زمان ماندن در جزوه", fa(u.dwellMinutes || 0) + " دقیقه"],
+       ["تگ دانش‌آموز برتر", u.topStudent ? "دارد" : "—"],
       ["پایه", G[u.grade] || "—"],
       ["مدرسه", u.school || "—"],
       ["شهر", u.city || "—"],
@@ -400,8 +421,13 @@
     if (ef0) ef0.hidden = false;
     $$("#admModal .adm-actions .btn").forEach(function (b) { b.hidden = false; });
     $("#umTitle").textContent = "ویرایش " + u.name;
-    if ($("#umPhone")) $("#umPhone").value = u.phone || "";
-    $("#umId").value = u.id;
+     if ($("#umPhone")) $("#umPhone").value = u.phone || "";
+     if ($("#umSuffix")) $("#umSuffix").value = u.suffix || "";
+     if ($("#umTop")) {
+       $("#umTop").checked = !!u.topStudent;
+       if ($("#umTopWrap")) $("#umTopWrap").hidden = !(STATE.user && (STATE.user.isOwner || STATE.user.role === "owner" || STATE.user.role === "admin"));
+     }
+     $("#umId").value = u.id;
     $("#umName").value = u.name || "";
     $("#umEmail").value = u.email || "";
     $("#umGrade").value = u.grade || "8";
@@ -495,6 +521,80 @@
   }
 
   /* --------------------------------------------------- راه‌اندازی */
+  /* ------------------------------------------------ ظاهر و فونت سایت (appearance)
+     این بخش پیش‌تر فقط ظاهر بود و هیچ کدی نداشت؛ هیچ دکمه‌ای کار نمی‌کرد.
+     اکنون مقادیر از /api/site/look خوانده می‌شود، پیش‌نمایش زنده است و
+     «ذخیره» برای همهٔ بازدیدکنندگان اعمال می‌کند. */
+  var lookReady = false;
+  function initLook() {
+    if (lookReady) return;
+    var save = $("#apSave"); if (!save) return;
+    lookReady = true;
+
+    var el = {
+      primary: $("#apPrimary"), accent: $("#apAccent"), radius: $("#apRadius"),
+      width: $("#apWidth"), mode: $("#apMode"), font: $("#apFont"),
+      size: $("#apSize"), heading: $("#apHeading")
+    };
+    var num = function (v) { return parseInt(v, 10) || 0; };
+
+    function labels() {
+      if ($("#apRadiusV")) $("#apRadiusV").textContent = el.radius.value;
+      if ($("#apWidthV")) $("#apWidthV").textContent = el.width.value;
+      if ($("#apSizeV")) $("#apSizeV").textContent = el.size.value;
+      if ($("#apHeadingV")) $("#apHeadingV").textContent = el.heading.value;
+    }
+    function collect() {
+      return {
+        font: el.font.value || "", size: num(el.size.value), heading: num(el.heading.value),
+        primary: el.primary.value, accent: el.accent.value,
+        radius: num(el.radius.value), width: num(el.width.value), mode: el.mode.value || ""
+      };
+    }
+    function preview() { labels(); if (W.SiteLook) W.SiteLook.apply(collect()); }
+    function fill(l) {
+      l = l || {};
+      el.font.value = l.font || "vazir";
+      el.size.value = l.size || 100;
+      el.heading.value = l.heading || 800;
+      el.primary.value = l.primary || "#6d5efc";
+      el.accent.value = l.accent || l.primary || "#6d5efc";
+      el.radius.value = (typeof l.radius === "number") ? l.radius : 18;
+      el.width.value = l.width || 1240;
+      el.mode.value = l.mode || "";
+      preview();
+    }
+
+    ["apPrimary", "apAccent", "apRadius", "apWidth", "apMode", "apFont", "apSize", "apHeading"].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.addEventListener("input", preview);
+    });
+    try {
+      document.querySelectorAll("[data-ap-preset]").forEach(function (b) {
+        b.addEventListener("click", function () { el.primary.value = b.getAttribute("data-ap-preset"); preview(); });
+      });
+    } catch (e) { }
+    if ($("#apAccentOff")) $("#apAccentOff").addEventListener("click", function () { el.accent.value = el.primary.value; preview(); });
+
+    api("GET", "/api/site/look").then(function (j) { fill((j && j.look) || {}); })
+      .catch(function () { fill({}); });
+
+    save.addEventListener("click", function () {
+      save.disabled = true;
+      api("POST", "/api/site/look", { look: collect() }).then(function (j) {
+        toast("ظاهر سایت برای همهٔ صفحه‌ها ذخیره شد.");
+        if (W.SiteLook && j && j.look) W.SiteLook.apply(j.look);
+        try { localStorage.setItem("rk:look", JSON.stringify((j && j.look) || {})); } catch (e) { }
+      }).catch(function (e) { toast(e.message || "ذخیره نشد."); })
+        .then(function () { save.disabled = false; });
+    });
+
+    if ($("#apReset")) $("#apReset").addEventListener("click", function () {
+      fill({});
+      toast("فرم به پیش‌فرض برگشت؛ برای اعمال، «ذخیره» را بزن.");
+    });
+  }
+
   function boot() {
     $("#admSide").addEventListener("click", function (e) {
       var b = e.target.closest("[data-nav]");
@@ -561,9 +661,11 @@
         role: $("#umRole").value,
         banned: $("#umBan").checked
       };
-      if ($("#umPhone")) payload.phone = $("#umPhone").value.trim();
-      // تیک آبی فقط وقتی نمایش داده می‌شود که خودت مالک باشی
-      if ($("#umTick") && !$("#umTickWrap").hidden) payload.verified = $("#umTick").checked;
+       if ($("#umPhone")) payload.phone = $("#umPhone").value.trim();
+       if ($("#umSuffix")) payload.suffix = $("#umSuffix").value.trim();
+       if ($("#umTop") && !$("#umTopWrap").hidden) payload.topStudent = $("#umTop").checked;
+       // تیک آبی فقط وقتی نمایش داده می‌شود که خودت مالک باشی
+       if ($("#umTick") && !$("#umTickWrap").hidden) payload.verified = $("#umTick").checked;
       api("POST", "/api/admin/user", payload).then(function () {
         toast("ذخیره شد"); $("#admModal").classList.remove("open"); loadUsers(); loadStats();
       }).catch(function (e) { toast(e.message); });
@@ -620,6 +722,59 @@
     $("#toolExportEvents").addEventListener("click", function () { dl("events"); });
     $("#toolExportProgress").addEventListener("click", function () { dl("progress"); });
 
+    /* ── درس‌خوان‌ها: رتبه‌بندی بر پایهٔ زمان واقعیِ ماندن در جزوه ────── */
+    function loadStudy() {
+      var tb = $("#admStudy");
+      if (!tb) return;
+      api("GET", "/api/admin/study/top?limit=40").then(function (r) {
+        var rows = r.rows || [];
+        if ($("#admStudyCount")) $("#admStudyCount").textContent = num(rows.length) + " نفر با زمان ثبت‌شده";
+        tb.innerHTML = rows.length ? rows.map(function (u) {
+          return "<tr>" +
+            "<td><b>" + fa(u.rank) + "</b></td>" +
+            '<td><div class="who"><span class="av" style="background:linear-gradient(140deg,#6d5efc,#3f2fbf)">' + esc((u.name || "؟").charAt(0)) + "</span>" +
+            '<span><span class="nm"><b>' + esc(u.name) + "</b>" +
+            (u.suffix ? ' <i style="font-style:normal;font-size:.72rem;color:var(--muted)">' + esc(u.suffix) + "</i>" : "") +
+            (u.verified ? '<span class="hk-tick"></span>' : "") +
+            (u.topStudent ? '<span class="hk-ownertag" style="background:#f6c445;color:#3b2b00">برتر</span>' : "") +
+            "</span></span></div></td>" +
+            "<td>" + ({ "7": "هفتم", "8": "هشتم", "9": "نهم" }[u.grade] || "—") + "</td>" +
+            "<td>" + esc(u.school || "—") + "</td>" +
+            "<td>" + fa(u.minutes) + "</td>" +
+            "<td>" + (u.topStudent ? "دانش‌آموز برتر" : (u.verified ? "تیک آبی" : "—")) + "</td>" +
+            '<td><button data-award="' + u.id + '">تیک + برتر</button></td>' +
+            "</tr>";
+        }).join("") : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px">هنوز کسی زمانی در جزوه ثبت نکرده است.</td></tr>';
+      }).catch(function (e) { toast(e.message); });
+    }
+    function award(id) {
+      api("POST", "/api/admin/study/award", id ? { id: id } : {})
+        .then(function (r) { toast("تگ «دانش‌آموز برتر» و تیک آبی به " + (r.user && r.user.name ? r.user.name : "نفر اول") + " داده شد"); loadStudy(); loadUsers(); })
+        .catch(function (e) { toast(e.message); });
+    }
+    /* ثبت برای ناوبری: از این پس دکمهٔ «درس‌خوان‌ها» تابع واقعی را صدا می‌زند */
+    studyLoader = loadStudy;
+    if ((location.hash || "").replace(/^#/, "") === "study") { try { loadStudy(); } catch (e) { } }
+
+    var aw = $("#admStudyAward"); if (aw) aw.addEventListener("click", function () { award(); });
+    var stb = $("#admStudy");
+    if (stb) stb.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-award]"); if (b) award(b.getAttribute("data-award"));
+    });
+
+    /* ── ادغام پروفایل‌های تکراری ─────────────────────────────────────── */
+    var dd = $("#toolDedupe");
+    if (dd) dd.addEventListener("click", function () {
+      api("GET", "/api/admin/dupes").then(function (r) {
+        if (!r.total) { toast("هیچ پروفایل تکراری‌ای نیست ✓"); return; }
+        if (!confirm(num(r.total) + " رکورد تکراری در " + num(r.groups.length) + " ایمیل پیدا شد. همه در یک پروفایل ادغام شوند؟")) return;
+        return api("POST", "/api/admin/dedupe", {}).then(function (x) {
+          toast("ادغام شد: " + num(x.removed) + " رکورد تکراری حذف شد");
+          loadUsers(); loadStats();
+        });
+      }).catch(function (e) { toast(e.message); });
+    });
+
   /* رفع باگ: دکمه‌های «کاربران (CSV)» و «رویدادها (CSV)» در تب ابزارها
      شناسهٔ تکراری با تب کاربران/رویدادها داشتند و کلیکشان هیچ کاری نمی‌کرد. */
   [["toolExportUsers2", "toolExportUsers"], ["toolExportEvents2", "toolExportEvents"]].forEach(function (pair) {
@@ -646,7 +801,10 @@
     guard().then(function (ok) {
       if (!ok) return;
       var h = (location.hash || "").replace("#", "");
-      show(["overview", "users", "announce", "settings", "events", "audit", "tools", "school", "quick", "flags", "content", "exams", "broadcast", "bulk", "reports", "security", "data"].indexOf(h) > -1 ? h : "overview");
+      /* «appearance» و «study» در این فهرست نبودند؛ برای همین رفتن به آن‌ها
+         با # در نشانی، همیشه به «نمای کلی» برمی‌گشت. */
+      show(["overview", "users", "study", "announce", "settings", "appearance", "events", "audit", "tools", "school", "quick", "flags", "content", "exams", "broadcast", "bulk", "reports", "security", "data"].indexOf(h) > -1 ? h : "overview");
+      initLook();
       loadStats();
       startUsersAutoRefresh();
       setInterval(function () {

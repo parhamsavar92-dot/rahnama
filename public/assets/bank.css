@@ -1,0 +1,276 @@
+/* ==========================================================================
+   رهنما — بانک نمونه‌سؤال و مرور شب امتحان (bank.css)
+   ========================================================================== */
+
+.bk-hero {
+  padding: 34px 0 8px;
+}
+.bk-hero .eyebrow { margin-bottom: 10px; }
+.bk-hero h1 { margin: 0 0 10px; font-size: clamp(1.5rem, 3.4vw, 2.15rem); }
+.bk-hero p { color: var(--text-soft); line-height: 2.05; max-width: 72ch; margin: 0; }
+
+.bk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin: 20px 0 6px; }
+.bk-kpi {
+  padding: 14px 16px; border-radius: 18px; border: 1px solid var(--r13-hair, var(--border));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 10%, var(--surface)), var(--surface));
+  box-shadow: var(--r13-sh-1, none);
+}
+.bk-kpi b { display: block; font-size: 1.5rem; line-height: 1.25; color: var(--brand); }
+.bk-kpi span { display: block; font-size: .74rem; font-weight: 700; color: var(--muted); }
+
+/* ---------- نوار کنترل ---------- */
+.bk-bar {
+  position: sticky; top: calc(var(--header-h) + 6px); z-index: 40;
+  margin: 18px 0 0; padding: 12px 14px;
+  border-radius: 20px; border: 1px solid var(--r13-hair, var(--border));
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
+  backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+  box-shadow: var(--r13-sh-1, none);
+}
+.bk-line { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.bk-line + .bk-line { margin-top: 10px; }
+.bk-grade { display: flex; gap: 6px; background: var(--surface-2); border: 1px solid var(--r13-hair, var(--border)); border-radius: 99px; padding: 4px; }
+.bk-grade button {
+  border: 0; background: none; cursor: pointer; font-family: inherit; font-weight: 800; font-size: .8rem;
+  padding: 7px 15px; border-radius: 99px; color: var(--muted);
+  transition: color .18s linear, background-color .22s var(--dk-ease, ease);
+}
+.bk-grade button[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+
+.bk-search { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; min-inline-size: 190px;
+  padding: 8px 13px; border-radius: 99px; border: 1px solid var(--r13-hair, var(--border)); background: var(--surface-2); }
+.bk-search svg { inline-size: 17px; block-size: 17px; color: var(--muted); flex: 0 0 auto; }
+.bk-search input { flex: 1 1 auto; border: 0; outline: 0; background: none; font-family: inherit; font-size: .86rem; color: var(--text); }
+
+.bk-view { display: flex; gap: 6px; flex-wrap: wrap; }
+.bk-view button {
+  border: 1px solid var(--r13-hair, var(--border)); background: var(--surface-2); color: var(--text-soft);
+  cursor: pointer; font-family: inherit; font-weight: 700; font-size: .78rem;
+  padding: 8px 14px; border-radius: 99px;
+  transition: color .18s linear, border-color .2s linear, background-color .22s linear, transform .26s var(--dk-pop, ease);
+}
+.bk-view button[aria-pressed="true"] { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 44%, var(--border)); background: color-mix(in srgb, var(--brand) 11%, var(--surface)); }
+.bk-view button:hover { transform: translateY(-1px); }
+
+.bk-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.bk-chip {
+  flex: 0 0 auto; border: 1px solid var(--r13-hair, var(--border)); background: var(--surface);
+  color: var(--text-soft); cursor: pointer; font-family: inherit; font-weight: 700; font-size: .76rem;
+  padding: 6px 13px; border-radius: 99px; white-space: nowrap;
+  transition: color .18s linear, border-color .2s linear, background-color .2s linear;
+}
+.bk-chip[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-color: transparent; }
+
+/* ---------- کارت‌ها ---------- */
+.bk-wrap { padding: 22px 0 60px; }
+.bk-book { margin-bottom: 26px; animation: bk-in .36s var(--r13-ease, ease) both; }
+@keyframes bk-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+
+.bk-book-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 18px; border-radius: 20px 20px 0 0;
+  border: 1px solid var(--r13-hair, var(--border)); border-bottom: 0;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 13%, var(--surface)), var(--surface));
+}
+.bk-book-head h2 { margin: 0; font-size: 1.06rem; }
+.bk-book-head .bk-meta { font-size: .74rem; color: var(--muted); font-weight: 700; }
+.bk-book-head .bk-open { margin-inline-start: auto; font-size: .78rem; font-weight: 700; }
+
+.bk-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; border: 1px solid var(--r13-hair, var(--border)); border-radius: 0 0 20px 20px; overflow: hidden; background: var(--surface); }
+@media (max-width: 900px) { .bk-cols { grid-template-columns: 1fr; } }
+
+.bk-pane { padding: 18px 20px; }
+.bk-pane + .bk-pane { border-inline-start: 1px solid var(--r13-hair, var(--border)); }
+@media (max-width: 900px) { .bk-pane + .bk-pane { border-inline-start: 0; border-top: 1px solid var(--r13-hair, var(--border)); } }
+.bk-pane h3 { margin: 0 0 12px; font-size: .92rem; display: flex; align-items: center; gap: 8px; }
+.bk-pane h3 .bk-badge {
+  font-size: .66rem; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+  color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 26%, transparent);
+}
+
+.bk-pts { margin: 0; padding: 0; list-style: none; }
+.bk-pts li {
+  position: relative; padding-inline-start: 24px; margin-bottom: 9px;
+  font-size: .86rem; line-height: 1.95; color: var(--text-soft);
+}
+.bk-pts li::before {
+  content: ""; position: absolute; inset-inline-start: 6px; inset-block-start: 11px;
+  inline-size: 8px; block-size: 8px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+
+.bk-formulas { display: grid; gap: 8px; margin-top: 14px; }
+.bk-formula {
+  padding: 10px 13px; border-radius: 13px; font-size: .82rem; line-height: 1.9;
+  background: var(--surface-2); border: 1px solid var(--r13-hair, var(--border));
+}
+.bk-formula b { display: block; color: var(--brand); font-size: .74rem; margin-bottom: 3px; }
+
+.bk-mistakes { margin: 14px 0 0; padding: 0; list-style: none; }
+.bk-mistakes li {
+  padding: 9px 12px; margin-bottom: 7px; border-radius: 12px; font-size: .82rem; line-height: 1.9;
+  background: color-mix(in srgb, #e0533f 9%, var(--surface)); border: 1px solid color-mix(in srgb, #e0533f 22%, var(--border));
+}
+.bk-mistakes li b { color: #b4232b; }
+
+/* ---------- تشریحی ---------- */
+.bk-dq { border: 1px solid var(--r13-hair, var(--border)); border-radius: 14px; margin-bottom: 8px; background: var(--surface-2); overflow: hidden; }
+.bk-dq > summary {
+  cursor: pointer; padding: 11px 14px; font-size: .85rem; font-weight: 700; line-height: 1.9;
+  list-style: none; display: flex; gap: 9px; align-items: flex-start;
+}
+.bk-dq > summary::-webkit-details-marker { display: none; }
+.bk-dq > summary .bk-lv {
+  flex: 0 0 auto; font-size: .62rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-top: 3px;
+  background: color-mix(in srgb, var(--brand) 13%, transparent); color: var(--brand);
+}
+.bk-dq > summary .bk-lv.hard { background: color-mix(in srgb, #e0533f 14%, transparent); color: #b4232b; }
+.bk-dq > summary .bk-lv.mid { background: color-mix(in srgb, #d97706 16%, transparent); color: #b45309; }
+.bk-dq[open] > summary { border-bottom: 1px solid var(--r13-hair, var(--border)); }
+.bk-ans { padding: 12px 14px; font-size: .84rem; line-height: 2; color: var(--text-soft); background: var(--surface); }
+.bk-ans b { color: var(--brand); }
+
+/* ---------- چهارگزینه‌ای ---------- */
+.bk-q { border: 1px solid var(--r13-hair, var(--border)); border-radius: 15px; padding: 13px 15px; margin-bottom: 9px; background: var(--surface-2); }
+.bk-q .bk-qt { font-size: .86rem; font-weight: 700; line-height: 1.95; margin: 0 0 10px; display: flex; gap: 8px; }
+.bk-q .bk-qt .bk-n {
+  flex: 0 0 auto; inline-size: 22px; block-size: 22px; border-radius: 7px; display: grid; place-items: center;
+  font-size: .7rem; font-weight: 800; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+}
+.bk-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+@media (max-width: 620px) { .bk-opts { grid-template-columns: 1fr; } }
+.bk-opt {
+  text-align: start; padding: 9px 12px; border-radius: 11px; cursor: pointer; font-family: inherit;
+  border: 1px solid var(--r13-hair, var(--border)); background: var(--surface); color: var(--text);
+  font-size: .82rem; line-height: 1.85;
+  transition: border-color .18s linear, background-color .2s linear, transform .22s var(--dk-pop, ease);
+}
+.bk-opt:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--brand) 38%, var(--border)); }
+.bk-opt.ok { border-color: #16a34a; background: color-mix(in srgb, #16a34a 13%, var(--surface)); }
+.bk-opt.no { border-color: #dc2626; background: color-mix(in srgb, #dc2626 12%, var(--surface)); }
+.bk-opt:disabled { cursor: default; transform: none; }
+.bk-exp { margin-top: 9px; font-size: .78rem; line-height: 1.9; color: var(--text-soft); display: none; padding: 9px 12px; border-radius: 11px; background: var(--surface); border: 1px dashed var(--r13-hair, var(--border)); }
+.bk-exp.on { display: block; }
+.bk-exp b { color: var(--brand); }
+
+.bk-score {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 12px; padding: 11px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--border));
+  font-size: .8rem; font-weight: 700;
+}
+.bk-score b { font-size: 1.05rem; color: var(--brand); }
+
+/* ---------- انتخاب پایه / کتاب / فصل ---------- */
+.bk-lbl { font-size: .74rem; font-weight: 800; color: var(--muted); flex: 0 0 auto; }
+
+/* ---------- مرور درس‌به‌درس ---------- */
+.bk-chap {
+  border: 1px solid var(--r13-hair, var(--border)); border-radius: 16px;
+  margin-bottom: 10px; background: var(--surface-2); overflow: hidden;
+}
+.bk-chap > summary {
+  cursor: pointer; list-style: none; padding: 13px 16px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: .92rem; font-weight: 800; line-height: 1.9;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 9%, var(--surface)), var(--surface-2));
+}
+.bk-chap > summary::-webkit-details-marker { display: none; }
+.bk-chap > summary::before {
+  content: "▸"; flex: 0 0 auto; color: var(--brand); font-size: .8rem;
+  transition: transform .25s var(--r13-ease-back, ease);
+}
+.bk-chap[open] > summary::before { transform: rotate(90deg); }
+.bk-chap > summary .bk-badge { margin-inline-start: auto; }
+.bk-chap[open] > summary { border-bottom: 1px solid var(--r13-hair, var(--border)); }
+
+.bk-lsn { padding: 14px 18px; border-bottom: 1px dashed var(--r13-hair, var(--border)); }
+.bk-lsn:last-child { border-bottom: 0; }
+.bk-lsn-h {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  font-size: .88rem; font-weight: 800; margin-bottom: 9px; line-height: 1.9;
+}
+.bk-lsn-h .bk-n {
+  flex: 0 0 auto; font-size: .68rem; font-weight: 800; padding: 3px 9px; border-radius: 8px;
+  color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, transparent);
+}
+.bk-lsn-h .bk-has {
+  margin-inline-start: auto; font-size: .64rem; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+  color: #16a34a; background: color-mix(in srgb, #16a34a 13%, transparent);
+  border: 1px solid color-mix(in srgb, #16a34a 28%, transparent);
+}
+.bk-pts-sm li { font-size: .83rem; margin-bottom: 7px; line-height: 1.9; }
+.bk-lsn .bk-formulas { margin-top: 10px; }
+.bk-lsn .bk-mistakes { margin-top: 10px; }
+.bk-lsn-x { margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.9; }
+
+.bk-empty { text-align: center; padding: 48px 16px; color: var(--muted); line-height: 2; }
+.bk-load { text-align: center; padding: 44px 16px; color: var(--muted); }
+.bk-load i {
+  display: inline-block; inline-size: 26px; block-size: 26px; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--brand) 25%, transparent); border-top-color: var(--brand);
+  animation: bk-spin .8s linear infinite;
+}
+@keyframes bk-spin { to { transform: rotate(360deg); } }
+
+.bk-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+@media print {
+  .bk-bar, .bk-tools, .dk-bar, .dk-rail, .site-header, .site-footer, #toTop { display: none !important; }
+  .bk-cols { border: 0; }
+  .bk-dq > summary { font-weight: 800; }
+  .bk-dq .bk-ans { display: block !important; }
+  .bk-exp { display: block !important; }
+  .bk-book { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   بخش «مرور درس‌به‌درس» — تعاملی
+   کلیک روی عنوان هر درس، متن مرورش را باز می‌کند.
+   ========================================================================== */
+
+.bk-lsn-h {
+  width: 100%; text-align: start; cursor: pointer; font: inherit;
+  border: 0; background: transparent; color: inherit;
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  font-size: .88rem; font-weight: 800; margin: 0; padding: 4px 0;
+  border-radius: 10px;
+  transition: background .18s ease;
+}
+.bk-lsn-h:hover { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.bk-lsn-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.bk-chev {
+  flex: 0 0 auto; color: var(--brand); font-size: .78rem; line-height: 1;
+  transition: transform .26s var(--r13-ease-back, cubic-bezier(.34,1.56,.64,1));
+}
+.bk-lsn.open .bk-chev { transform: rotate(90deg); }
+
+.bk-lsn-b {
+  display: none;
+  margin-top: 10px; padding-inline-start: 14px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  animation: bk-open .28s var(--r13-ease, ease) both;
+}
+.bk-lsn.open .bk-lsn-b { display: block; }
+@keyframes bk-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.bk-lsn-h .bk-cnt {
+  flex: 0 0 auto; font-size: .64rem; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+  color: var(--text-soft); background: var(--surface-3, var(--surface-2));
+  border: 1px solid var(--r13-hair, var(--border));
+}
+.bk-lsn-h .bk-has.none {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  border-color: color-mix(in srgb, var(--muted) 26%, transparent);
+}
+.bk-lsn-x a { color: var(--brand); text-decoration: none; font-weight: 800; border-bottom: 1px dashed currentColor; }
+
+.bk-chap > summary .bk-badge { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .bk-lsn-b { animation: none; }
+  .bk-chev { transition: none; }
+}

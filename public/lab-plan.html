@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>برنامه‌ساز هوشمند و تایمر تمرکز — رهنما | پایهٔ هفتم، هشتم و نهم</title>
+<meta name="description" content="تایمر تمرکز پومودورو با حلقهٔ پیشرفت، ثبت جلسه‌های مطالعه و نمودار هفتگی، به‌همراه برنامه‌ساز هوشمند شب امتحان بر پایهٔ فصل‌های کتاب‌های پایهٔ هفتم، هشتم و نهم.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="برنامه‌ساز هوشمند و تایمر تمرکز — رهنما">
+<meta property="og:description" content="تمرکز پومودورو، آمار مطالعه و برنامهٔ روزبه‌روز شب امتحان — همه در یک صفحه، بر پایهٔ درس‌های پایهٔ هفتم تا نهم.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-base="" data-grade="8">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-text">رهنما<small>دورهٔ اول متوسطه · کلاس مجازی</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a href="jozve.html">جزوه‌ها</a>
+      <a href="library.html">جزوهٔ رهنما</a>
+      <a href="exam-bank.html">بانک نمونه‌سؤال</a>
+      <a href="owner.html">پنل مالک</a>
+      <button class="icon-btn" data-dock-saved aria-label="ذخیره‌شده‌ها"></button>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+      <button class="icon-btn" data-nav-toggle aria-label="فهرست"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="ow-page">
+  <style>
+    /* ---------- جزئیات همین صفحه (بدون زبان بصری تازه) ---------- */
+    .lab-ring { position: relative; display: grid; place-items: center; margin: 8px auto 4px; width: 100%; max-width: 260px; }
+    .lab-ring svg { width: 100%; height: auto; display: block; transform: rotate(-90deg); }
+    .lab-ring circle { fill: none; stroke-width: 10; }
+    .lab-ring .ring-bg { stroke: color-mix(in srgb, var(--border) 70%, transparent); }
+    .lab-ring .ring-prog {
+      stroke: var(--brand); stroke-linecap: round;
+      transition: stroke-dashoffset .95s linear, stroke .3s ease;
+    }
+    .lab-ring[data-break="1"] .ring-prog { stroke: #0ea5a5; }
+    .lab-ring-mid { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; }
+    .lab-ring-mid b { font-size: clamp(1.6rem, 5.4vw, 2.1rem); font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    .lab-ring-mid span { font-size: .74rem; font-weight: 800; color: var(--muted); }
+    .lab-live { min-height: 20px; }
+    .lab-chk { display: grid; gap: 4px; max-height: 264px; overflow-y: auto; padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); }
+    .lab-chk-empty { padding: 18px 12px; text-align: center; color: var(--muted); font-size: .78rem; }
+    .lab-chk label { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: .8rem; line-height: 1.85; }
+    .lab-chk label:hover { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+    .lab-chk input { margin-top: 5px; accent-color: var(--brand); width: 16px; height: 16px; flex: 0 0 auto; }
+    .lab-chk em { font-style: normal; color: var(--muted); font-size: .7rem; display: block; }
+    .lab-chip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--border)); background: color-mix(in srgb, var(--brand) 6%, var(--surface-2)); font-size: .78rem; }
+    .lab-chip b { font-size: .8rem; display: block; }
+    .lab-chip span { color: var(--muted); font-size: .7rem; }
+    .lab-prog { height: 12px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+    .lab-prog i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #000)); transition: width .35s ease; }
+    .lab-days { display: grid; gap: 10px; }
+    .lab-day { border: 1px solid var(--r13-hair, var(--border)); border-radius: 16px; background: var(--surface); padding: 13px 15px; }
+    .lab-day > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .lab-day > header b { font-size: .86rem; }
+    .lab-day ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 5px; }
+    .lab-day li { font-size: .78rem; line-height: 1.95; }
+    .lab-day li span { color: var(--muted); }
+    .lab-day[data-done="1"] { border-color: color-mix(in srgb, #16a34a 34%, var(--border)); background: color-mix(in srgb, #16a34a 6%, var(--surface)); }
+    .lab-day[data-done="1"] header b { text-decoration: line-through; }
+    .lab-done { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; color: var(--text-soft); cursor: pointer; }
+    .lab-done input { accent-color: #16a34a; width: 16px; height: 16px; }
+    .lab-tag { font-size: .68rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border)); color: var(--brand); }
+    .lab-tag.gold { color: #b07d18; border-color: color-mix(in srgb, #e0a020 40%, var(--border)); }
+    .lab-chart { width: 100%; height: auto; }
+    .lab-chart .bar { fill: color-mix(in srgb, var(--brand) 78%, #fff); }
+    .lab-chart .bar.today { fill: var(--brand); }
+    .lab-chart .bar-empty { fill: color-mix(in srgb, var(--border) 60%, transparent); }
+    .lab-chart text { fill: var(--muted); font-size: 9px; font-weight: 700; }
+    .lab-chart text.v { fill: var(--text); font-size: 9.5px; }
+    @media print {
+      .site-header, .site-footer, .ow-hero, .ow-tabs, .lab-no-print, #labPaneTimer { display: none !important; }
+      .ow-pane { display: block !important; animation: none !important; }
+      .ow-pane#labPanePlanner > .ow-grid > .ow-card:first-child { display: none !important; }
+      .ow-card, .lab-day { box-shadow: none !important; border-color: #999 !important; break-inside: avoid; }
+      body, .ow-card, .lab-day { background: #fff !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lab-ring .ring-prog, .lab-prog i { transition: none !important; }
+      .lab-pulse { animation: none !important; }
+    }
+  </style>
+  <div class="wrap">
+
+    <section class="ow-hero">
+      <div class="ow-hero-top">
+        <span class="ow-badge">برنامه‌ساز هوشمند</span>
+        <span class="ow-badge gold">تایمر تمرکز پومودورو</span>
+      </div>
+      <h1>تمرکز کن، بعد با یک برنامهٔ واقعی برای شب امتحان آماده شو</h1>
+      <p>
+        در زبانهٔ <b>تایمر تمرکز</b> با روش پومودورو مطالعه می‌کنی؛ هر جلسهٔ تمرکز ثبت می‌شود تا آمار امروز،
+        این هفته و نمودار هفت‌روزه‌ات را ببینی. در زبانهٔ <b>برنامه‌ساز شب امتحان</b> تاریخ امتحان و فصل‌های
+        کتاب‌های پایهٔ هفتم، هشتم و نهم را انتخاب می‌کنی و یک برنامهٔ روزبه‌روز، دقیقه‌محور و درست پیش از
+        امتحان تحویل می‌گیری. همه‌چیز روی همین دستگاه ذخیره می‌شود.
+      </p>
+      <div class="ow-kpis" id="labHeroKpis"></div>
+    </section>
+
+    <div class="ow-tabs" id="labTabs" role="tablist" aria-label="بخش‌های برنامه‌ساز">
+      <button class="ow-tab" data-tab="timer" role="tab" aria-selected="true" aria-controls="labPaneTimer" id="labTabTimer">۱ · تایمر تمرکز</button>
+      <button class="ow-tab" data-tab="planner" role="tab" aria-selected="false" aria-controls="labPanePlanner" id="labTabPlanner" tabindex="-1">۲ · برنامه‌ساز شب امتحان</button>
+    </div>
+
+    <!-- ===================== زبانهٔ ۱: تایمر تمرکز ===================== -->
+    <div class="ow-pane" id="labPaneTimer" data-pane="timer" data-on="1" role="tabpanel" aria-labelledby="labTabTimer">
+      <div class="ow-grid">
+
+        <div class="ow-card">
+          <h3>تایمر تمرکز (پومودورو)</h3>
+          <p class="ow-note">مدت‌ها را پیش از شروع تنظیم کن. مراحل خودکار جابه‌جا می‌شوند و پایان هر مرحله با یک بُوق کوتاه خبر داده می‌شود.</p>
+
+          <div class="ow-row">
+            <label class="ow-f"><span>زمان تمرکز (دقیقه)</span>
+              <input type="text" inputmode="numeric" data-num="1" id="cfgFocus" value="25" aria-describedby="labCfgHint">
+            </label>
+            <label class="ow-f"><span>استراحت کوتاه (دقیقه)</span>
+              <input type="text" inputmode="numeric" data-num="1" id="cfgShort" value="5">
+            </label>
+            <label class="ow-f"><span>استراحت بلند (دقیقه)</span>
+              <input type="text" inputmode="numeric" data-num="1" id="cfgLong" value="15">
+            </label>
+            <label class="ow-f"><span>تعداد چرخه</span>
+              <input type="text" inputmode="numeric" data-num="1" id="cfgCycles" value="4">
+            </label>
+          </div>
+          <div class="ow-note" id="labCfgHint">عددها را با رقم فارسی یا لاتین بنویس؛ هر دو پذیرفته می‌شود. پاک‌کردن یک کادر، مقدار پیش‌فرض را برمی‌گرداند.</div>
+
+          <div class="lab-ring" id="labRing" data-break="0" role="group" aria-label="وضعیت تایمر تمرکز">
+            <svg viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+              <circle class="ring-bg" cx="75" cy="75" r="62"></circle>
+              <circle class="ring-prog" id="labRingProg" cx="75" cy="75" r="62"></circle>
+            </svg>
+            <div class="lab-ring-mid">
+              <b id="labTime" aria-live="off">۲۵:۰۰</b>
+              <span id="labPhase">زمان تمرکز</span>
+              <span id="labCycle">چرخهٔ ۱ از ۴</span>
+            </div>
+          </div>
+          <div class="ow-note lab-live" id="labLive" role="status" aria-live="polite"></div>
+
+          <div class="ow-acts">
+            <button class="ow-btn primary" id="labStart">شروع</button>
+            <button class="ow-btn" id="labPause">توقف</button>
+            <button class="ow-btn" id="labReset">بازنشانی</button>
+            <button class="ow-btn" id="labSkip">ردکردن مرحله</button>
+          </div>
+
+          <div class="ow-opts" style="margin-top:14px">
+            <div class="ow-opt">
+              <div class="t"><b>اعلان رومیزی</b><span>پایان هر مرحله را روی میزکار خبر می‌دهد. اجازهٔ اعلان فقط با زدن همین دکمه خواسته می‌شود.</span></div>
+              <button class="ow-btn sm" id="labNotify">فعال‌سازی اعلان</button>
+            </div>
+            <div class="ow-opt">
+              <div class="t"><b>حالت تمرکز</b><span>اگر سایت حالت تمرکز (کلاس <code>r14-focus</code>) را داشته باشد، نوارها پنهان می‌شوند تا حواست پرت نشود.</span></div>
+              <button class="ow-sw" id="labFocus" aria-pressed="false" aria-label="حالت تمرکز"></button>
+            </div>
+          </div>
+
+          <div class="ow-row" style="margin-top:14px">
+            <label class="ow-f"><span>کتاب / درس (برای ثبت جلسه)</span>
+              <input type="text" id="labSubject" list="labSubjectList" placeholder="مثال: ریاضی هشتم">
+              <datalist id="labSubjectList"></datalist>
+            </label>
+            <label class="ow-f"><span>مبحث / فصل</span>
+              <input type="text" id="labLesson" list="labLessonList" placeholder="مثال: فصل ۲ — عددهای گویا">
+              <datalist id="labLessonList"></datalist>
+            </label>
+          </div>
+          <div class="ow-msg" id="labTMsg" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>آمار تمرکز</h3>
+          <p class="ow-note">هر جلسهٔ تمرکز کامل‌شده در همین دستگاه ذخیره می‌شود: مجموع امروز، مجموع این هفته و سهم هر کتاب.</p>
+          <div class="ow-kpis" id="labStats"></div>
+
+          <h4 style="margin:18px 0 8px;font-size:.9rem">سهم کتاب‌ها</h4>
+          <div class="ow-opts" id="labSubjects"><div class="ow-note">هنوز جلسه‌ای ثبت نشده است.</div></div>
+
+          <h4 style="margin:18px 0 8px;font-size:.9rem">هفت روز گذشته</h4>
+          <div id="labChartBox"></div>
+
+          <div class="ow-acts">
+            <button class="ow-btn danger sm" id="labWipe">پاک‌کردن آمار تمرین</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================== زبانهٔ ۲: برنامه‌ساز شب امتحان ===================== -->
+    <div class="ow-pane" id="labPanePlanner" data-pane="planner" data-on="0" role="tabpanel" aria-labelledby="labTabPlanner">
+      <div class="ow-grid">
+
+        <div class="ow-card">
+          <h3>برنامه‌ساز هوشمند شب امتحان</h3>
+          <p class="ow-note">پایه و کتاب را انتخاب کن، فصل‌هایی را که باید بخوانی تیک بزن، بعد تاریخ امتحان را بده. برنامه از امروز تا روز پیش از امتحان چیده می‌شود و روز آخر «مرور نهایی» است.</p>
+
+          <div class="ow-row">
+            <label class="ow-f"><span>تاریخ امتحان</span>
+              <input type="date" id="pExam" aria-describedby="pExamHint">
+            </label>
+            <label class="ow-f"><span>تعداد روزهای مطالعه</span>
+              <input type="text" inputmode="numeric" data-num="1" id="pDays" value="5">
+            </label>
+            <label class="ow-f"><span>دقیقهٔ مطالعهٔ روزانه</span>
+              <input type="text" inputmode="numeric" data-num="1" id="pMinutes" value="90">
+            </label>
+          </div>
+          <div class="ow-note" id="pExamHint">تاریخ امتحان را از تقویم انتخاب کن؛ معادل شمسی همین‌جا نشان داده می‌شود.</div>
+
+          <div class="ow-row">
+            <label class="ow-f"><span>پایه</span>
+              <select id="pGrade">
+                <option value="7">هفتم</option>
+                <option value="8" selected>هشتم</option>
+                <option value="9">نهم</option>
+              </select>
+            </label>
+            <label class="ow-f"><span>کتاب</span><select id="pBook"></select></label>
+            <label class="ow-f"><span>جست‌وجوی فصل</span><input type="text" id="pSearch" placeholder="بخشی از نام فصل…"></label>
+          </div>
+
+          <div class="ow-acts lab-no-print" style="margin:0 0 8px">
+            <button class="ow-btn sm" id="pAll">انتخاب همهٔ فصل‌ها</button>
+            <button class="ow-btn sm" id="pNone">برداشتن انتخاب‌ها</button>
+            <button class="ow-btn sm" id="pForce">افزودن فصل‌های نشان‌داده‌شده</button>
+          </div>
+
+          <div class="lab-chk" id="pChapters" role="group" aria-label="انتخاب فصل‌ها برای مطالعه"><div class="lab-chk-empty">در حال خواندن فهرست درس‌ها…</div></div>
+
+          <h4 style="margin:16px 0 8px;font-size:.9rem">فصل‌های انتخاب‌شده (<span id="pickedCount">۰</span>)</h4>
+          <div class="ow-opts" id="pPicked"><div class="ow-note">هنوز فصلی انتخاب نشده است.</div></div>
+
+          <div class="ow-row lab-no-print" style="margin-top:14px">
+            <label class="ow-f"><span>قالب فایل خروجی</span>
+              <select id="pFormat">
+                <option value="txt">متن خوانا (txt)</option>
+                <option value="json">دادهٔ ساختاریافته (json)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="ow-acts lab-no-print">
+            <button class="ow-btn primary" id="pBuild">ساخت برنامه</button>
+            <button class="ow-btn danger" id="pClear">پاک‌کردن</button>
+            <button class="ow-btn" id="pPrint">چاپ</button>
+            <button class="ow-btn" id="pSave">ذخیره به‌عنوان فایل</button>
+          </div>
+          <div class="ow-msg" id="labPMsg" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="ow-card">
+          <h3>برنامهٔ روزها</h3>
+          <p class="ow-note">هر روز یک کارت است: فصل‌ها، درس‌ها و دقیقهٔ برآوردی. کنار هر روز تیک «انجام شد» بگذار تا پیشرفتت ذخیره شود.</p>
+          <div class="ow-kpis" id="labPlanStats"></div>
+
+          <div class="lab-prog" id="labProgWrap" role="progressbar" aria-label="پیشرفت برنامه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="margin:14px 0 14px">
+            <i id="labProg"></i>
+          </div>
+
+          <div class="lab-days" id="pDays2" aria-live="polite"><div class="ow-note">هنوز برنامه‌ای ساخته نشده است. فصل‌ها را انتخاب کن و «ساخت برنامه» را بزن.</div></div>
+
+          <div class="ow-acts lab-no-print">
+            <button class="ow-btn sm" id="pAllDone">تیک همهٔ روزها</button>
+            <button class="ow-btn sm" id="pNoDone">برداشتن همهٔ تیک‌ها</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap sh-foot-wrap">
+    <div class="sh-foot-cols">
+      <div><h4>درس‌خوانی</h4><ul><li><a href="jozve.html">جزوه‌ها</a></li><li><a href="library.html">جزوهٔ رهنما</a></li><li><a href="exam-bank.html">بانک نمونه‌سؤال</a></li><li><a href="flashcards.html">فلش‌کارت</a></li></ul></div>
+      <div><h4>پنل‌ها</h4><ul><li><a href="panel.html">پنل من</a></li><li><a href="owner.html">پنل مالک</a></li><li><a href="panel-manager.html">پنل مدیر</a></li><li><a href="panel-teacher.html">پنل دبیر</a></li></ul></div>
+      <div><h4>پیگیری</h4><ul><li><a href="report.html">کارنامه</a></li><li><a href="dashboard.html">داشبورد</a></li><li><a href="settings.html">تنظیمات</a></li><li><a href="about.html">دربارهٔ ما</a></li></ul></div>
+      <div><h4>رهنما</h4><ul><li><a href="faq.html">پرسش‌های پرتکرار</a></li><li><a href="terms.html">قوانین</a></li><li><a href="privacy.html">حریم خصوصی</a></li><li><a href="report-abuse.html">گزارش تخلف</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>برنامه‌ساز هوشمند و تایمر تمرکز</span><span>ساخته‌شده برای مطالعهٔ بهتر</span></div>
+  </div>
+</footer>
+
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/plus.js?v=4" defer></script>
+  <script src="assets/ux-plus.js?v=1" defer></script>
+  <script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/panel-plus.js?v=42.2" defer></script>
+<script src="assets/lab-plan.js?v=1.0" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

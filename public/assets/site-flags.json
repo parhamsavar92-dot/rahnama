@@ -1,8 +1,17 @@
 {
-  "_راهنما": "تنظیمات سراسری سایت روی میزبانی استاتیک (مثل GitHub Pages). این فایل برای همهٔ بازدیدکنندگان اعمال می‌شود. برای تغییر، فقط مقدارها را عوض کنید و فایل را دوباره منتشر کنید.",
-  "aiMaintenance": false,
-  "consultMaintenance": true,
+  "_راهنما": "تنظیمات سراسری سایت برای میزبانی استاتیک (مثل GitHub Pages). این فایل برای همهٔ بازدیدکنندگان اعمال می‌شود. برای تغییر، فقط مقدارها را عوض کنید و دوباره منتشر کنید.",
+  "_توجه": "aiMaintenance و consultMaintenance باید false باشند تا دستیار و مشاوره باز باشند. مقدار true آن‌ها را روی همهٔ بازدیدکنندگان در حالت تعمیر می‌گذارد.",
   "maintenance": false,
-  "aiMaintenanceNote": "دستیار هوشمند موقتاً در حال تعمیر و به‌روزرسانی است. لطفاً کمی بعد برگرد.",
-  "consultMaintenanceNote": "مشاورهٔ آنلاین موقتاً در حال تعمیر و به‌روزرسانی است. لطفاً کمی بعد برگرد."
+  "aiMaintenance": false,
+  "consultMaintenance": false,
+  "registrationOpen": true,
+  "aiEnabled": true,
+  "consultEnabled": true,
+  "aiMaintenanceNote": "",
+  "consultMaintenanceNote": "",
+  "maintenanceNote": "",
+  "announcement": {
+    "active": false,
+    "text": ""
+  }
 }

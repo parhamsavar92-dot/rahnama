@@ -1,0 +1,29 @@
+/* رهنما — کارت «آمار و شبکهٔ من» */
+.pe-card { margin: 18px 0; }
+.pe-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 860px) { .pe-grid { grid-template-columns: 1fr; } }
+
+.pe-box {
+  border: 1px solid var(--r13-hair, var(--border)); border-radius: 16px;
+  background: var(--surface-2); padding: 14px 16px;
+}
+.pe-box > b { display: block; font-size: .8rem; margin-bottom: 10px; }
+
+.pe-bars { display: flex; align-items: flex-end; gap: 6px; height: 130px; }
+.pe-bar {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; gap: 4px; height: 100%;
+}
+.pe-bar i {
+  display: block; width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #000));
+  min-height: 0; transition: height .3s var(--r13-ease, ease);
+}
+.pe-bar span { font-size: .62rem; color: var(--muted); }
+.pe-bar b { font-size: .68rem; font-weight: 800; }
+
+.pe-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 0; font-size: .8rem; }
+.pe-dl dt { color: var(--muted); font-weight: 700; }
+.pe-dl dd { margin: 0; font-weight: 700; word-break: break-word; }
+.pe-samples { margin-top: 10px; font-size: .68rem; color: var(--muted); line-height: 1.9; }
+.pe-loading, .pe-empty { font-size: .78rem; color: var(--muted); line-height: 2; margin: 0; }

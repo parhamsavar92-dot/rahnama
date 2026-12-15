@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>جزوهٔ رهنما — جزوه‌های تازهٔ مالک سایت | پایهٔ هفتم، هشتم و نهم</title>
+<meta name="description" content="جزوه‌های تازه‌ای که مالک سایت در رهنما منتشر کرده است: جزوهٔ کامل، نکته‌های کلیدی، مرور شب امتحان و نمونه‌سؤال — دسته‌بندی‌شده بر پایه، کتاب و فصل.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="جزوهٔ رهنما — جزوه‌های تازهٔ مالک سایت">
+<meta property="og:description" content="جزوه، نکته، مرور شب امتحان و نمونه‌سؤال — منتشرشده از پنل مالک رهنما.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-base="" data-grade="8">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-text">رهنما<small>دورهٔ اول متوسطه · کلاس مجازی</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a class="r15-ai-link" href="ai-studio.html">لنسیج ای ای</a>
+      <a href="jozve.html">جزوه‌ها</a>
+      <a href="library.html">جزوهٔ رهنما</a>
+      <a href="exam-bank.html">بانک نمونه‌سؤال</a>
+      <a href="owner.html">پنل مالک</a>
+      <button class="icon-btn" data-dock-saved aria-label="ذخیره‌شده‌ها"></button>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+      <button class="icon-btn" data-nav-toggle aria-label="فهرست"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="ow-page">
+  <div class="wrap">
+
+    <section class="ow-hero">
+      <div class="ow-hero-top">
+        <span class="ow-badge">جزوهٔ رهنما</span>
+        <span class="ow-badge">منتشرشده از پنل مالک</span>
+      </div>
+      <h1>جزوه‌های تازه، دسته‌بندی‌شده بر پایه و فصل</h1>
+      <p>
+        هر چه مالک سایت از <a href="owner.html">پنل مالک</a> بسازد و منتشر کند، همین‌جا می‌آید:
+        جزوهٔ کامل، نکته‌های کلیدی، مرور شب امتحان و نمونه‌سؤال. با فیلتر پایه و کتاب، سریع به آن‌چه می‌خواهی برس.
+      </p>
+      <div class="ow-kpis" id="libKpis"></div>
+    </section>
+
+    <section class="ow-card" style="margin-bottom:16px">
+      <div class="ow-row">
+        <label class="ow-f"><span>جست‌وجو</span><input type="text" id="libSearch" placeholder="عنوان، فصل، برچسب…"></label>
+        <label class="ow-f"><span>پایه</span>
+          <select id="libGrade">
+            <option value="">همه</option>
+            <option value="7">هفتم</option>
+            <option value="8" selected>هشتم</option>
+            <option value="9">نهم</option>
+          </select>
+        </label>
+        <label class="ow-f"><span>کتاب</span><select id="libBook"><option value="">همه</option></select></label>
+        <label class="ow-f"><span>نوع</span>
+          <select id="libKind">
+            <option value="">همه</option>
+            <option value="jozve">جزوهٔ کامل</option>
+            <option value="notes">نکته‌های کلیدی</option>
+            <option value="cheatsheet">مرور شب امتحان</option>
+            <option value="exam">نمونه‌سؤال</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section id="libList" class="ow-list" aria-live="polite"></section>
+
+    <!-- خوانندهٔ جزوه -->
+    <section class="ow-card" id="libReader" hidden style="margin-top:18px">
+      <div class="ow-acts" style="margin:0 0 12px">
+        <button class="ow-btn sm" id="libClose">بستن</button>
+        <button class="ow-btn sm" id="libPrint">چاپ</button>
+        <a class="ow-btn sm" id="libPermalink" href="#">پیوند یکتا</a>
+      </div>
+      <div class="ow-prev" id="libBody"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap sh-foot-wrap">
+    <div class="sh-foot-cols">
+      <div><h4>درس‌خوانی</h4><ul><li><a href="jozve.html">جزوه‌ها</a></li><li><a href="library.html">جزوهٔ رهنما</a></li><li><a href="exam-bank.html">بانک نمونه‌سؤال</a></li><li><a href="flashcards.html">فلش‌کارت</a></li></ul></div>
+      <div><h4>پنل‌ها</h4><ul><li><a href="panel.html">پنل من</a></li><li><a href="owner.html">پنل مالک</a></li><li><a href="panel-manager.html">پنل مدیر</a></li><li><a href="panel-teacher.html">پنل دبیر</a></li></ul></div>
+      <div><h4>پیگیری</h4><ul><li><a href="report.html">کارنامه</a></li><li><a href="dashboard.html">داشبورد</a></li><li><a href="settings.html">تنظیمات</a></li><li><a href="about.html">دربارهٔ ما</a></li></ul></div>
+      <div><h4>رهنما</h4><ul><li><a href="faq.html">پرسش‌های پرتکرار</a></li><li><a href="terms.html">قوانین</a></li><li><a href="privacy.html">حریم خصوصی</a></li><li><a href="report-abuse.html">گزارش تخلف</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>جزوهٔ رهنما</span><span>ساخته‌شده برای مطالعهٔ بهتر</span></div>
+  </div>
+</footer>
+
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/plus.js?v=4" defer></script>
+  <script src="assets/ux-plus.js?v=1" defer></script>
+  <script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/library.js?v=15.0" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

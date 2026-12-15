@@ -417,7 +417,11 @@
   }
   D.addEventListener("visibilitychange", function () { if (!D.hidden) maybeRefresh(); });
   window.addEventListener("focus", maybeRefresh);
-  setInterval(function () { if (!D.hidden) { last = Date.now(); load(true); } }, 30000);
+  /* جزوهٔ تازه از کانال زنده می‌آید؛ پرس‌وجوی دوره‌ای فقط پشتیبان است. */
+  try {
+    if (window.HK && window.HK.live) window.HK.live.on("library", function () { last = Date.now(); load(true); });
+  } catch (e) { }
+  setInterval(function () { if (!D.hidden) { last = Date.now(); load(true); } }, 90000);
 
   load(false);
 })();

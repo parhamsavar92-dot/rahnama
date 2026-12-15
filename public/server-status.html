@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وضعیت سرور | رهنما</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{
+    --ink:#111827; --muted:#6b7280; --bg:#f7f8fb; --card:#fff; --line:#e5e7eb;
+    --ok:#0f9d58; --okbg:#e8f7ee; --warn:#b45309; --warnbg:#fef3c7; --err:#b91c1c; --errbg:#fee2e2;
+    --brand:#5b5bd6;
+  }
+  html[data-theme="dark"]{
+    --ink:#e8edf5; --muted:#9aa7b8; --bg:#0b0f16; --card:#131a24; --line:#243040;
+    --ok:#5eead4; --okbg:rgba(45,212,191,.12); --warn:#fbbf24; --warnbg:rgba(251,191,36,.12);
+    --err:#fca5a5; --errbg:rgba(248,113,113,.12); --brand:#8b8bfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.9 Vazirmatn,system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--brand),#22d3ee);display:grid;place-items:center;color:#fff;font-weight:900}
+  h1{font-size:1.3rem;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(15,23,42,.05)}
+  .row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .k{font-weight:800}
+  .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:var(--muted);word-break:break-all;text-align:left;direction:ltr}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}
+  .ok{background:var(--okbg);color:var(--ok)} .warn{background:var(--warnbg);color:var(--warn)} .err{background:var(--errbg);color:var(--err)}
+  .big{font-size:1.05rem;font-weight:900;margin:0}
+</style>
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-no-gate="1">
+<div class="wrap">
+  <header>
+    <div class="logo">ر</div>
+    <div><h1>وضعیت سرور</h1></div>
+  </header>
+
+  <div class="card" id="summary">
+    <p class="big">در حال بررسی…</p>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="k">آدرس بک‌اند (apiBase)</span><span id="baseV" class="v">—</span></div>
+    <div class="row" style="margin-top:8px"><span class="k">وضعیت /api/__status</span><span id="stV" class="pill warn">بررسی…</span></div>
+    <div class="row" style="margin-top:8px"><span class="k">وضعیت /api/health</span><span id="hlV" class="pill warn">بررسی…</span></div>
+    <div class="row" style="margin-top:8px"><span class="k">کانال زنده (SSE)</span><span id="sseV" class="pill warn">بررسی…</span></div>
+    <div class="row" style="margin-top:8px"><span class="k">کوکی نشست</span><span id="ckV" class="pill warn">بررسی…</span></div>
+  </div>
+</div>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script>
+(function () {
+  var CFG = window.RAHNAMA_CONFIG || {};
+  var qAPI = ""; try { qAPI = new URLSearchParams(location.search).get("api") || ""; } catch (e) { }
+  if (qAPI) { try { qAPI === "reset" ? localStorage.removeItem("hk:api") : localStorage.setItem("hk:api", qAPI); } catch (e) { } }
+  var savedAPI = ""; try { savedAPI = localStorage.getItem("hk:api") || ""; } catch (e) { }
+  var BASE = String(CFG.apiBase || qAPI || savedAPI || "").replace(/\/+$/, "");
+  var $ = function (id) { return document.getElementById(id); };
+  function setPill(el, state, text) { el.className = "pill " + state; el.textContent = text; }
+  function api(p) { return BASE + p; }
+  $("baseV").textContent = BASE || "(همین دامنه)";
+
+  var results = { status: false, health: false, sse: false, cookie: false };
+  function render() {
+    var okAll = results.status && results.health && results.sse;
+    $("summary").innerHTML = okAll
+      ? '<p class="big">✅ متصل و سالم</p>'
+      : '<p class="big">⚠️ نیاز به بررسی</p>';
+  }
+
+  fetch(api("/api/__status"), { credentials: BASE ? "include" : "same-origin", cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (j) {
+      results.status = !!(j && j.server === "d1");
+      setPill($("stV"), results.status ? "ok" : "warn", results.status ? ("متصل · نسخه " + (j.version || "?")) : "پاسخ نامعتبر");
+      if (results.status) {
+        document.cookie = "hk_probe=1; Path=/; SameSite=Lax";
+        results.cookie = document.cookie.indexOf("hk_probe=1") > -1;
+        setPill($("ckV"), results.cookie ? "ok" : "warn", results.cookie ? "فعال" : "مسدود");
+      }
+      render();
+    })
+    .catch(function () { setPill($("stV"), "err", "بی‌پاسخ"); render(); });
+
+  fetch(api("/api/health"), { credentials: BASE ? "include" : "same-origin", cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      results.health = !!(j && j.ok);
+      setPill($("hlV"), results.health ? "ok" : "err", results.health ? ("سالم · " + (j.version || "")) : "خطا");
+      render();
+    })
+    .catch(function () { setPill($("hlV"), "err", "بی‌پاسخ"); render(); });
+
+  try {
+    var es = new EventSource(api("/api/live"));
+    var t = setTimeout(function () {
+      try { es.close(); } catch (e) { }
+      setPill($("sseV"), results.sse ? "ok" : "warn", results.sse ? "باز و سالم" : "بدون رویداد");
+      render();
+    }, 5000);
+    es.onmessage = function () { results.sse = true; clearTimeout(t); setPill($("sseV"), "ok", "باز و سالم"); try { es.close(); } catch (e) { } render(); };
+    es.onerror = function () { };
+  } catch (e) { setPill($("sseV"), "err", "پشتیبانی نمی‌شود"); }
+})();
+</script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>

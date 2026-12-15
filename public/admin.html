@@ -1,46 +1,40 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
+<script src="assets/gate.js?v=7.7"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>پنل مدیریت — رهنما</title>
 <meta name="description" content="پنل مدیریت رهنما: کاربران، عضویت‌ها، پیشرفت دانش‌آموزان، اعلان سراسری، تنظیمات سایت، گزارش رویدادها و خروجی داده‌ها.">
-<link rel="stylesheet" href="assets/fonts.css?v=10.0">
-<link rel="stylesheet" href="assets/style.css?v=10.0">
-<meta name="theme-color" content="#6d5efc">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+  <link rel="stylesheet" href="assets/print.css?v=22.2" media="print">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/icons/favicon.png">
-<link rel="stylesheet" href="assets/enhance.css?v=10.0">
-<link rel="stylesheet" href="assets/ultra.css?v=10.0">
-<link rel="stylesheet" href="assets/hk.css?v=10.0">
-<link rel="stylesheet" href="assets/hk3d.css?v=10.0">
-<link rel="stylesheet" href="assets/hk-school.css?v=10.0">
-<link rel="stylesheet" href="assets/admin.css?v=10.0">
-<link rel="stylesheet" href="assets/print.css?v=10.0">
-  <link rel="stylesheet" href="assets/ai2.css?v=10.0">
-  <!-- seo:domain -->
-  <link rel="canonical" href="https://www.hamkardarsi.ir/admin.html">
+<!-- seo:domain -->
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="رهنما">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:title" content="پنل مدیریت — رهنما">
   <meta property="og:description" content="پنل مدیریت رهنما: کاربران، عضویت‌ها، پیشرفت دانش‌آموزان، اعلان سراسری، تنظیمات سایت، گزارش رویدادها و خروجی داده‌ها.">
-  <meta property="og:url" content="https://www.hamkardarsi.ir/admin.html">
-  <meta property="og:image" content="https://www.hamkardarsi.ir/assets/icons/icon-512.png">
+  <meta property="og:image" content="assets/icons/icon-512.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="پنل مدیریت — رهنما">
   <meta name="twitter:description" content="پنل مدیریت رهنما: کاربران، عضویت‌ها، پیشرفت دانش‌آموزان، اعلان سراسری، تنظیمات سایت، گزارش رویدادها و خروجی داده‌ها.">
-  <meta name="twitter:image" content="https://www.hamkardarsi.ir/assets/icons/icon-512.png">
+  <meta name="twitter:image" content="assets/icons/icon-512.png">
   <!-- /seo:domain -->
-<link rel="stylesheet" href="assets/polish.css?v=10.0">
-<link rel="stylesheet" href="assets/cute.css?v=10.0">
-<link rel="stylesheet" href="assets/r6.css?v=10.0">
- <link rel="stylesheet" href="assets/r7.css?v=10.0">
- <link rel="stylesheet" href="assets/r8.css?v=10.0">
- <link rel="stylesheet" href="assets/r9.css?v=10.0">
- <link rel="stylesheet" href="assets/r10.css?v=10.0">
-<link rel="stylesheet" href="assets/r13.css?v=10.0">
-<link rel="stylesheet" href="assets/r14.css?v=10.0">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+<link rel="stylesheet" href="assets/modern-ux.css">
 </head>
 <body data-grade="8" data-base="" data-subject="admin">
 <div id="readbar"></div>
@@ -68,10 +62,28 @@
 
     <nav class="adm-nav" aria-label="بخش‌های پنل">
       <button data-nav="overview" class="on"><span class="ic">▦</span> نمای کلی</button>
+      <button onclick="location.href='panel-admin.html'" style="background:rgba(14,165,165,0.12);color:var(--brand);font-weight:800"><span class="ic">💼</span> میز کار مستقل ادمین ↗</button>
+      <button data-nav="access-hub"><span class="ic">🛡</span> ۱. دسترسی و ادمین‌های مستقل</button>
+      <button data-nav="live-metrics"><span class="ic">⚡</span> ۲. مانیتورینگ زنده سرور</button>
+      <button data-nav="ai-center"><span class="ic">🧠</span> ۳. مدیریت موتور هوش مصنوعی</button>
+      <button data-nav="class-live"><span class="ic">🎓</span> ۴. نظارت کلاس‌های آنلاین</button>
+      <button data-nav="exam-hub"><span class="ic">📝</span> ۵. مرکز آزمون و بانک سؤال</button>
+      <button data-nav="finance-subs"><span class="ic">💳</span> ۶. امور مالی و اشتراک‌ها</button>
+      <button data-nav="tickets-desk"><span class="ic">🎫</span> ۷. میز پشتیبانی و تیکتینگ</button>
+      <button data-nav="cms-publishing"><span class="ic">📚</span> ۸. نشر دیجیتال و جزوه‌ها</button>
+      <button data-nav="security-shield"><span class="ic">🛡</span> ۹. سپر امنیتی و فایروال WAF</button>
+      <button data-nav="backup-recovery"><span class="ic">💾</span> ۱۰. پشتیبان‌گیری و بازیابی</button>
       <button data-nav="users" hidden><span class="ic">👥</span> کاربران <span class="badge" data-badge="users">۰</span></button>
+      <button data-nav="study" hidden><span class="ic">🏅</span> درس‌خوان‌ها</button>
       <button data-nav="announce"><span class="ic">📣</span> اعلان سراسری</button>
+      <button data-nav="admins"><span class="ic">🛡</span> ادمین‌ها و تگ‌ها</button>
+      <button data-nav="exams"><span class="ic">📝</span> آزمون‌های مدرسه</button>
+      <button data-nav="coowners" data-admin-only><span class="ic">♛</span> مالکان همکار</button>
+      <button data-nav="discipline"><span class="ic">🪪</span> انضباط و مبصر</button>
+      <button data-nav="teacher-hub"><span class="ic">📚</span> استودیوی دبیر</button>
       <button data-nav="settings" data-admin-only><span class="ic">⚙</span> تنظیمات سایت</button>
-      <button data-nav="school"><span class="ic">🎓</span> کلاس و</button>
+      <button data-nav="appearance" data-admin-only><span class="ic">🎨</span> ظاهر و فونت</button>
+      <button data-nav="school"><span class="ic">🎓</span> کلاس و مدرسه</button>
       <button data-nav="events"><span class="ic">📈</span> گزارش رویدادها</button>
       <button data-nav="audit"><span class="ic">🧾</span> گزارش اقدامات</button>
       <button data-nav="tools" data-admin-only><span class="ic">🧰</span> ابزار و خروجی</button>
@@ -143,6 +155,7 @@
           <span class="chip" id="admUsersCount">—</span>
           <span class="sp" style="margin-inline-start:auto"></span>
           <button class="btn btn-ghost btn-sm" id="toolExportUsers">خروجی CSV کاربران</button>
+          <button class="btn btn-ghost btn-sm" id="toolDedupe" title="اگر یک ایمیل چند پروفایل دارد، همه را در یکی ادغام می‌کند">ادغام پروفایل‌های تکراری</button>
         </div>
         <div class="adm-tablewrap mt-3">
           <table class="adm-table" id="admTable">
@@ -166,8 +179,306 @@
       </div>
     </section>
 
+    <!-- ============================ درس‌خوان‌ها ============================ -->
+    <section class="adm-pane" data-pane="study" hidden>
+      <div class="card">
+        <div class="flex" style="align-items:center;gap:12px;flex-wrap:wrap">
+          <h4 style="margin:0"><span class="card-icon">🏅</span> درس‌خوان‌ها — رتبه بر پایهٔ زمان واقعیِ ماندن در جزوه</h4>
+          <span class="chip" id="admStudyCount">—</span>
+          <span style="margin-inline-start:auto"></span>
+          <button class="btn btn-primary btn-sm" id="admStudyAward">تیک آبی + تگ «دانش‌آموز برتر» به نفر اول</button>
+        </div>
+        <p style="font-size:.82rem;color:var(--muted);margin:10px 0 0">
+          زمان از ضربان‌های خودِ صفحهٔ جزوه جمع می‌شود (فقط وقتی صفحه باز و در دید است).
+          تگ «دانش‌آموز برتر» همیشه روی یک نفر می‌ماند و تیک آبی همراهش داده می‌شود.
+        </p>
+        <div class="adm-tablewrap mt-3">
+          <table class="adm-table">
+            <thead><tr><th>رتبه</th><th>دانش‌آموز</th><th>پایه</th><th>مدرسه</th><th>دقیقه در جزوه</th><th>نشان</th><th>اقدام</th></tr></thead>
+            <tbody id="admStudy"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px">در حال بارگذاری…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================== اعلان ============================== -->
-    <section class="adm-pane" data-pane="announce" hidden>
+    <section class="adm-pane" data-pane="admins" hidden>
+  <div class="adm-card" style="margin-bottom:14px">
+    <h3 style="margin:0 0 4px">انتخاب ادمین و تگ ادمین</h3>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.95;margin:0 0 14px">
+      هر کسی را این‌جا ادمین کنی، تگش کنار نامش در همهٔ صفحه‌ها دیده می‌شود و به
+      <a href="admins.html" style="color:var(--brand)">پنل ادمین</a> جداگانه دسترسی می‌گیرد —
+      نه همین پنل مدیریت. آن پنل هیچ ایمیل، شماره، کد ملی یا دادهٔ مالی نمی‌بیند.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <input class="os-input" id="admPickQ" placeholder="نام یا ایمیل کاربر…" style="flex:1;min-width:180px">
+      <button class="os-btn os-btn-primary" id="admPickFind">جست‌وجو</button>
+      <a class="os-btn os-btn-ghost" href="admins.html">باز کردن پنل ادمین ↗</a>
+    </div>
+    <div id="admPickResults" style="margin-top:12px"></div>
+  </div>
+
+  <div class="adm-card">
+    <h3 style="margin:0 0 10px">ادمین‌های فعلی</h3>
+    <div style="overflow:auto">
+      <table class="os-table">
+        <thead><tr><th>نام</th><th>نقش</th><th>تگ ادمین</th><th>ثبت</th></tr></thead>
+        <tbody id="admPickList"><tr><td colspan="4">در حال بارگذاری…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+ </section>
+
+ <!-- ==================== آزمون‌های مدرسه (Exam Hosting Console) ==================== -->
+<section class="adm-pane" data-pane="exams" hidden>
+  <div class="adm-card" style="margin-bottom:14px;border-color:#6d5efc">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span style="font-size:1.9rem">📝</span>
+      <div style="flex:1;min-width:220px">
+        <h3 style="margin:0">مرکز برگزاری آزمون مدرسه</h3>
+        <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.9">
+          آزمون آنلاین با زمان‌سنج، سوالات چندگزینه‌ای و تشریحی، بارم‌بندی، تصحیح خودکار،
+          ضمیمهٔ برگهٔ PDF و گزارش نتایج. همهٔ تنظیمات در یک صفحه.
+        </p>
+      </div>
+      <button class="os-btn os-btn-primary" id="exNew">＋ آزمون جدید</button>
+      <button class="os-btn os-btn-ghost" id="exReload">↺ تازه‌سازی</button>
+    </div>
+  </div>
+
+  <div class="grid-3" id="exKpi" style="margin-bottom:14px"></div>
+
+  <!-- فرم ساخت / ویرایش آزمون -->
+  <div class="adm-card" id="exFormWrap" hidden style="margin-bottom:14px">
+    <h3 style="margin:0 0 12px" id="exFormTitle">ایجاد آزمون جدید</h3>
+    <input type="hidden" id="exId">
+
+    <div class="grid-2" style="gap:10px">
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">عنوان آزمون *</span>
+        <input id="exTitle" class="os-input" placeholder="مثلاً: آزمون میان‌ترم ریاضی هشتم" style="width:100%"></label>
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">نوع برگزاری</span>
+        <select id="exType" class="os-input" style="width:100%">
+          <option value="quiz">آنلاین — سوالات در سایت</option>
+          <option value="pdf">فایل PDF — پاسخ روی دفتر</option>
+          <option value="hybrid">ترکیبی — PDF + سوالات آنلاین</option>
+        </select></label>
+    </div>
+
+    <div class="grid-3" style="gap:10px">
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">درس</span>
+        <input id="exSubject" class="os-input" placeholder="ریاضی" style="width:100%"></label>
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">پایه</span>
+        <select id="exGrade" class="os-input" style="width:100%">
+          <option value="">همهٔ پایه‌ها</option>
+          <option value="7">هفتم</option><option value="8" selected>هشتم</option><option value="9">نهم</option>
+        </select></label>
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">مدت آزمون (دقیقه)</span>
+        <input id="exDuration" class="os-input" type="number" min="0" max="600" value="30" style="width:100%"></label>
+    </div>
+
+    <div class="grid-2" style="gap:10px">
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">شروع *</span>
+        <input id="exStart" class="os-input" type="datetime-local" style="width:100%"></label>
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">پایان *</span>
+        <input id="exEnd" class="os-input" type="datetime-local" style="width:100%"></label>
+    </div>
+
+    <label class="hk-field"><span style="font-size:12px;font-weight:800">توضیح کوتاه</span>
+      <input id="exDesc" class="os-input" placeholder="مثلاً: فصل ۱ تا ۴ — بدون ماشین‌حساب" style="width:100%"></label>
+
+    <label class="hk-field"><span style="font-size:12px;font-weight:800">راهنمای شرکت‌کنندگان</span>
+      <textarea id="exInstructions" class="os-input" rows="2" style="width:100%;resize:vertical" placeholder="نکات مهم پیش از شروع آزمون…"></textarea></label>
+
+    <div class="grid-2" style="gap:10px">
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">برگهٔ آزمون (PDF)</span>
+        <input id="exPdf" class="os-input" type="file" accept="application/pdf" style="width:100%">
+        <small id="exPdfNote" style="font-size:11px;color:var(--muted)">حداکثر ۸۰۰ کیلوبایت</small></label>
+      <div class="hk-field"><span style="font-size:12px;font-weight:800">تنظیمات پیشرفته</span>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exShuffle"> ترتیب سوالات تصادفی شود</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exShowResults" checked> نمایش نمره به دانش‌آموز</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exAllowLate"> اجازهٔ ارسال با تأخیر (۱۰ دقیقه)</label>
+          <div style="display:flex;gap:6px;align-items:center">نمرهٔ قبولی:
+            <input id="exPass" class="os-input" type="number" min="0" max="20" value="10" style="width:64px">
+            <span style="color:var(--muted)">از ۲۰</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- سازندهٔ سوالات -->
+    <div style="border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;background:var(--surface-2)">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <b style="font-size:13px">🧩 سوالات آزمون <span id="exQCount" style="color:var(--muted);font-weight:600"></span></b>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="os-btn os-btn-ghost" type="button" id="exAddMcq">＋ چندگزینه‌ای</button>
+          <button class="os-btn os-btn-ghost" type="button" id="exAddTf">＋ صحیح/غلط</button>
+          <button class="os-btn os-btn-ghost" type="button" id="exAddShort">＋ تشریحی</button>
+        </div>
+      </div>
+      <div id="exQList"></div>
+      <p id="exQEmpty" style="font-size:12px;color:var(--muted);margin:6px 0 0">هنوز سوالی اضافه نشده است. برای آزمون آنلاین حداقل یک سوال لازم است.</p>
+    </div>
+
+    <div class="adm-actions" style="margin-top:14px">
+      <button class="os-btn os-btn-primary" id="exSave">💾 ذخیرهٔ آزمون</button>
+      <button class="os-btn os-btn-ghost" id="exCancel">انصراف</button>
+    </div>
+    <div id="exMsg" style="margin-top:8px;font-size:12.5px;font-weight:700"></div>
+  </div>
+
+  <!-- فهرست آزمون‌ها -->
+  <div class="adm-card">
+    <h3 style="margin:0 0 10px">فهرست آزمون‌های مدرسه</h3>
+    <div id="exList"><div style="color:var(--muted);font-size:12.5px">در حال بارگذاری…</div></div>
+  </div>
+
+  <!-- نتایج و تصحیح -->
+  <div class="adm-card" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0">📊 نتایج و تصحیح پاسخنامه‌ها</h3>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select id="exResultFilter" class="os-input" style="padding:7px 10px"><option value="">همهٔ آزمون‌ها</option></select>
+        <button class="os-btn os-btn-ghost" id="exResultsReload">↺</button>
+      </div>
+    </div>
+    <div id="exResultsStats" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"></div>
+    <div id="exResultsTable" style="overflow:auto"></div>
+  </div>
+</section>
+
+<!-- ==================== مالکان همکار (Co-Owners Network) ==================== -->
+ <section class="adm-pane" data-pane="coowners" hidden>
+   <div class="adm-card" style="margin-bottom:14px;border-color:#f59e0b">
+     <h3 style="margin:0 0 4px">♛ شبکهٔ مالکان سایت — مالک ارشد و مالکان همکار</h3>
+     <p style="font-size:12.5px;color:var(--muted);line-height:1.95;margin:0 0 14px">
+       مالک ارشد (مؤسس) می‌تواند هر تعداد مالک همکار کنار خود انتخاب کند. هر مالک همکار
+       دقیقاً همان اختیارات مالک ارشد را دارد: پنل مالک، پنل مدیریت، انتشار جزوه، مدیریت کاربران،
+       تنظیمات سایت و همهٔ پنل‌ها. مالک ارشد همیشه قابل حذف نیست.
+     </p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+       <input class="os-input" id="admCoEmail" placeholder="ایمیل مالک همکار جدید…" dir="ltr" style="flex:1;min-width:200px">
+       <input class="os-input" id="admCoName" placeholder="نام نمایشی (اختیاری)" style="flex:1;min-width:160px">
+       <button class="os-btn os-btn-primary" id="admCoAdd">♛ افزودن مالک همکار</button>
+       <button class="os-btn os-btn-ghost" id="admCoReload">↺ تازه‌سازی</button>
+     </div>
+     <div id="admCoMsg" style="margin-top:10px;font-size:12.5px;font-weight:700"></div>
+   </div>
+
+   <div class="adm-card">
+     <h3 style="margin:0 0 10px">فهرست مالکان فعال</h3>
+     <div id="admCoList"><div style="color:var(--muted);font-size:12.5px">در حال بارگذاری…</div></div>
+   </div>
+
+   <div class="adm-card">
+     <h3 style="margin:0 0 10px">دسترسی مالکان همکار</h3>
+     <div class="grid-3" id="admCoPerms"></div>
+   </div>
+ </section>
+
+ <!-- ==================== انضباط و مبصر (Discipline & Monitor) ==================== -->
+ <section class="adm-pane" data-pane="discipline" hidden>
+   <div class="grid-2">
+     <div class="adm-card">
+       <h3 style="margin:0 0 4px">🪪 صدور کارت انضباطی</h3>
+       <p style="font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 0 12px">
+         مبصر و ناظم می‌توانند کارت سبز (تشویق)، زرد (تذکر) و قرمز (اخطار) صادر کنند. هر کارت امتیاز مثبت یا منفی دارد
+         و در کارنامهٔ رفتاری دانش‌آموز ثبت می‌شود.
+       </p>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">نام یا ایمیل دانش‌آموز *</span>
+         <input id="admDiscStudent" class="os-input" placeholder="مثلاً: سارا محمدی" style="width:100%"></label>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">نوع کارت</span>
+         <select id="admDiscType" class="os-input" style="width:100%">
+           <option value="green">⭐ کارت سبز — تشویق (+۳ امتیاز)</option>
+           <option value="yellow">⚠️ کارت زرد — تذکر (−۱ امتیاز)</option>
+           <option value="red">⛔ کارت قرمز — اخطار (−۵ امتیاز)</option>
+         </select></label>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">عنوان مورد *</span>
+         <input id="admDiscTitle" class="os-input" placeholder="مثلاً: همکاری عالی در کار گروهی" style="width:100%"></label>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">توضیح تکمیلی</span>
+         <textarea id="admDiscReason" class="os-input" rows="2" style="width:100%;resize:vertical" placeholder="توضیح اختیاری…"></textarea></label>
+       <button class="os-btn os-btn-primary" id="admDiscIssue" style="margin-top:8px">ثبت کارت انضباطی</button>
+     </div>
+
+     <div class="adm-card">
+       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+         <h3 style="margin:0">📋 کارت‌های صادرشده</h3>
+         <button class="os-btn os-btn-ghost" id="admDiscReload">↺</button>
+       </div>
+       <div id="admDiscList" style="max-height:420px;overflow:auto"></div>
+     </div>
+   </div>
+
+   <div class="adm-card" style="margin-top:14px">
+     <h3 style="margin:0 0 8px">📅 حضور و غیاب و گزارش مبصر</h3>
+     <div id="admAttendanceList" style="overflow:auto"></div>
+   </div>
+ </section>
+
+ <!-- ==================== استودیوی دبیر (Teacher Studio) ==================== -->
+ <section class="adm-pane" data-pane="teacher-hub" hidden>
+   <div class="grid-2">
+     <div class="adm-card">
+       <h3 style="margin:0 0 4px">📝 ثبت نمره در دفتر نمرات</h3>
+       <p style="font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 0 12px">
+         نمره‌های مستمر، کوئیز و پایانی را برای هر دانش‌آموز ثبت کن. این نمره‌ها در کارنامه و
+         نمودارهای پیشرفت نمایش داده می‌شوند.
+       </p>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">نام دانش‌آموز *</span>
+         <input id="admGrStudent" class="os-input" placeholder="نام دانش‌آموز" style="width:100%"></label>
+       <div class="grid-2" style="gap:8px">
+         <label class="hk-field"><span style="font-size:12px;font-weight:800">درس</span>
+           <select id="admGrSubject" class="os-input" style="width:100%">
+             <option>ریاضی</option><option>علوم تجربی</option><option>فارسی</option><option>نگارش</option>
+             <option>عربی</option><option>زبان انگلیسی</option><option>مطالعات اجتماعی</option>
+             <option>پیام‌های آسمان</option><option>آموزش قرآن</option><option>کار و فناوری</option><option>فرهنگ و هنر</option>
+           </select></label>
+         <label class="hk-field"><span style="font-size:12px;font-weight:800">نوع</span>
+           <select id="admGrType" class="os-input" style="width:100%">
+             <option>مستمر</option><option>کوئیز</option><option>پایانی</option><option>پروژه</option>
+           </select></label>
+       </div>
+       <div class="grid-2" style="gap:8px">
+         <label class="hk-field"><span style="font-size:12px;font-weight:800">نمره (از ۲۰)</span>
+           <input id="admGrScore" class="os-input" type="number" step="0.25" min="0" max="20" value="19" style="width:100%"></label>
+         <label class="hk-field"><span style="font-size:12px;font-weight:800">توضیح</span>
+           <input id="admGrComment" class="os-input" placeholder="اختیاری" style="width:100%"></label>
+       </div>
+       <button class="os-btn os-btn-primary" id="admGrSave" style="margin-top:8px">ثبت نمره</button>
+     </div>
+
+     <div class="adm-card">
+       <h3 style="margin:0 0 4px">📌 ارسال تکلیف</h3>
+       <p style="font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 0 12px">
+         تکلیف برای یک پایهٔ مشخص ثبت می‌شود و در پنل دانش‌آموزان همان پایه دیده می‌شود.
+       </p>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">عنوان تکلیف *</span>
+         <input id="admHwTitle" class="os-input" placeholder="مثلاً: حل تمارین فصل ۴" style="width:100%"></label>
+       <div class="grid-2" style="gap:8px">
+         <label class="hk-field"><span style="font-size:12px;font-weight:800">پایه</span>
+           <select id="admHwGrade" class="os-input" style="width:100%">
+             <option value="7">هفتم</option><option value="8" selected>هشتم</option><option value="9">نهم</option>
+           </select></label>
+         <label class="hk-field"><span style="font-size:12px;font-weight:800">مهلت</span>
+           <input id="admHwDue" class="os-input" placeholder="مثلاً: یکشنبه" style="width:100%"></label>
+       </div>
+       <label class="hk-field"><span style="font-size:12px;font-weight:800">شرح</span>
+         <textarea id="admHwDesc" class="os-input" rows="2" style="width:100%;resize:vertical" placeholder="صفحات و سؤالات…"></textarea></label>
+       <button class="os-btn os-btn-primary" id="admHwSave" style="margin-top:8px">ارسال تکلیف</button>
+     </div>
+   </div>
+
+   <div class="adm-card" style="margin-top:14px">
+     <h3 style="margin:0 0 8px">📊 نمرات ثبت‌شده</h3>
+     <div id="admGradesTable" style="overflow:auto"></div>
+   </div>
+
+   <div class="adm-card" style="margin-top:14px">
+     <h3 style="margin:0 0 8px">📚 تکالیف ثبت‌شده</h3>
+     <div id="admHwTable" style="overflow:auto"></div>
+   </div>
+ </section>
+
+ <section class="adm-pane" data-pane="announce" hidden>
       <div class="grid-2">
         <div class="card">
           <h4><span class="card-icon">◆</span> ساخت اعلان سراسری</h4>
@@ -233,6 +544,91 @@
           <label class="adm-switch" style="cursor:pointer"><input type="checkbox" data-grade-chk="8" style="width:18px;height:18px"><span class="info"><b>پایهٔ هشتم</b><small>۲۰۶ درس</small></span></label>
           <label class="adm-switch" style="cursor:pointer"><input type="checkbox" data-grade-chk="9" style="width:18px;height:18px"><span class="info"><b>پایهٔ نهم</b><small>۱۸۲ درس</small></span></label>
           <div class="callout tip mt-3"><span class="c-ico">◆</span><div><span class="c-title">نکته</span><p>تغییرات این صفحه بلافاصله روی سایت اعمال می‌شود؛ نیازی به راه‌اندازی دوبارهٔ سرور نیست.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ظاهر و فونت ============================== -->
+    <section class="adm-pane" data-pane="appearance" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h4><span class="card-icon">🎨</span> رنگ و شکل سایت</h4>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:-6px">
+            هر تغییری که اینجا بدهی، بی‌درنگ روی همهٔ صفحه‌های سایت اعمال می‌شود (حداکثر یک دقیقه، به‌خاطر کش).
+          </p>
+
+          <div class="hk-field mt-3"><label>رنگ اصلی سایت</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input type="color" id="apPrimary" value="#6d5efc" style="width:56px;height:40px;border:1px solid var(--border-strong);border-radius:10px;background:transparent">
+              <button class="btn btn-ghost btn-sm" data-ap-preset="#6d5efc">بنفش</button>
+              <button class="btn btn-ghost btn-sm" data-ap-preset="#2563eb">آبی</button>
+              <button class="btn btn-ghost btn-sm" data-ap-preset="#16a34a">سبز</button>
+              <button class="btn btn-ghost btn-sm" data-ap-preset="#e11d48">سرخ</button>
+              <button class="btn btn-ghost btn-sm" data-ap-preset="#ea580c">نارنجی</button>
+              <button class="btn btn-ghost btn-sm" data-ap-preset="#0f766e">فیروزه‌ای</button>
+            </div>
+          </div>
+
+          <div class="hk-field mt-3"><label for="apAccent">رنگ تأکید (اختیاری)</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="color" id="apAccent" value="#6d5efc" style="width:56px;height:40px;border:1px solid var(--border-strong);border-radius:10px;background:transparent">
+              <button class="btn btn-ghost btn-sm" id="apAccentOff">هم‌رنگ اصلی</button>
+            </div>
+          </div>
+
+          <div class="hk-field mt-3"><label for="apRadius">گردی گوشه‌ها: <b id="apRadiusV">18</b> پیکسل</label>
+            <input type="range" id="apRadius" min="0" max="28" step="1" value="18" style="width:100%">
+          </div>
+
+          <div class="hk-field mt-3"><label for="apWidth">عرض ستون محتوا: <b id="apWidthV">1240</b> پیکسل</label>
+            <input type="range" id="apWidth" min="880" max="1500" step="20" value="1240" style="width:100%">
+          </div>
+
+          <div class="hk-field mt-3"><label for="apMode">حالت رنگ پیش‌فرض</label>
+            <select id="apMode" style="width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface)">
+              <option value="">خودکار (همان تم فعلی کاربر)</option>
+              <option value="light">روشن</option>
+              <option value="dark">تیره</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4><span class="card-icon">🔤</span> فونت و خوانایی</h4>
+
+          <div class="hk-field mt-3"><label for="apFont">فونت متن سایت</label>
+            <select id="apFont" style="width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface)">
+              <option value="vazir">وزیرمتن (پیش‌فرض)</option>
+              <option value="system">فونت دستگاه</option>
+              <option value="tahoma">تاهوما</option>
+              <option value="serif">نسخ (سریف)</option>
+            </select>
+          </div>
+
+          <div class="hk-field mt-3"><label for="apSize">اندازهٔ پایهٔ متن: <b id="apSizeV">100</b>٪</label>
+            <input type="range" id="apSize" min="85" max="135" step="5" value="100" style="width:100%">
+          </div>
+
+          <div class="hk-field mt-3"><label for="apHeading">ضخامت تیترها: <b id="apHeadingV">800</b></label>
+            <input type="range" id="apHeading" min="400" max="900" step="100" value="800" style="width:100%">
+          </div>
+
+          <div class="card" style="background:var(--surface-2,#f6f7fb);margin-top:14px">
+            <h4 style="margin:0 0 8px"><span class="card-icon">◉</span> پیش‌نمایش</h4>
+            <div id="apPreview" style="padding:14px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface)">
+              <b style="display:block;margin-bottom:6px">نمونهٔ تیتر درس</b>
+              <span style="font-size:.9rem;color:var(--muted)">این متن با فونت و اندازهٔ انتخابی نمایش داده می‌شود تا پیش از ذخیره ببینی چطور می‌شود.</span>
+              <div style="margin-top:10px"><span class="btn btn-primary btn-sm">دکمهٔ نمونه</span></div>
+            </div>
+          </div>
+
+          <div class="adm-actions mt-3">
+            <button class="btn btn-primary btn-sm" id="apSave">ذخیره و اعمال برای همه</button>
+            <button class="btn btn-ghost btn-sm" id="apReset">بازگشت به پیش‌فرض</button>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:8px">
+            «بازگشت به پیش‌فرض» فقط فرم را پاک می‌کند؛ برای اعمال، «ذخیره» را بزن.
+          </p>
         </div>
       </div>
     </section>
@@ -320,6 +716,297 @@
         </ul>
       </div>
     </section>
+
+    <!-- ============================== ۱. سطوح دسترسی و ادمین‌ها ============================== -->
+    <section class="adm-pane" data-pane="access-hub" hidden>
+      <div class="card glass" style="margin-bottom:18px">
+        <h3><span class="card-icon">🛡</span> مدیریت دسترسی ادمین‌ها و میز کار مستقل</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          در این بخش می‌توانید به کاربران مورد نظر دسترسی مدیریتی اعطا کرده و برای آن‌ها پنل مستقل صادر نمایید. هر ادمین پس از دریافت دسترسی می‌تواند از طریق آدرس <code>/panel-admin.html</code> به میز کار اختصاصی خود وارد شود.
+        </p>
+        <div class="grid-2" style="gap:16px;margin-top:14px">
+          <div>
+            <label style="font-size:12px;font-weight:700">ایمیل کاربر جهت اعطای نقش ادمین</label>
+            <input type="email" id="grantAdminEmail" placeholder="user@example.com" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 10px">
+            <label style="font-size:12px;font-weight:700">سطح دسترسی و نقش</label>
+            <select id="grantAdminRole" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 14px">
+              <option value="admin">مدیر عمومی (Full Admin Access)</option>
+              <option value="content_admin">مدیر محتوا و جزوه‌ها (Content Moderator)</option>
+              <option value="support_admin">مدیر پشتیبانی و تیکت‌ها (Support Desk Lead)</option>
+              <option value="monitor_admin">ناظر کلاس‌ها و امتحانات (Live Monitor)</option>
+            </select>
+            <button id="btnGrantAdmin" class="btn-modern">اعطای دسترسی و ایجاد پنل مستقل</button>
+          </div>
+          <div style="background:rgba(14,165,165,0.06);border:1px dashed rgba(14,165,165,0.3);border-radius:16px;padding:16px">
+            <h4 style="margin:0 0 8px;font-size:14px">🔗 پیوند میز کار مستقل ادمین</h4>
+            <p style="font-size:12px;color:var(--text-soft);line-height:1.7">آدرس اختصاصی زیر را در اختیار ادمین‌ها قرار دهید:</p>
+            <div style="background:var(--surface);padding:10px;border-radius:10px;font-family:monospace;font-size:12px;direction:ltr;margin:8px 0;word-break:break-all">
+              https://rahnama.parham-savar92.workers.dev/panel-admin.html
+            </div>
+            <a href="panel-admin.html" target="_blank" class="btn btn-ghost btn-sm">مشاهده پیش‌نمایش میز کار ادمین ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۲. مانیتورینگ زنده سرور ============================== -->
+    <section class="adm-pane" data-pane="live-metrics" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3><span class="card-icon">⚡</span> مانیتورینگ لحظه‌ای سرور، دیتابیس D1 و کش</h3>
+        <button id="btnRefreshMetrics" class="btn btn-ghost btn-sm">↺ بروزرسانی زنده</button>
+      </div>
+      <div class="grid-4" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px">
+        <div class="card glass">
+          <div style="font-size:12px;color:var(--text-soft)">زمان پاسخ پایگاه داده (D1)</div>
+          <div id="metricLatency" style="font-size:26px;font-weight:800;color:var(--brand);margin-top:6px">-- ms</div>
+        </div>
+        <div class="card glass">
+          <div style="font-size:12px;color:var(--text-soft)">نرخ درخواست‌های پردازشی</div>
+          <div id="metricReqSec" style="font-size:26px;font-weight:800;color:#8b5cf6;margin-top:6px">-- req/s</div>
+        </div>
+        <div class="card glass">
+          <div style="font-size:12px;color:var(--text-soft)">وضعیت سلامت دیتابیس</div>
+          <div id="metricDbStatus" style="font-size:18px;font-weight:800;color:#10b981;margin-top:10px">فعال (D1)</div>
+        </div>
+        <div class="card glass">
+          <div style="font-size:12px;color:var(--text-soft)">مدت زمان پایداری (Uptime)</div>
+          <div id="metricUptime" style="font-size:24px;font-weight:800;color:#f59e0b;margin-top:6px">-- دقیقه</div>
+        </div>
+      </div>
+      <div class="card glass">
+        <h4><span class="card-icon">📊</span> جریان درخواست‌ها و ترافیک شبکه (Edge CDN)</h4>
+        <div style="height:140px;display:flex;align-items:flex-end;gap:8px;padding:20px 0 10px;border-bottom:1px solid rgba(125,125,125,0.15)">
+          <div style="flex:1;height:40%;background:var(--brand);border-radius:6px" title="۱۰ دقیقه پیش"></div>
+          <div style="flex:1;height:65%;background:var(--brand);border-radius:6px" title="۸ دقیقه پیش"></div>
+          <div style="flex:1;height:50%;background:var(--brand);border-radius:6px" title="۶ دقیقه پیش"></div>
+          <div style="flex:1;height:85%;background:var(--brand);border-radius:6px" title="۴ دقیقه پیش"></div>
+          <div style="flex:1;height:95%;background:var(--brand);border-radius:6px" title="۲ دقیقه پیش"></div>
+          <div style="flex:1;height:70%;background:var(--brand);border-radius:6px" title="هم‌اکنون"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۳. مدیریت هوش مصنوعی ============================== -->
+    <section class="adm-pane" data-pane="ai-center" hidden>
+      <div class="card glass" style="margin-bottom:18px">
+        <h3><span class="card-icon">🧠</span> مدیریت موتورهای هوش مصنوعی و پرامپت‌ها (Lansij AI)</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          تنظیم ارائه‌دهنده‌های هوش مصنوعی (Workers AI، DeepSeek، OpenAI، Claude)، مدل فعال و پرامپت سیستمی تدریس دروس.
+        </p>
+        <div class="grid-2" style="gap:18px;margin-top:16px">
+          <div>
+            <label style="font-size:12px;font-weight:700">موتور و مدل پیش‌فرض پاسخ‌دهی</label>
+            <select id="aiModelSelect" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 12px">
+              <option value="workersai" selected>Workers AI (@cf/meta/llama-3.3-70b-instruct-fp8-fast)</option>
+              <option value="openai">OpenAI (gpt-4o-mini)</option>
+              <option value="deepseek">DeepSeek (deepseek-chat)</option>
+              <option value="claude">Anthropic (Claude 3.5 Sonnet)</option>
+            </select>
+            <label style="font-size:12px;font-weight:700">میزان خلاقیت / دما (Temperature: 0.1 تا 1.0)</label>
+            <input type="range" id="aiTempSlider" min="0.1" max="1.0" step="0.1" value="0.7" style="width:100%;margin:10px 0">
+            <label style="font-size:12px;font-weight:700">پرامپت سیستمی اصلی دستیار (System Instruction)</label>
+            <textarea id="aiSystemPromptCustom" style="width:100%;min-height:90px;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 14px">تو دستیار هوشمند و دلسوز آموزشی سامانه رهنما هستی. پاسخ‌هایت دقیق، علمی، گام‌به‌گام و همراه با مثال‌های کتاب درسی دوره‌ی اول متوسطه باشد.</textarea>
+            <button id="btnSaveAiConfig" class="btn-modern ai-btn">ذخیره تنظیمات هوش مصنوعی</button>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px;font-size:14px">🧪 تست زنده پرامپت و ارزیابی پاسخ مدل</h4>
+            <textarea id="aiTestPromptInput" placeholder="یک سوال آزمایشی بنویسید (مثلاً: روش محاسبه مساحت جانبی استوانه چیست؟)..." style="width:100%;min-height:80px;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin-bottom:10px"></textarea>
+            <button id="btnTestAiPrompt" class="btn btn-ghost btn-sm">ارسال به مدل و تست خروجی</button>
+            <div id="aiTestPromptOutput" style="background:var(--surface);border-radius:12px;padding:12px;margin-top:12px;font-size:12.5px;min-height:80px;border:1px solid rgba(125,125,125,0.15);white-space:pre-wrap;line-height:1.7">نتیجه تست در اینجا ظاهر می‌شود...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۴. نظارت کلاس‌های آنلاین ============================== -->
+    <section class="adm-pane" data-pane="class-live" hidden>
+      <div class="card glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <h3><span class="card-icon">🎓</span> نظارت بر کلاس‌های مجازی و وبینارها</h3>
+          <button id="btnEmergencyMute" class="btn btn-danger btn-sm" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700">بی‌صدا کردن اضطراری همه کلاس‌ها</button>
+        </div>
+        <table class="adm-table" style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px">
+          <thead>
+            <tr style="border-bottom:2px solid rgba(125,125,125,0.2);text-align:right">
+              <th style="padding:10px">نام کلاس / درس</th>
+              <th style="padding:10px">دبیر برگزارکننده</th>
+              <th style="padding:10px">پایه</th>
+              <th style="padding:10px">تعداد حاضران</th>
+              <th style="padding:10px">وضعیت تخته</th>
+              <th style="padding:10px">عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="liveClassesTableBody">
+            <tr>
+              <td colspan="6" style="padding:24px;text-align:center;color:var(--text-soft);font-size:13px">
+                در حال حاضر هیچ کلاس یا وبینار فعالی در حال برگزاری نیست.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================== ۵. مرکز آزمون و بانک سؤال ============================== -->
+    <section class="adm-pane" data-pane="exam-hub" hidden>
+      <div class="card glass">
+        <h3><span class="card-icon">📝</span> مرکز طراحی آزمون و مدیریت بانک سوالات</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          ایجاد آزمون‌های استاندارد کشوری، تعریف کلید سوالات و انتشار فوری برای دانش‌آموزان پایه‌های هفتم، هشتم و نهم.
+        </p>
+        <div class="grid-2" style="gap:16px;margin-top:16px">
+          <div>
+            <label style="font-size:12px;font-weight:700">عنوان آزمون جدید</label>
+            <input type="text" id="examTitleInput" placeholder="مثلاً: آزمون جامع نوبت اول ریاضی هشتم" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 10px">
+            <div style="display:flex;gap:10px;margin-bottom:14px">
+              <div style="flex:1">
+                <label style="font-size:12px;font-weight:700">پایه</label>
+                <select id="examGradeSelect" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin-top:6px">
+                  <option value="7">پایه هفتم</option>
+                  <option value="8" selected>پایه هشتم</option>
+                  <option value="9">پایه نهم</option>
+                </select>
+              </div>
+              <div style="flex:1">
+                <label style="font-size:12px;font-weight:700">مدت زمان (دقیقه)</label>
+                <input type="number" value="45" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin-top:6px">
+              </div>
+            </div>
+            <button id="btnCreateQuickExam" class="btn-modern">ساخت آزمون و باز کردن طراح سوالات</button>
+          </div>
+          <div style="background:rgba(139,92,246,0.06);border:1px dashed rgba(139,92,246,0.3);border-radius:16px;padding:16px">
+            <h4 style="margin:0 0 8px;font-size:14px">📊 آمار بانک سؤالات سامانه</h4>
+            <ul style="font-size:12.5px;color:var(--text-soft);line-height:2;padding-right:20px;margin:0">
+              <li><b>۱۰۵۰+</b> سوال چهارگزینه‌ای طبقه‌بندی‌شده</li>
+              <li><b>۵۳۰+</b> سوال تشریحی همراه با پاسخ تشریحی گام‌به‌گام</li>
+              <li>قابلیت استخراج آزمون تصادفی با هوش مصنوعی</li>
+            </ul>
+            <a href="exam-maker.html" class="btn btn-ghost btn-sm" style="margin-top:12px">باز کردن آزمون‌ساز پیشرفته ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۶. امور مالی و اشتراک‌ها ============================== -->
+    <section class="adm-pane" data-pane="finance-subs" hidden>
+      <div class="card glass">
+        <h3><span class="card-icon">💳</span> مدیریت اشتراک‌ها، طرح‌های ویژه و تخفیف‌ها</h3>
+        <div class="grid-2" style="gap:16px;margin-top:16px">
+          <div>
+            <h4 style="margin:0 0 10px;font-size:14px">🎁 ساخت کد تخفیف اختصاصی</h4>
+            <div style="display:flex;gap:10px;margin-bottom:12px">
+              <select id="couponPercentSelect" style="flex:1;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface)">
+                <option value="100">۱۰۰٪ رایگان (کامل)</option>
+                <option value="50">۵۰٪ تخفیف</option>
+                <option value="30">۳۰٪ تخفیف</option>
+              </select>
+              <button id="btnGenerateCoupon" class="btn-modern">تولید کد جدید</button>
+            </div>
+            <div style="font-size:13px">آخرین کد ساخته‌شده: <b id="couponOutputSpan" style="color:var(--brand);font-family:monospace;font-size:15px">---</b></div>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px;font-size:14px">📈 وضعیت پلن‌های عضویت</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+              <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--surface);border-radius:10px">
+                <span>پلن دانش‌آموزی رایگان:</span> <b>۱۰۰٪ فعال</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--surface);border-radius:10px">
+                <span>پلن اشتراک نامحدود هوش مصنوعی:</span> <b style="color:#10b981">رایگان برای اعضا</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۷. میز پشتیبانی و تیکتینگ ============================== -->
+    <section class="adm-pane" data-pane="tickets-desk" hidden>
+      <div class="card glass">
+        <h3><span class="card-icon">🎫</span> میز پشتیبانی و تیکت‌های کاربران</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          بررسی و پاسخ به تیکت‌های پشتیبانی دانش‌آموزان و دبیران با کمک پیشنهادات هوش مصنوعی.
+        </p>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+          <div style="background:var(--surface);border-radius:14px;padding:14px;border:1px solid rgba(125,125,125,0.15)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <b>تیکت #1042 — راهنمایی حل سوال فصل دوم ریاضی</b>
+              <span class="badge-neon purple">جدید</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-soft);margin:0 0 10px">دانش‌آموز: سارا احمدی (پایه هشتم) | ارسال شده ۲ ساعت پیش</p>
+            <div style="display:flex;gap:10px">
+              <button id="btnResolveTicketSample" class="btn-modern btn-sm">پاسخ و بستن تیکت با AI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۸. نشر دیجیتال و جزوه‌ها ============================== -->
+    <section class="adm-pane" data-pane="cms-publishing" hidden>
+      <div class="card glass">
+        <h3><span class="card-icon">📚</span> نشر دیجیتال و مدیریت جزوات درسی</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          ویرایش، اصلاح و انتشار به‌روزرسانی‌های ۳۶ کتاب درسی پایه‌های هفتم، هشتم و نهم.
+        </p>
+        <div class="grid-2" style="gap:16px;margin-top:16px">
+          <div>
+            <label style="font-size:12px;font-weight:700">انتخاب کتاب و درس</label>
+            <select id="cmsLessonSelect" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 12px">
+              <option value="math8">ریاضی هشتم — فصل اول (عددهای صحیح و گویا)</option>
+              <option value="science8">علوم تجربی هشتم — فصل دوم (تغییرهای شیمیایی)</option>
+              <option value="farsi8">فارسی هشتم — ستایش و درس اول</option>
+              <option value="arabic8">عربی هشتم — درس اول</option>
+            </select>
+            <button id="btnPublishLesson" class="btn-modern">انتشار فوری و همگام‌سازی آفلاین</button>
+          </div>
+          <div style="background:rgba(16,185,129,0.06);border:1px dashed rgba(16,185,129,0.3);border-radius:16px;padding:16px">
+            <h4 style="margin:0 0 8px;font-size:14px">✅ وضعیت همگام‌سازی کلاینت‌ها</h4>
+            <p style="font-size:12.5px;color:var(--text-soft);line-height:1.8;margin:0">
+              تمام تغییرات با استفاده از سیستم حافظه محلی PWA و کش هوشمند به سرعت در مرورگر دانش‌آموزان بارگذاری می‌شود.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۹. سپر امنیتی و فایروال WAF ============================== -->
+    <section class="adm-pane" data-pane="security-shield" hidden>
+      <div class="card glass">
+        <h3><span class="card-icon">🛡</span> سپر امنیتی، WAF و مسدودسازی سوءاستفاده</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          پایش ورودهای مشکوک، اعمال محدودیت‌های ریت‌لیمیت و مسدودسازی آی‌پی‌های متخلف.
+        </p>
+        <div class="grid-2" style="gap:16px;margin-top:16px">
+          <div>
+            <label style="font-size:12px;font-weight:700">آدرس IP جهت مسدودسازی فوری</label>
+            <input type="text" id="ipBanInput" placeholder="192.168.1.1" style="width:100%;border-radius:12px;border:1px solid rgba(125,125,125,0.2);padding:10px 14px;background:var(--surface);margin:6px 0 12px">
+            <button id="btnBanIpSubmit" class="btn btn-danger" style="background:#ef4444;color:#fff;border:none;border-radius:12px;padding:10px 18px;font-weight:700">مسدودسازی IP در فایروال</button>
+          </div>
+          <div>
+            <h4 style="margin:0 0 10px;font-size:14px">🛡 وضعیت محافظت لایه امنیتی</h4>
+            <div style="font-size:12.5px;color:var(--text-soft);line-height:1.9">
+              <div>✓ رمزنگاری نشست‌ها با PBKDF2 و کوکی HttpOnly</div>
+              <div>✓ محافظت CSRF و اعتبارسنجی Origin</div>
+              <div>✓ فیلتر واژگان نامناسب و ضد اسپم هوش مصنوعی</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ۱۰. پشتیبان‌گیری و بازیابی ============================== -->
+    <section class="adm-pane" data-pane="backup-recovery" hidden>
+      <div class="card glass">
+        <h3><span class="card-icon">💾</span> مرکز پشتیبان‌گیری و بازیابی اضطراری</h3>
+        <p style="color:var(--text-soft);font-size:13px;line-height:1.8">
+          استخراج و ذخیره کامل داده‌های کاربران، پیشرفت‌ها، پیام‌ها و جزوه‌ها از پایگاه داده D1.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
+          <button id="btnExportDatabaseJson" class="btn-modern">دانلود فایل پشتیبان کامل (JSON)</button>
+          <button id="btnExportDatabaseSql" class="btn btn-ghost">خروجی اسکیما و کدهای SQL</button>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -339,10 +1026,13 @@
       <div class="hk-field"><label for="umPhone">شمارهٔ تماس</label><input id="umPhone" type="tel" dir="ltr" placeholder="09xxxxxxxxx"></div>
       <div class="hk-field"><label for="umGrade">پایه</label>
         <select id="umGrade"><option value="7">هفتم</option><option value="8">هشتم</option><option value="9">نهم</option></select></div>
+      <div class="hk-field"><label for="umSuffix">پسوند کنار نام</label><input id="umSuffix" type="text" maxlength="40" placeholder="مثلاً دبیر ریاضی / مبصر پایهٔ هشتم"></div>
       <div class="hk-field"><label for="umRole">نقش</label>
         <select id="umRole">
           <option value="student">دانش‌آموز</option>
+          <option value="mobasser">مبصر</option>
           <option value="teacher">دبیر</option>
+          <option value="deputy">ناظم</option>
           <option value="admin">مدیر</option>
           <option value="owner">مالک سایت</option>
         </select></div>
@@ -353,6 +1043,11 @@
     <label class="adm-switch" style="cursor:pointer" id="umTickWrap">
       <input type="checkbox" id="umTick" style="width:18px;height:18px">
       <span class="info"><b>نشان تیک آبی (حساب تأییدشده)</b><small>با فعال‌کردن، کنار نام این کاربر یک تیک آبی نمایش داده می‌شود.</small></span>
+    </label>
+
+    <label class="adm-switch" style="cursor:pointer" id="umTopWrap">
+      <input type="checkbox" id="umTop" style="width:18px;height:18px">
+      <span class="info"><b>تگ «دانش‌آموز برتر»</b><small>این تگ فقط روی یک نفر می‌ماند؛ با ثبت تگ تازه، از بقیه برداشته می‌شود.</small></span>
     </label>
 
     <label class="adm-switch" style="cursor:pointer">
@@ -373,28 +1068,24 @@
 
 <button id="toTop" aria-label="بازگشت به بالا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="m5 14 7-7 7 7"/></svg></button>
 
-<script src="assets/hk-server.js?v=10.0"></script>
-<script src="assets/app.js?v=10.0"></script>
-<script src="assets/enhance.js?v=10.0"></script>
-<script src="assets/ultra.js?v=10.0"></script>
-<script src="assets/hk3d.js?v=10.0"></script>
-<script src="assets/admin.js?v=10.0"></script>
-  <script src="assets/ai2.js?v=10.0"></script>
-  <script src="assets/hk-auth.js?v=10.0"></script>
-  <script src="assets/hk-agent.js?v=10.0"></script>
-  <script src="assets/hk-panel.js?v=10.0"></script>
-  <script src="assets/hk-jozve.js?v=10.0"></script>
-<script src="assets/admin-extra.js?v=10.0"></script>
-<script src="assets/polish.js?v=10.0" defer></script>
- <script src="assets/r6.js?v=10.0" defer></script>
- <script src="assets/r6-owner.js?v=10.0" defer></script>
-  <script src="assets/r7.js?v=10.0" defer></script>
-  <script src="assets/r8.js?v=10.0" defer></script>
-  <script src="assets/r9.js?v=10.0" defer></script>
-  <script src="assets/r9-owner.js?v=10.0" defer></script>
-  <script src="assets/r10.js?v=10.0" defer></script>
-<script src="assets/r12-support.js?v=10.0" defer></script>
-<script src="assets/r13.js?v=10.0" defer></script>
-<script src="assets/r14.js?v=10.0" defer></script>
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/plus.js?v=4" defer></script>
+  <script src="assets/ux-plus.js?v=1" defer></script>
+  <script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/admin.js?v=10.1"></script>
+  <script src="assets/admin-extra.js?v=10.1"></script>
+<script src="assets/r6-owner.js?v=10.0" defer></script>
+  <script src="assets/owner-gate.js?v=7.7" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/owner-admins.js?v=2.0" defer></script>
+<script src="assets/owner-coowners.js?v=1.0" defer></script>
+<script src="assets/admin-coowners.js?v=1.0" defer></script>
+<script src="assets/admin-exams.js?v=1.0" defer></script>
+<script src="assets/admin-modules.js?v=1.0" defer></script>
 </body>
 </html>
+

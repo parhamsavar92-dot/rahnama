@@ -25,20 +25,49 @@
      می‌کند. حساب ایمیلیِ مالک هم همان‌جا تیک آبی و نقش مالک می‌گیرد. */
   var OFFLINE = (location.hostname === "appassets.androidplatform.net") ||
     (location.hostname === "" ) || (location.protocol === "file:");
+  /* ── هویت مالک سایت ──────────────────────────────────────────────────────
+     مالک با «همین ایمیل + همین رمز» شناخته می‌شود. هر کس با این جفت حساب
+     بسازد یا وارد شود، نقش «مالک سایت» می‌گیرد. این دو مقدار باید با
+     src/worker.js و server/rahnama-server.mjs یکی باشند. */
   var OWNER_EMAIL = "parham.savar92@gmail.com";
-  var L_USERS = "g8:localUsers", L_SESS = "g8:localSession";
+  var OWNER_PASSWORD = "Parham2273";
+  var L_USERS = "g8:localUsers", L_SESS = "g8:localSession", L_OWNERS = "g8:co_owners";
+
+  function getCoOwners() {
+    var raw = LS.get(L_OWNERS, []);
+    return Array.isArray(raw) ? raw.map(function (e) { return String(e || "").trim().toLowerCase(); }).filter(Boolean) : [];
+  }
+  function setCoOwners(list) {
+    try { localStorage.setItem(L_OWNERS, JSON.stringify(Array.isArray(list) ? list : [])); } catch (e) {}
+  }
 
   function lUsers() { try { return JSON.parse(localStorage.getItem(L_USERS) || "{}"); } catch (e) { return {}; } }
   function lWrite(o) { try { localStorage.setItem(L_USERS, JSON.stringify(o)); } catch (e) {} }
+  /* ایمیل مالک؟  ·  جفت ایمیل+رمز مالک؟ */
+  function isOwnerEmail(em) {
+    var e = String(em || "").trim().toLowerCase();
+    if (!e) return false;
+    return e === String(OWNER_EMAIL).toLowerCase() || getCoOwners().indexOf(e) > -1;
+  }
+  function isOwnerPair(em, pw) {
+    var e = String(em || "").trim().toLowerCase();
+    if (!e) return false;
+    if (e === String(OWNER_EMAIL).toLowerCase()) return !!OWNER_PASSWORD && String(pw == null ? "" : pw) === String(OWNER_PASSWORD);
+    return getCoOwners().indexOf(e) > -1;
+  }
   function lSession() {
     try {
       var u = JSON.parse(localStorage.getItem(L_SESS) || "null");
-      // ارتقای حساب مالکی که پیش‌تر محلی ساخته شده و مالک علامت نخورده بود
-      if (u && !u.isOwner && String(u.email || "").toLowerCase() === String(OWNER_EMAIL || "").toLowerCase()) {
-        u.isOwner = true; u.role = "owner"; u.roleFa = "مالک سایت"; u.verified = true;
-        localStorage.setItem(L_SESS, JSON.stringify(u));
-        var us = lUsers();
-        if (us[u.email]) { us[u.email].user = u; lWrite(us); }
+      /* ارتقای حساب مالکی که پیش‌تر محلی ساخته شده و مالک علامت نخورده بود —
+         فقط اگر رمز ذخیره‌شدهٔ همان حساب، رمز مالک باشد. */
+      if (u && !u.isOwner && isOwnerEmail(u.email)) {
+        var rec0 = lUsers()[String(u.email).toLowerCase()];
+        if (rec0 && rec0.p === lHash(String(OWNER_PASSWORD || ""))) {
+          u.isOwner = true; u.role = "owner"; u.roleFa = "مالک سایت"; u.verified = true;
+          localStorage.setItem(L_SESS, JSON.stringify(u));
+          var us = lUsers();
+          if (us[u.email]) { us[u.email].user = u; lWrite(us); }
+        }
       }
       return u;
     } catch (e) { return null; }
@@ -59,30 +88,60 @@
     if (path === "/api/auth/register") {
       if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) return Promise.reject(new Error("ایمیل معتبر نیست."));
       if (String(body.password || "").length < 6) return Promise.reject(new Error("رمز باید حداقل ۶ نویسه باشد."));
-      if (users[email]) return Promise.reject(new Error("این ایمیل قبلاً در این دستگاه ثبت شده است."));
-      /* مالک سایت با ایمیل خودش شناخته می‌شود — حتی در حالت محلی
+      /* ── مالک سایت: ایمیل + رمز مالک ────────────────────────────────────
+         هر کس با همین جفت حساب بسازد مالک می‌شود؛ با رمز دیگر، این ایمیل
+         رزرو می‌ماند. اگر حساب مالک از قبل روی این دستگاه باشد، همان
+         حساب ارتقا می‌یابد و بلافاصله وارد می‌شود. */
+      var owner = isOwnerPair(email, body.password);
+      if (isOwnerEmail(email) && !owner) return Promise.reject(new Error("این ایمیل مخصوص مالک سایت است؛ رمز مالک درست نیست."));
+      if (users[email] && !owner) return Promise.reject(new Error("این ایمیل قبلاً در این دستگاه ثبت شده است."));
+      if (users[email] && owner) {
+        var prev = users[email].user || {};
+        prev.isOwner = true; prev.role = "owner"; prev.roleFa = "مالک سایت"; prev.verified = true;
+        users[email].user = prev; lWrite(users);
+        try { localStorage.setItem(L_SESS, JSON.stringify(prev)); } catch (e) {}
+        return Promise.resolve({ user: prev, local: true, owner: true });
+      }
+      /* همان قواعد سرور: نام، شمارهٔ تماس، مدرسه و شهر اجباری‌اند
+         (برای حساب مالک لازم نیست؛ مالک فقط با ایمیل و رمزش شناخته می‌شود) */
+      var nm0 = String(body.name || "").replace(/\s+/g, " ").trim();
+      var tel0 = String(body.phone || body.tel || "").replace(/[۰-۹]/g, function (c) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)); }).replace(/[^\d+]/g, "");
+      if (tel0.indexOf("+98") === 0) tel0 = "0" + tel0.slice(3);
+      else if (tel0.indexOf("0098") === 0) tel0 = "0" + tel0.slice(4);
+      else if (tel0.indexOf("98") === 0 && tel0.length === 12) tel0 = "0" + tel0.slice(2);
+      if (/^9\d{9}$/.test(tel0)) tel0 = "0" + tel0;
+      if (!owner) {
+        if (nm0.length < 3) return Promise.reject(new Error("نام و نام خانوادگی را کامل وارد کنید."));
+        if (!/^09\d{9}$/.test(tel0)) return Promise.reject(new Error("شمارهٔ تماس معتبر نیست؛ نمونه: 09121234567"));
+        if (String(body.school || "").trim().length < 2) return Promise.reject(new Error("نام مدرسه اجباری است."));
+        if (String(body.city || "").trim().length < 2) return Promise.reject(new Error("نام شهر اجباری است."));
+      }
+      /* مالک سایت با ایمیل و رمز خودش شناخته می‌شود — حتی در حالت محلی
          (اپ اندروید / میزبانی استاتیک). بدون این، پنل مالک روی
          میزبانی بدون سرور اصلاً باز نمی‌شد. */
-      var owner = (email === String(OWNER_EMAIL || "").toLowerCase());
       // تعیین نقش در حالت محلی هم مثل سرور: دانش‌آموز آزاد، بقیه با کد همکاران
       var wantRole = String(body.role || "student").toLowerCase();
-      if (["teacher", "deputy"].indexOf(wantRole) > -1 &&
+      if (["teacher", "deputy", "admin"].indexOf(wantRole) > -1 &&
         String(body.staffCode || "").trim() !== "rahnama-hamkaran") {
         var eRole = new Error("برای نقش دبیر / ناظم / مدیر باید «کد همکاران» درست را وارد کنی.");
         eRole.data = { needCode: true };
         return Promise.reject(eRole);
       }
-      if (["student", "teacher", "deputy"].indexOf(wantRole) < 0) wantRole = "student";
-      var ROLE_FA = { student: "دانش‌آموز", teacher: "دبیر", deputy: "ناظم", admin: "مدیر", owner: "مالک سایت" };
+      if (["student", "mobser", "teacher", "deputy", "admin", "parent"].indexOf(wantRole) < 0) wantRole = "student";
+      var ROLE_FA = { student: "دانش‌آموز", mobser: "مبصر / سرگروه", teacher: "دبیر", deputy: "ناظم", admin: "مدیر", parent: "اولیا", owner: "مالک سایت" };
       var user = {
         id: "local-" + lHash(email),
-        name: String(body.name || "").trim() || (owner ? "پارهام سوار" : "دانش‌آموز"),
+        name: nm0 || (owner ? "پارهام سوار" : "دانش‌آموز"),
         email: email,
         role: owner ? "owner" : wantRole,
         roleFa: owner ? ROLE_FA.owner : ROLE_FA[wantRole],
         isOwner: owner,
         verified: owner,
         grade: String(body.grade || ""),
+        phone: String(tel0 || ""),
+        suffix: "",
+        topStudent: false,
+        dwellMinutes: 0,
         school: String(body.school || "").slice(0, 60),
         city: String(body.city || "").slice(0, 40),
         color: "#6d5efc",
@@ -105,6 +164,11 @@
       var rec = users[email];
       if (!rec) return Promise.reject(new Error("در این دستگاه حسابی با این ایمیل نیست؛ اول ثبت‌نام کن."));
       if (rec.p !== lHash(String(body.password || ""))) return Promise.reject(new Error("رمز نادرست است."));
+      /* ورود با جفت ایمیل+رمز مالک، حتی اگر حساب قدیمی‌تر مالک علامت نخورده باشد */
+      if (isOwnerPair(email, body.password) && rec.user && !rec.user.isOwner) {
+        rec.user.isOwner = true; rec.user.role = "owner"; rec.user.roleFa = "مالک سایت"; rec.user.verified = true;
+        lWrite(users);
+      }
       try { localStorage.setItem(L_SESS, JSON.stringify(rec.user)); } catch (e) {}
       return Promise.resolve({ user: rec.user, local: true });
     }
@@ -129,6 +193,11 @@
       if (["7", "8", "9"].indexOf(String(body.grade)) > -1) me.grade = String(body.grade);
       if (body.school != null) me.school = String(body.school).slice(0, 60);
       if (body.city != null) me.city = String(body.city).slice(0, 40);
+      if (body.phone != null) {
+        var t1 = String(body.phone).replace(/[۰-۹]/g, function (c) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)); }).replace(/[^\d+]/g, "");
+        if (!/^09\d{9}$/.test(t1)) return Promise.reject(new Error("شمارهٔ تماس معتبر نیست؛ نمونه: 09121234567"));
+        me.phone = t1;
+      }
       if (body.bio != null) me.bio = String(body.bio).slice(0, 300);
       if (/^#[0-9a-fA-F]{6}$/.test(String(body.color || ""))) me.color = body.color;
       // ---- شخصی‌سازی پروفایل (همان قواعد سرور) ----
@@ -168,6 +237,53 @@
   /* ----------------------------------------------------- درخواست API */
   function api(method, path, body) {
     var isAuth = path.indexOf("/api/auth/") === 0;
+    if (path === "/api/admin/co-owners" || path === "/api/admin/owners") {
+      if (method === "GET") {
+        var meU = lSession();
+        var allCo = getCoOwners();
+        var allU = [];
+        try {
+          var lu = lUsers();
+          Object.keys(lu).forEach(function (k) {
+            var us = lu[k].user;
+            if (us && (us.isOwner || us.role === "owner" || isOwnerEmail(us.email))) allU.push(us);
+          });
+        } catch (e) {}
+        return Promise.resolve({
+          rootOwnerEmail: OWNER_EMAIL,
+          coOwners: allCo,
+          owners: allU,
+          canManage: !!(meU && (meU.isOwner || meU.role === "owner"))
+        });
+      }
+      if (method === "POST") {
+        var addEm = String(body.email || "").trim().toLowerCase();
+        if (addEm) {
+          var curCo = getCoOwners();
+          if (curCo.indexOf(addEm) < 0 && addEm !== String(OWNER_EMAIL).toLowerCase()) {
+            curCo.push(addEm);
+            setCoOwners(curCo);
+          }
+          var lu2 = lUsers();
+          if (lu2[addEm] && lu2[addEm].user) {
+            lu2[addEm].user.isOwner = true;
+            lu2[addEm].user.role = "owner";
+            lu2[addEm].user.roleFa = "مالک همکار";
+            lu2[addEm].user.verified = true;
+            lWrite(lu2);
+          }
+        }
+        return Promise.resolve({ ok: true, coOwners: getCoOwners() });
+      }
+      if (method === "DELETE") {
+        var rmEm = String((body && body.email) || "").trim().toLowerCase();
+        if (rmEm && rmEm !== String(OWNER_EMAIL).toLowerCase()) {
+          var nCo = getCoOwners().filter(function (x) { return x !== rmEm; });
+          setCoOwners(nCo);
+        }
+        return Promise.resolve({ ok: true, coOwners: getCoOwners() });
+      }
+    }
     if (OFFLINE && (path === "/api/me/profile" || path === "/api/me/password")) return lMe(path, body);
     if (isAuth && OFFLINE) return lAuth(path, body);
     var opt = { method: method, headers: {}, credentials: "same-origin" };
@@ -182,8 +298,7 @@
         return j;
       });
     }).catch(function (e) {
-      // اگر مسیرهای حساب روی این نسخه وجود نداشتند (مثل اپ آفلاین)، محلی پیش می‌رویم
-      if (isAuth && (e.status === 404 || e.name === "TypeError")) return lAuth(path, body);
+      if (OFFLINE && isAuth && (e.status === 404 || e.name === "TypeError")) return lAuth(path, body);
       throw e;
     });
   }
@@ -266,13 +381,32 @@
     if (ME) {
       a.href = U("profile.html");
       a.title = ME.name + " — " + (ME.roleFa || "") + (ME.verified ? " · تأییدشده" : "");
-      a.innerHTML =
-        '<span class="hk-ava" style="background:linear-gradient(140deg,' + (ME.color || "#6d5efc") + ',color-mix(in srgb,' + (ME.color || "#6d5efc") + ' 55%,#000))">' +
-        esc((ME.name || "؟").trim().charAt(0)) + "</span>" +
-        "<span>" + esc((ME.name || "").split(" ")[0]) + "</span>" +
+      /* ── «پروفایل من، همه‌جا» (رفع باگ نسخهٔ ۷) ────────────────────────
+         پیش‌تر سربرگ همیشه فقط حرف اول نام را نشان می‌داد؛ اگر کاربر عکس،
+         رنگ نام یا فونت انتخاب می‌کرد، هیچ‌جای سایت دیده نمی‌شد و حس می‌کرد
+         پروفایل ذخیره نشده است. حالا همان چیزی که در پروفایل دیده می‌شود
+         (عکس، رنگ، فونت) در سربرگ همهٔ صفحه‌ها هم نمایش داده می‌شود. */
+      var nmCol = /^#[0-9a-fA-F]{6}$/.test(String(ME.nameColor || "")) ? ME.nameColor : "";
+      var fontMap = { vazir: "Vazirmatn,system-ui,sans-serif", system: "system-ui,-apple-system,Segoe UI,sans-serif",
+        display: "Vazirmatn,system-ui,sans-serif", serif: "Georgia,serif" };
+      var nmFont = fontMap[ME.font] || "";
+      var avHtml;
+      if (ME.avatar && /^(https:\/\/|data:image\/)/.test(String(ME.avatar))) {
+        avHtml = '<span class="hk-ava hk-ava-img"><img src="' + String(ME.avatar).replace(/"/g, "&quot;") +
+          '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>';
+      } else {
+        avHtml = '<span class="hk-ava" style="background:linear-gradient(140deg,' + (ME.color || "#6d5efc") +
+          ',color-mix(in srgb,' + (ME.color || "#6d5efc") + ' 55%,#000))">' +
+          esc((ME.name || "؟").trim().charAt(0)) + "</span>";
+      }
+      a.innerHTML = avHtml +
+        '<span class="hk-uname"' + (nmCol ? ' style="color:' + nmCol + ";" : "") +
+        (nmFont ? "font-family:" + nmFont : "") + '">' +
+        esc((ME.name || "").split(" ")[0]) + "</span>" +
         (ME.verified ? '<span class="hk-tick" title="حساب تأییدشده" aria-label="تأییدشده"></span>' : "") +
         (ME.isOwner ? '<span class="hk-ownertag">مالک</span>'
-          : (ME.role === "admin" || ME.role === "teacher" ? '<span class="hk-role">' + esc(ME.roleFa) + "</span>" : ""));
+          : (ME.adminTag ? '<span class="hk-role hk-admintag">' + esc(ME.adminTag) + "</span>"
+            : (ME.role === "admin" || ME.role === "teacher" ? '<span class="hk-role">' + esc(ME.roleFa) + "</span>" : "")));
     } else {
       a.href = U("profile.html");
       a.title = "ورود یا ثبت‌نام";
@@ -282,11 +416,12 @@
     if (themeBtn) nav.insertBefore(a, themeBtn);
     else nav.appendChild(a);
 
-    if (ME && (ME.role === "admin" || ME.isOwner)) {
+    if (ME && (ME.role === "admin" || ME.isOwner || ME.role === "teacher" || ME.role === "deputy" || ME.adminTag)) {
       var adm = D.createElement("a");
       adm.className = "hk-account hk-admin-link";
-      adm.href = U("admin.html");
-      adm.innerHTML = '<span class="hk-ava" style="background:linear-gradient(140deg,#111827,#374151);color:#fff">⚙</span><span>مدیریت</span>';
+      adm.href = U(ME && ME.isOwner ? "admin.html" : "admins.html");
+      adm.innerHTML = '<span class="hk-ava" style="background:linear-gradient(140deg,#111827,#374151);color:#fff">⚙</span><span>' +
+        (ME && ME.isOwner ? "مدیریت" : "پنل ادمین") + "</span>";
       nav.insertBefore(adm, a);
     }
   }
@@ -323,14 +458,24 @@
       // صفحهٔ درس → بستهٔ مطالعه · صفحهٔ کلاس مجازی → ابزارهای زندهٔ کلاس
       var want = isLesson ? "hk-study" : "hk-class-live";
       if (D.querySelector('script[src*="' + want + '.js"]')) return;
+      /* پوشهٔ همین اسکریپت را حساب می‌کنیم. مهم: به نام فایل تکیه نمی‌کنیم،
+         چون ممکن است hk-auth.js باشد یا bundle.js، و ممکن است «?v=...» داشته باشد.
+         نسخهٔ پیشین در این حالت‌ها رشتهٔ نامعتبر می‌ساخت. */
+      var dirOf = function (src) {
+        try {
+          var u = new URL(src, location.href);
+          u.search = ""; u.hash = "";
+          return u.href.replace(/[^/]*$/, "");
+        } catch (e) { return ""; }
+      };
       var base = "";
       var me = D.currentScript;
-      if (me && me.src) base = me.src.replace(/hk-auth\.js.*$/, "");
+      if (me && me.src) base = dirOf(me.src);
       if (!base) {
-        var tag = D.querySelector('script[src*="hk-auth.js"]');
-        if (tag && tag.src) base = tag.src.replace(/hk-auth\.js.*$/, "");
+        var tag = D.querySelector('script[src*="hk-auth.js"], script[src*="bundle.js"]');
+        if (tag && tag.src) base = dirOf(tag.src);
       }
-      if (!base) base = "/assets/";
+      if (!base || base.indexOf(".js") > -1) base = "/assets/";
       if (isLesson) {
         var l = D.createElement("link");
         l.rel = "stylesheet";
@@ -350,9 +495,21 @@
     try {
       var nav = D.querySelector(".header-nav");
       if (!nav) return;
+      /* ریشهٔ سایت = پوشهٔ همین اسکریپت منهای پوشهٔ assets.
+         مهم: به نام فایل تکیه نمی‌کنیم؛ این فایل ممکن است hk-auth.js باشد یا
+         بخشی از bundle.js. نسخهٔ پیشین در حالت دوم base را خالی می‌گذاشت و
+         پیوندهای «پنل من / کلاس مجازی / جعبهٔ ابزار / آزمون / دستیار مطالعه /
+         حساب من» نسبی می‌شدند و روی صفحه‌های تودرتو ۴۰۴ می‌دادند. */
       var base = "";
-      var tag = D.querySelector('script[src*="hk-auth.js"]');
-      if (tag && tag.src) base = tag.src.replace(/assets\/hk-auth\.js.*$/, "");
+      var tag = D.querySelector('script[src*="hk-auth.js"], script[src*="bundle.js"]');
+      if (tag && tag.src) {
+        try {
+          var u = new URL(tag.src, location.href);
+          u.search = ""; u.hash = "";
+          base = u.href.replace(/[^\/]*$/, "").replace(/assets\/$/, "");
+        } catch (err) { base = ""; }
+      }
+      if (!base) base = location.href.replace(/[^\/]*$/, "");
 
       /* «پنل من»، «کلاس مجازی» و «درباره ما» باید در منوی همهٔ صفحه‌ها باشند.
          در زمان اجرا اضافه می‌شوند تا نیازی به دست‌زدن به ۹۶ فایل HTML نباشد
@@ -360,6 +517,10 @@
       var want = [
         ["panel.html", "پنل من", "hkPanelLink"],
         ["class.html", "کلاس مجازی", "hkClassLink"],
+        ["top-students.html", "درس‌خوان‌ها", "hkTopLink"],
+        ["tools.html", "ابزارها", "hkToolsLink"],
+        ["school-exams.html", "آزمون‌های مدرسه", "hkExamLink"],
+        ["panel-exams.html", "پنل آزمون‌ها", "hkExamPanel"],
         ["class-support.html", "پشتیبانی کلاس مجازی", "hkSuppLink"],
         ["settings.html", "تنظیمات", "hkSetLink"],
         ["about.html", "دربارهٔ ما", "hkAboutLink"]
@@ -372,6 +533,7 @@
           else if (mu.role === "admin") want.splice(0, 0, ["panel-manager.html", "پنل مدیریت", "hkMgLink"]);
           else if (mu.role === "deputy") want.splice(0, 0, ["panel-manager.html", "پنل ناظم", "hkMgLink"]);
           else if (mu.role === "teacher") want.splice(0, 0, ["panel-teacher.html", "پنل دبیر", "hkTcLink"]);
+          else if (mu.role === "mobasser") want.splice(0, 0, ["panel-mobasser.html", "پنل مبصر", "hkMbLink"]);
         }
       } catch (e2) { }
       want.forEach(function (w) {
@@ -389,8 +551,54 @@
     } catch (e) {}
   }
 
+  /* ── کانال زنده ───────────────────────────────────────────────────────────
+     همین‌جا از یک نقطه بارگذاری می‌شود تا لازم نباشد به ۲۰۰ فایل HTML
+     دست بزنیم. مسیر از روی آدرس خودِ اسکریپت حساب می‌شود، پس هم روی سرور
+     و هم در حالت آفلاین درست کار می‌کند. */
+  function loadLive() {
+    try {
+      /* فقط نسخهٔ واقعی مانع بارگذاری است؛ پوستهٔ صف (__v=1) نباید جلوی
+         بارگذاری فایل اصلی را بگیرد. */
+      if (W.HK && W.HK.live && W.HK.live.__v >= 2) return;
+      if (D.querySelector('script[src*="hk-live.js"]')) return;
+      /* ── صف انتظار کانال زنده ─────────────────────────────────────────────
+         hk-live.js با defer و پس از این بسته بار می‌شود؛ صفحه‌هایی که هنگام
+         بارگذاری `HK.live.on(...)` صدا می‌زنند هنوز آن را نمی‌بینند و ثبت‌شان
+         بی‌صدا از دست می‌رفت. این پوسته ثبت‌ها را نگه می‌دارد و فایل اصلی
+         پس از بارگذاری، همه را وصل می‌کند. */
+      W.HK = W.HK || {};
+      var qq = [];
+      W.HK.live = {
+        __v: 1, __q: qq,
+        on: function (t, f) { qq.push([t, f, 0]); return W.HK.live; },
+        bind: function (m) { for (var k in m) if (typeof m[k] === "function") qq.push([k, m[k], 0]); return W.HK.live; },
+        resync: function (f) { qq.push(["__resync", f, 1]); return W.HK.live; },
+        presence: function () { return 0; },
+        stats: function () { return {}; },
+        beat: function () { },
+        close: function () { }
+      };
+      var base = "/assets/";
+      var tag = D.querySelector('script[src*="hk-auth.js"], script[src*="bundle.js"]');
+      if (tag && tag.src) {
+        try {
+          var u = new URL(tag.src, location.href);
+          u.search = ""; u.hash = "";
+          base = u.href.replace(/[^\/]*$/, "");
+        } catch (e) { base = "/assets/"; }
+      }
+      var s = D.createElement("script");
+      s.src = base + "hk-live.js?v=3";
+      s.defer = true;
+      D.body.appendChild(s);
+    } catch (e) { }
+  }
+
+  
+
   function boot() {
     loadStudyPack();
+    loadLive();
     addPanelLink();
     // وضعیت عمومی سایت (اعلان، ثبت‌نام، تعمیر)
     fetch("/api/site/status", { credentials: "same-origin" })
@@ -421,7 +629,12 @@
     W.HK.auth = {
       api: api,
       me: function () { return ME; },
-      setMe: function (u) { ME = u; paintAvatar(); },
+      setMe: function (u) {
+        ME = u; paintAvatar();
+        /* اعلان تغییر هویت: هر بخشی که نام/عکس کاربر را نشان می‌دهد
+           بدون رفرش تازه می‌شود (رفع باگ «پروفایل همه‌جا دیده نمی‌شود»). */
+        W.dispatchEvent(new CustomEvent("hk:auth", { detail: ME }));
+      },
       login: function (email, password) {
         return api("POST", "/api/auth/login", { email: email, password: password }).then(function (r) {
           ME = r.user; paintAvatar(); sync(true); return r.user;
@@ -430,7 +643,7 @@
       register: function (payload) {
         return api("POST", "/api/auth/register", payload).then(function (r) {
           ME = r.user; paintAvatar(); sync(true); return r.user;
-        });
+        }); 
       },
       logout: function () {
         return api("POST", "/api/auth/logout", {}).then(function () { ME = null; paintAvatar(); });
@@ -444,3 +657,14 @@
 
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+
+/* ── دروازهٔ ثبت‌نام برداشته شد ─────────────────────────────────────────────
+   پیش‌تر تا کاربر وارد نمی‌شد، هر صفحه‌ای که باز می‌کرد با location.replace
+   به «profile.html?next=…» پرتاب می‌شد. نتیجه این بود که سایت به‌محض باز
+   شدن، سریع به صفحهٔ ثبت‌نام می‌پرید و اگر ورود/کوکی درست نمی‌نشست، همان
+   چرخه بی‌پایان می‌شد (رفرش پشت‌سرهم).
+
+   اکنون همهٔ صفحه‌های عمومی آزادند و کاربر مهمان سایت را می‌بیند؛ فقط
+   بخش‌های نیازمند حساب (پنل، پیام‌رسان، کلاس مجازی، مدیریت) خودشان با
+   پیام روشن درخواست ورود می‌کنند. */

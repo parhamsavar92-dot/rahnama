@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحلیل یادگیری | رهنما ۷</title>
+<meta name="description" content="تصویر دقیق از یادگیری: پوشش هر درس، روند نمره‌ها، ساعت‌های مطالعه و نقطه‌های ضعفی که باید جبران شوند.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<link rel="stylesheet" href="assets/theme-dark.css?v=2">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<style>
+  .in-bar{display:grid;gap:9px}
+  .in-bk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  .in-bk .nm{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .in-bk .nm i{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .in-bk .pc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .in-bk .os-bar{grid-column:1/-1;height:7px}
+  .in-hist{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+  .in-hist .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;align-items:center;min-width:0}
+  .in-hist .c i{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--brand),rgba(109,94,252,.3));min-height:4px}
+  .in-hist .c small{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .in-heat{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+  .in-heat i{aspect-ratio:1;border-radius:4px;background:var(--surface-3)}
+  .in-heat i[data-v="1"]{background:rgba(109,94,252,.25)}
+  .in-heat i[data-v="2"]{background:rgba(109,94,252,.5)}
+  .in-heat i[data-v="3"]{background:rgba(109,94,252,.75)}
+  .in-heat i[data-v="4"]{background:var(--brand)}
+  .in-legend{display:flex;gap:10px;font-size:11px;color:var(--muted);align-items:center;margin-top:6px}
+  .in-seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+  .in-seg button{border:0;background:transparent;padding:5px 10px;border-radius:8px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+  .in-seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand);box-shadow:var(--os-shadow-sm)}
+</style>
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="insight" data-grade="8">
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-text">رهنما<small>تحلیل یادگیری</small></span></a>
+  <nav class="header-nav">
+    <a href="index.html">خانه</a><a href="hub.html">مرکز فرمان</a><a href="dashboard.html">داشبورد</a>
+    <a href="report.html">کارنامه</a><button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+  </nav>
+</div></header>
+
+<main class="os-wrap" style="padding-top:22px;padding-bottom:40px">
+  <div class="os-spread" style="margin-bottom:14px">
+    <div>
+      <span class="eyebrow">تصویر واقعی، نه حدس</span>
+      <h1 style="margin:6px 0 4px;font-size:clamp(22px,3.6vw,30px)">تحلیل <span class="grad-text">یادگیری</span></h1>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">همهٔ عددهای این صفحه از فعالیت واقعی خودت ساخته می‌شود: درس‌های خوانده‌شده، آزمون‌ها و زمان مطالعه.</p>
+    </div>
+    <div class="os-stack" style="justify-items:end">
+      <button class="os-status" data-os-status data-s="unknown" type="button"><i class="dot"></i><span>…</span></button>
+      <div class="in-seg" id="inGrade">
+        <button type="button" data-g="7" aria-pressed="false">هفتم</button>
+        <button type="button" data-g="8" aria-pressed="true">هشتم</button>
+        <button type="button" data-g="9" aria-pressed="false">نهم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="os-grid" style="margin-bottom:14px">
+    <div class="os-card os-glow"><div class="os-kpi"><i>📚</i><b id="inCover">۰٪</b><span>پوشش درس‌ها</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>✅</i><b id="inRead">۰</b><span>درس خوانده‌شده</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>🎯</i><b id="inAvg">—</b><span>میانگین آزمون</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>⏱</i><b id="inMin">۰</b><span>دقیقهٔ مطالعه</span></div></div>
+    <div class="os-card"><div class="os-kpi"><i>🔥</i><b id="inStreak">۰</b><span>روز پیوسته</span></div></div>
+  </div>
+
+  <div class="os-grid-2">
+    <div class="os-card">
+      <div class="os-card-head"><h3>پوشش هر درس</h3><span class="os-chip" id="inBookCount">—</span></div>
+      <div class="in-bar" id="inBooks"><div class="os-skel" style="width:90%"></div><div class="os-skel" style="width:70%"></div></div>
+      <p style="margin-top:10px">درصد یعنی «چند درصد از درس‌های آن کتاب را باز کرده و خوانده‌ای». کتابی که کمترین پوشش را دارد، بهترین مقصد مطالعهٔ بعدی است.</p>
+    </div>
+    <div class="os-card">
+      <div class="os-card-head"><h3>روند نمره‌های آزمون</h3><span class="os-chip info" id="inExamChip">—</span></div>
+      <div class="in-hist" id="inHist"></div>
+      <div id="inExamList" class="os-stack os-mt"></div>
+    </div>
+  </div>
+
+  <div class="os-grid-2 os-mt">
+    <div class="os-card">
+      <div class="os-card-head"><h3>نقشهٔ مطالعهٔ ۱۲ هفته</h3><span class="os-chip" id="inHeatChip">—</span></div>
+      <div class="in-heat" id="inHeat"></div>
+      <div class="in-legend"><span>کم</span><i style="width:10px;height:10px;border-radius:3px;background:var(--surface-3)"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:rgba(109,94,252,.25)"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:rgba(109,94,252,.5)"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:rgba(109,94,252,.75)"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:var(--brand)"></i><span>زیاد</span></div>
+    </div>
+    <div class="os-card">
+      <div class="os-card-head"><h3>تشخیص و قدم بعدی</h3></div>
+      <div id="inAdvice" class="os-stack"><div class="os-skel" style="width:80%"></div></div>
+    </div>
+  </div>
+
+  <div class="os-card os-mt">
+    <div class="os-card-head"><h3>کارهای پیشنهادی این هفته</h3><a class="os-btn os-btn-sm os-btn-ghost" href="srs.html">مرور فاصله‌دار</a></div>
+    <div id="inTodo" class="os-stack"></div>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><div class="footer-bottom">
+  <span>© <span data-year>۱۴۰۴</span> — رهنما</span><a href="hub.html">مرکز فرمان</a>
+</div></div></footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/os.js?v=7.7" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var D = document;
+  function fa(n) { return String(n == null ? "" : n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function txt(id, v) { var n = D.getElementById(id); if (n) n.textContent = v; }
+
+  var G = "8";
+  var index = null, lessons = [], books = [];
+
+  function readMap() {
+    var map = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(":read:") < 0) continue;
+        var m = /^g\d:read:([^:]+):(.+)$/.exec(k);
+        if (!m) continue;
+        if (localStorage.getItem(k) === "true") { map[m[1]] = (map[m[1]] || 0) + 1; }
+      }
+    } catch (e) { }
+    return map;
+  }
+
+  function dayKey(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  function load() {
+    var f1 = "assets/jozve-index.json", f2 = "assets/study-data" + (G === "8" ? "" : "-g" + G) + ".json";
+    Promise.all([
+      fetch(f1).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch(f2).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (res) {
+      index = res[0]; var sd = res[1];
+      books = (index && index[G]) || [];
+      lessons = (sd && sd.lessons) || [];
+      paint();
+    }).catch(function () { paint(); });
+  }
+
+  function paint() {
+    var rm = readMap();
+    var log = ls("g8:studyLog", []) || [];
+    var exams = ls("g8:exams", []) || [];
+
+    var totals = {}, counts = {};
+    lessons.forEach(function (l) {
+      if (!l || !l.b) return;
+      totals[l.b] = (totals[l.b] || 0) + 1;
+    });
+    var readAll = 0, allLessons = 0;
+    var rows = [];
+    books.forEach(function (b) {
+      var total = totals[b.key] || b.units || 1;
+      var got = Math.min(rm[b.key] || 0, total);
+      readAll += got; allLessons += total;
+      rows.push({ key: b.key, name: b.name, color: b.color, url: b.url, total: total, got: got, pc: total ? Math.round((got / total) * 100) : 0 });
+    });
+    rows.sort(function (a, b) { return a.pc - b.pc; });
+
+    var pc = allLessons ? Math.round((readAll / allLessons) * 100) : 0;
+    txt("inCover", fa(pc) + "٪");
+    txt("inRead", fa(readAll) + " / " + fa(allLessons));
+    txt("inBookCount", fa(books.length) + " کتاب");
+
+    var hb = D.getElementById("inBooks");
+    if (hb) {
+      hb.innerHTML = rows.length ? rows.map(function (r) {
+        return '<div class="in-bk"><span class="nm"><i style="background:' + esc(r.color || "#6d5efc") + '"></i>' + esc(r.name) + "</span>" +
+          '<span class="pc">' + fa(r.got) + "/" + fa(r.total) + " · " + fa(r.pc) + "٪</span>" +
+          '<div class="os-bar"><i style="width:' + r.pc + '%"></i></div></div>';
+      }).join("") : '<div class="os-empty"><b>داده‌ای برای این پایه نیست</b></div>';
+    }
+
+    /* آزمون‌ها */
+    var sc = exams.map(function (e) {
+      return { t: +(e && (e.t || e.at)) || 0, p: +((e && (e.percent != null ? e.percent : e.score)) || 0), n: (e && (e.title || e.name)) || "" };
+    }).filter(function (x) { return x.p > 0; }).sort(function (a, b) { return a.t - b.t; });
+    var avg = sc.length ? Math.round(sc.reduce(function (a, b) { return a + b.p; }, 0) / sc.length) : 0;
+    txt("inAvg", sc.length ? fa(avg) + "٪" : "—");
+    txt("inExamChip", sc.length ? fa(sc.length) + " آزمون" : "بدون آزمون");
+    var hist = D.getElementById("inHist");
+    if (hist) {
+      var last = sc.slice(-10);
+      hist.innerHTML = last.length ? last.map(function (x) {
+        var h = Math.max(6, Math.min(100, x.p));
+        return '<div class="c"><i style="height:' + h + '%" title="' + fa(x.p) + '٪"></i><small>' + fa(x.p) + '</small></div>';
+      }).join("") : '<div class="os-empty"><b>هنوز آزمونی نداده‌ای</b>یک آزمون کوتاه بده تا روند اینجا ساخته شود.</div>';
+    }
+    var el = D.getElementById("inExamList");
+    if (el) {
+      el.innerHTML = sc.slice(-3).reverse().map(function (x) {
+        var d = x.t ? new Date(x.t) : null;
+        return '<div class="os-spread" style="font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--border)"><span>' +
+          esc(x.n || "آزمون") + (d ? ' <small style="color:var(--muted)">' + fa(d.toLocaleDateString("fa-IR")) + "</small>" : "") +
+          "</span><b>" + fa(x.p) + "٪</b></div>";
+      }).join("") || '<p style="font-size:12px">گزارش آزمون‌ها پس از اولین آزمون ساخته می‌شود.</p>';
+    }
+
+    /* حرارت ۱۲ هفته */
+    var perDay = {};
+    var totalMin = 0;
+    log.forEach(function (e) {
+      var t = +(e && (e.t || e.at || e.time)) || 0;
+      if (!t) return;
+      var m = +(e.min || e.minutes || 0) || 0;
+      var k = dayKey(new Date(t));
+      perDay[k] = (perDay[k] || 0) + m;
+      totalMin += m;
+    });
+    txt("inMin", fa(Math.round(totalMin)));
+    var heat = D.getElementById("inHeat");
+    if (heat) {
+      var cells = [], d0 = new Date(); d0.setDate(d0.getDate() - 83);
+      var mx = Math.max.apply(null, Object.keys(perDay).map(function (k) { return perDay[k]; }).concat([60]));
+      for (var i = 0; i < 84; i++) {
+        var d = new Date(d0); d.setDate(d0.getDate() + i);
+        var v = perDay[dayKey(d)] || 0;
+        var lv = v === 0 ? 0 : v < mx * .25 ? 1 : v < mx * .5 ? 2 : v < mx * .8 ? 3 : 4;
+        cells.push('<i data-v="' + lv + '" title="' + fa(v) + ' دقیقه"></i>');
+      }
+      heat.innerHTML = cells.join("");
+      txt("inHeatChip", totalMin ? fa(Math.round(totalMin / 12)) + " دقیقه در هفته" : "بدون ثبت");
+    }
+
+    /* پیوسته */
+    var st = 0, dd = new Date();
+    for (var i2 = 0; i2 < 400; i2++) {
+      var k2 = dayKey(dd);
+      if ((perDay[k2] || 0) > 0) { st++; dd.setDate(dd.getDate() - 1); }
+      else if (i2 === 0) { dd.setDate(dd.getDate() - 1); }
+      else break;
+    }
+    txt("inStreak", fa(st));
+
+    /* تشخیص */
+    var adv = D.getElementById("inAdvice");
+    if (adv) {
+      var out = [];
+      if (!rows.length) out.push(["warn", "دادهٔ کتاب‌ها بارگذاری نشد", "فایل‌های داده در دسترس نیستند؛ اتصال را بررسی کن."]);
+      var weak = rows.filter(function (r) { return r.pc < 35; }).slice(0, 3);
+      var strong = rows.filter(function (r) { return r.pc >= 70; }).slice(0, 2);
+      if (weak.length) out.push(["warn", "ضعیف‌ترین درس‌ها", weak.map(function (r) { return r.name + " (" + fa(r.pc) + "٪)"; }).join("، ")]);
+      if (strong.length) out.push(["ok", "نقطهٔ قوت", strong.map(function (r) { return r.name; }).join("، ") + " — همین روش را برای بقیه هم تکرار کن."]);
+      if (sc.length && avg < 60) out.push(["warn", "نمره‌ها", "میانگین " + fa(avg) + "٪ است. یک آزمون ۱۰ سؤالی از ضعیف‌ترین درس بگیر و بعد مرور فاصله‌دار را شروع کن."]);
+      if (!totalMin) out.push(["info", "زمان مطالعه", "هنوز زمان مطالعه‌ای ثبت نشده. اتاق تمرکز را باز کن؛ زمان خودکار ثبت می‌شود."]);
+      if (!out.length) out.push(["ok", "همه‌چیز مرتب است", "پوشش درس‌ها و نمره‌ها در محدودهٔ سالم است. برای تثبیت، هفته‌ای دو مرور کوتاه کافی است."]);
+      adv.innerHTML = out.map(function (o) {
+        return '<div class="os-note lvl-' + o[0] + '"><span class="os-note-ic">' + (o[0] === "ok" ? "✓" : o[0] === "warn" ? "!" : "i") + "</span><div><b>" + esc(o[1]) + "</b><p>" + esc(o[2]) + "</p></div></div>";
+      }).join("");
+    }
+
+    /* کارهای هفته */
+    var todo = D.getElementById("inTodo");
+    if (todo) {
+      var items = [];
+      var w = rows[0];
+      if (w) items.push({ t: "یک درس از " + w.name + " را بخوان", s: fa(w.pc) + "٪ پوشش — کمترین در پایهٔ " + fa(G), href: w.url || "jozve.html", b: "باز کردن" });
+      items.push({ t: "مرور فاصله‌دار امروز", s: "کارت‌هایی که زمان مرورشان رسیده", href: "srs.html", b: "شروع مرور" });
+      items.push({ t: "یک آزمون ۱۰ سؤالی", s: "سنجش سریع و ثبت در روند", href: "exam-maker.html", b: "آزمون‌ساز" });
+      items.push({ t: "۲۵ دقیقه تمرکز بدون گوشی", s: "با تایمر پومودورو", href: "focus.html", b: "شروع" });
+      todo.innerHTML = items.map(function (x) {
+        return '<div class="os-spread" style="padding:9px 0;border-bottom:1px solid var(--border)"><div><b style="font-size:13px">' + esc(x.t) +
+          '</b><div style="font-size:11.5px;color:var(--muted)">' + esc(x.s) + "</div></div>" +
+          '<a class="os-btn os-btn-sm os-btn-soft" href="' + esc(x.href) + '">' + esc(x.b) + "</a></div>";
+      }).join("");
+    }
+  }
+
+  var seg = D.getElementById("inGrade");
+  if (seg) seg.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-g]");
+    if (!b) return;
+    G = b.getAttribute("data-g");
+    Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    load();
+  });
+
+  load();
+  setTimeout(paint, 1200);
+})();
+</script>
+</body>
+</html>

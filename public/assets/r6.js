@@ -83,10 +83,11 @@
     return b || "8";
   }
   function basePath() {
-    var tag = D.querySelector('script[src*="r6.js"]');
+    try { if (/^https?:$/.test(location.protocol)) return location.origin + "/"; } catch (e) { }
+    var tag = D.querySelector('script[src*="r6.js"], script[src*="bundle.js"]');
     var b = "";
     if (tag && tag.src) {
-      try { b = new URL(tag.src, location.href).pathname.replace(/assets\/r6\.js.*$/, ""); } catch (e) { b = ""; }
+      try { b = new URL(tag.src, location.href).pathname.replace(/[^/]*$/, "").replace(/assets\/$/, ""); } catch (e) { b = ""; }
     }
     if (!b) {
       var m = D.body && D.body.getAttribute("data-base");
@@ -496,7 +497,7 @@
   }
   function flagNote(k) {
     var s = SRV.settings || {}, f = localFlags() || {}, sf = STATIC_FLAGS || {};
-    if (k === "ai") return s.aiMaintenanceNote || f.aiMaintenanceNote || sf.aiMaintenanceNote || "دستیار هوشمند موقتاً در حال تعمیر و به‌روزرسانی است.";
+    if (k === "ai") return flagOn("ai") ? (s.aiMaintenanceNote || f.aiMaintenanceNote || sf.aiMaintenanceNote || "دستیار هوشمند موقتاً در حال تعمیر و به‌روزرسانی است.") : "آمادهٔ پاسخ‌دهی — بپرس تا با منبع پاسخ بدهم.";
     if (k === "consult") return s.consultMaintenanceNote || f.consultMaintenanceNote || sf.consultMaintenanceNote || "مشاورهٔ آنلاین موقتاً در حال تعمیر و به‌روزرسانی است.";
     return (s.maintenanceNote || f.maintenanceNote || sf.maintenanceNote) || "سایت موقتاً در حال به‌روزرسانی است.";
   }

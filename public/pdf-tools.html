@@ -1,30 +1,15 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
+<script src="assets/gate.js?v=7.7"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>جعبهٔ ابزار PDF — رهنما</title>
 <meta name="description" content="ادغام، جدا کردن، چرخش، شماره‌گذاری، واترمارک فارسی و عکس به PDF — همه در مرورگر خودت، بدون آپلود به هیچ سروری.">
-<link rel="canonical" href="https://www.hamkardarsi.ir/pdf-tools.html">
-<meta name="theme-color" content="#6d5efc">
-<link rel="icon" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="assets/fonts.css?v=10.0">
-<link rel="stylesheet" href="assets/style.css?v=10.0">
-<link rel="stylesheet" href="assets/enhance.css?v=10.0">
-<link rel="stylesheet" href="assets/annotate.css?v=10.0">
-<link rel="stylesheet" href="assets/ultra.css?v=10.0">
-<link rel="stylesheet" href="assets/ai2.css?v=10.0">
-<link rel="stylesheet" href="assets/print.css?v=10.0">
-<link rel="stylesheet" href="assets/hk.css?v=10.0">
-<link rel="stylesheet" href="assets/hk3d.css?v=10.0">
-<link rel="stylesheet" href="assets/hk-school.css?v=10.0">
-<link rel="stylesheet" href="assets/polish.css?v=10.0">
-<link rel="stylesheet" href="assets/cute.css?v=10.0">
-<link rel="stylesheet" href="assets/r6.css?v=10.0">
-<link rel="stylesheet" href="assets/r7.css?v=10.0">
-<link rel="stylesheet" href="assets/r8.css?v=10.0">
-<link rel="stylesheet" href="assets/r9.css?v=10.0">
-<link rel="stylesheet" href="assets/r10.css?v=10.0">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+  <link rel="stylesheet" href="assets/print.css?v=22.2" media="print">
 <style>
   .pd-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
   .pd-field { margin: 10px 0; }
@@ -33,10 +18,28 @@
            background: var(--surface, #fff); color: var(--text, #1b1b29); font: inherit; }
   .pd-files { font-size: .78rem; color: var(--muted, #6b7280); margin-top: 5px; min-height: 1em; }
   .pd-note { font-size: .8rem; color: var(--muted, #6b7280); margin: 8px 0 0; line-height: 1.7; }
-  .pd-hero { background: linear-gradient(135deg, rgba(109,94,252,.10), rgba(34,211,238,.10)); }
+   .pd-hero { background: linear-gradient(135deg, rgba(109,94,252,.10), rgba(34,211,238,.10)); }
+   .pd-hint { color: var(--muted, #6b7280); font-weight: 700; }
+   .pd-hint.ok { color: #0f9d58; }
+   .pd-hint.err { color: #d93025; }
+   .pd-info-row { padding: 3px 0; border-bottom: 1px dashed rgba(0,0,0,.07); }
+   .pd-info-row:last-child { border-bottom: 0; }
+   .pd-drop { outline: 2px dashed var(--accent, #6d5efc); outline-offset: 3px; background: rgba(109,94,252,.05); }
+   .pd-dl:empty { display: none; }
+   .pd-dl { margin-top: 10px; }
+
 </style>
-<link rel="stylesheet" href="assets/r13.css?v=10.0">
-<link rel="stylesheet" href="assets/r14.css?v=10.0">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
 </head>
 <body data-base="">
 
@@ -48,7 +51,7 @@
       <a href="jozve.html">جزوه‌ها</a> <a href="jozve-share.html">جزوهٔ همکلاسی‌ها</a> <a href="exam-maker.html">آزمون‌ساز</a> <a href="toolbox.html">جعبهٔ ابزار</a> <a href="study-tools.html">ابزارها</a> <a href="community.html">زنگ تفریح</a>
       <a href="pdf-tools.html" class="on">ابزار PDF</a>
       <a href="exam.html">آزمون</a>
-      <a href="ai.html">دستیار</a>
+      <a href="ai-studio.html">دستیار</a>
       <a href="dashboard.html">مطالعه</a>
       <a href="profile.html">حساب من</a>
     </nav>
@@ -69,6 +72,7 @@
         <span class="chip">عکس → PDF</span><span class="chip">متادیتا</span>
       </div>
       <div id="pdStatus" class="hk-status" style="margin-top:12px"></div>
+      <div id="pdDownload" class="pd-dl"></div>
     </div>
   </section>
 
@@ -254,26 +258,17 @@
     <p class="r14-foot-links"><a href="faq.html">پرسش‌های پرتکرار</a> · <a href="terms.html">قوانین و شرایط</a> · <a href="report-abuse.html">گزارش تخلف</a> · <a href="feed.xml">خوراک تازه‌ها</a></p>
 </footer>
 
-<script src="assets/hk-server.js?v=10.0"></script>
-<script src="assets/app.js?v=10.0"></script>
-<script src="assets/enhance.js?v=10.0"></script>
-<script src="assets/grade.js?v=10.0"></script>
-<script src="assets/ultra.js?v=10.0"></script>
-<script src="assets/ai2.js?v=10.0"></script>
-<script src="assets/hk-agent.js?v=10.0"></script>
-<script src="assets/hk-panel.js?v=10.0"></script>
-<script src="assets/hk3d.js?v=10.0"></script>
-<script src="assets/hk-auth.js?v=10.0"></script>
-<script src="assets/polish.js?v=10.0" defer></script>
-<script src="assets/r6.js?v=10.0" defer></script>
-<script src="assets/r7.js?v=10.0" defer></script>
-<script src="assets/r8.js?v=10.0" defer></script>
-<script src="assets/r9.js?v=10.0" defer></script>
-<script src="assets/r9-owner.js?v=10.0" defer></script>
-<script src="assets/r10.js?v=10.0" defer></script>
-<script src="assets/r7-pdf.js?v=10.0" defer></script>
-<script src="assets/r12-support.js?v=10.0" defer></script>
-<script src="assets/r13.js?v=10.0" defer></script>
-<script src="assets/r14.js?v=10.0" defer></script>
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/plus.js?v=4" defer></script>
+  <script src="assets/ux-plus.js?v=1" defer></script>
+  <script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/r7-pdf.js?v=26.1" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
 </body>
 </html>
+
+

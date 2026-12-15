@@ -6,8 +6,8 @@
    ========================================================================== */
 
 /* ------------------------------------------------------ بسته‌های رنگ */
-[data-hk-theme="violet"]  { --brand:#6d5efc; --brand-2:#a855f7; --brand-3:#22d3ee; --accent-soft:rgba(109,94,252,.12); --bg-grad-1:rgba(109,94,252,.10); --bg-grad-2:rgba(34,211,238,.10); }
-[data-hk-theme="ocean"]   { --brand:#0ea5e9; --brand-2:#2563eb; --brand-3:#22d3ee; --accent-soft:rgba(14,165,233,.13); --bg-grad-1:rgba(14,165,233,.12); --bg-grad-2:rgba(37,99,235,.10); }
+[data-hk-theme="violet"]  { --brand:#111827; --brand-2:#374151; --brand-3:#9ca3af; --accent-soft:rgba(var(--brand-rgb),.12); --bg-grad-1:rgba(var(--brand-rgb),.10); --bg-grad-2:rgba(34,211,238,.10); }
+[data-hk-theme="ocean"]   { --brand:#0ea5e9; --brand-2:#2563eb; --brand-3:#9ca3af; --accent-soft:rgba(14,165,233,.13); --bg-grad-1:rgba(14,165,233,.12); --bg-grad-2:rgba(37,99,235,.10); }
 [data-hk-theme="emerald"] { --brand:#10b981; --brand-2:#059669; --brand-3:#34d399; --accent-soft:rgba(16,185,129,.13); --bg-grad-1:rgba(16,185,129,.12); --bg-grad-2:rgba(52,211,153,.10); }
 [data-hk-theme="sunset"]  { --brand:#f97316; --brand-2:#ef4444; --brand-3:#f59e0b; --accent-soft:rgba(249,115,22,.13); --bg-grad-1:rgba(249,115,22,.12); --bg-grad-2:rgba(239,68,68,.10); }
 [data-hk-theme="rose"]    { --brand:#e11d48; --brand-2:#f43f5e; --brand-3:#fb7185; --accent-soft:rgba(225,29,72,.12); --bg-grad-1:rgba(225,29,72,.11); --bg-grad-2:rgba(251,113,133,.10); }

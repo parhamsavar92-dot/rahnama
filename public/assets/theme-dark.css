@@ -1,0 +1,455 @@
+/* ==========================================================================
+   رهنما — پوستهٔ شب، بازطراحی‌شده  |  theme-dark.css
+   --------------------------------------------------------------------------
+   مشکل پیشین: در حالت تیره، بخش بزرگی از رنگ‌ها از پوستهٔ روشن ارث می‌برد
+   (سفید، خاکستری روشن، سایه‌های کم‌رنگ) و صفحه «بدرنگ» و کم‌کنتراست می‌شد.
+
+   این فایل سه کار می‌کند:
+     ۱) توکن‌های رنگ را برای شب بازتعریف می‌کند: پس‌زمینهٔ سرمه‌ای عمیق،
+        سطوح بالارونده با اختلاف روشنایی کم اما قابل‌تشخیص، حاشیهٔ نازک
+        نیمه‌شفاف، و متن با کنتراست AA.
+     ۲) عنصرهایی را که رنگ ثابت (سفید/کرم) داشتند به توکن وصل می‌کند.
+     ۳) جزئیات بصری اضافه می‌کند: درخشش ملایم برند، سایهٔ عمیق، اسکرول‌بار،
+        انتخاب متن، و حالت hover یکدست.
+
+   بارگذاری: بعد از bundle.css و روی همهٔ صفحه‌ها.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- ۱) توکن‌ها */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* پس‌زمینه و سطوح */
+  --bg: #070b12;
+  --bg-2: #0a1019;
+  --surface: #0e1621;
+  --surface-2: #131e2b;
+  --surface-3: #1a2736;
+  --surface-4: #223346;
+  --bg-grad-1: rgba(109, 94, 252, .16);
+  --bg-grad-2: rgba(34, 211, 238, .09);
+
+  /* متن */
+  --text: #eaf0f9;
+  --text-soft: #c8d3e2;
+  --muted: #98a7ba;
+  --muted-2: #7c8b9e;
+
+  /* خطوط */
+  --border: rgba(255, 255, 255, .075);
+  --border-strong: rgba(255, 255, 255, .14);
+  --divider: rgba(255, 255, 255, .06);
+
+  /* برند و تأکیدها */
+  --accent-ink: #cfd2ff;
+  --accent-soft: rgba(var(--brand-rgb, 109, 94, 252), .22);
+  --accent-line: rgba(var(--brand-rgb, 109, 94, 252), .38);
+
+  /* وضعیت‌ها */
+  --ok: #5eead4;   --ok-bg: rgba(45, 212, 191, .13);
+  --warn: #fcd34d; --warn-bg: rgba(252, 211, 77, .13);
+  --err: #fca5a5;  --err-bg: rgba(248, 113, 113, .14);
+  --info: #7dd3fc; --info-bg: rgba(125, 211, 252, .13);
+
+  /* سایه‌ها: عمیق‌تر ولی نرم */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5), 0 1px 1px rgba(0, 0, 0, .35);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .65), 0 8px 20px rgba(0, 0, 0, .45);
+  --ring: 0 0 0 3px rgba(var(--brand-rgb, 109, 94, 252), .35);
+}
+
+/* ------------------------------------------------------------ ۲) پایهٔ صفحه */
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 620px at 85% -10%, var(--bg-grad-1), transparent 60%),
+    radial-gradient(900px 520px at 0% 0%, var(--bg-grad-2), transparent 55%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 38%);
+  background-attachment: fixed;
+  color: var(--text);
+}
+
+html[data-theme="dark"] ::selection {
+  background: rgba(var(--brand-rgb, 109, 94, 252), .45);
+  color: #fff;
+}
+
+html[data-theme="dark"] * {
+  scrollbar-color: #2a3a4f transparent;
+}
+html[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2b3c52, #223144);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #374a63; background-clip: padding-box; }
+
+/* --------------------------------------------------------- ۳) سربرگ و ناوبری */
+html[data-theme="dark"] header,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .appbar,
+html[data-theme="dark"] .hk-header {
+  background: rgba(10, 16, 25, .82) !important;
+  border-bottom: 1px solid var(--border) !important;
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .03), 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="dark"] .nav a,
+html[data-theme="dark"] .menu a,
+html[data-theme="dark"] .tabs button,
+html[data-theme="dark"] .tab {
+  color: var(--text-soft);
+}
+html[data-theme="dark"] .nav a:hover,
+html[data-theme="dark"] .menu a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .06);
+}
+
+html[data-theme="dark"] .dock,
+html[data-theme="dark"] .dock-inner {
+  background: rgba(13, 20, 30, .88) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(14px);
+}
+
+/* ---------------------------------------------------------------- ۴) کارت‌ها */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .box,
+html[data-theme="dark"] .sheet,
+html[data-theme="dark"] .tile,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .widget,
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .modal-card,
+html[data-theme="dark"] .dropdown,
+html[data-theme="dark"] .popover,
+html[data-theme="dark"] .menu-panel,
+html[data-theme="dark"] .lesson-card,
+html[data-theme="dark"] .qcard,
+html[data-theme="dark"] .question-card,
+html[data-theme="dark"] .result-card,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .auth-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 42%), var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+  color: var(--text);
+}
+
+html[data-theme="dark"] .card:hover,
+html[data-theme="dark"] .lesson-card:hover,
+html[data-theme="dark"] .tile:hover {
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--shadow) !important;
+  transform: translateY(-1px);
+}
+
+/* بخش‌های کم‌رنگ/رنگی که در پوستهٔ روشن پس‌زمینهٔ پاستلی داشتند */
+html[data-theme="dark"] .muted-box,
+html[data-theme="dark"] .soft,
+html[data-theme="dark"] .note,
+html[data-theme="dark"] .callout,
+html[data-theme="dark"] .alert,
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .placeholder,
+html[data-theme="dark"] .hint-box {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  color: var(--text-soft);
+}
+
+/* --------------------------------------------------------------- ۵) فرم‌ها */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea {
+  background: #0b1320 !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: var(--muted-2) !important; }
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  border-color: var(--accent-line) !important;
+  box-shadow: var(--ring) !important;
+  outline: none;
+}
+html[data-theme="dark"] select option { background: #0b1320; color: var(--text); }
+
+html[data-theme="dark"] label,
+html[data-theme="dark"] .label,
+html[data-theme="dark"] .form-label { color: var(--text-soft); }
+
+/* دکمه‌ها */
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] button.btn {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-accent,
+html[data-theme="dark"] .btn-brand {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 46%), var(--brand) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px rgba(var(--brand-rgb, 109, 94, 252), .35), inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+}
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .btn-light,
+html[data-theme="dark"] .btn-soft {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+/* -------------------------------------------------------------- ۶) جدول‌ها */
+html[data-theme="dark"] table { color: var(--text); }
+html[data-theme="dark"] thead th,
+html[data-theme="dark"] table th {
+  background: var(--surface-2) !important;
+  color: var(--text-soft);
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+html[data-theme="dark"] tbody tr:nth-child(even) { background: rgba(255, 255, 255, .022); }
+html[data-theme="dark"] tbody tr:hover { background: rgba(var(--brand-rgb, 109, 94, 252), .08); }
+html[data-theme="dark"] td, html[data-theme="dark"] th { border-color: var(--divider) !important; }
+
+/* ------------------------------------------------------- ۷) کد، نقل‌قول، نشان */
+html[data-theme="dark"] pre,
+html[data-theme="dark"] code,
+html[data-theme="dark"] .code,
+html[data-theme="dark"] kbd {
+  background: #0a1220 !important;
+  border-color: var(--border) !important;
+  color: #d8e6ff;
+}
+html[data-theme="dark"] blockquote {
+  background: rgba(255, 255, 255, .03);
+  border-inline-start: 3px solid var(--accent-line);
+  color: var(--text-soft);
+}
+
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .badge,
+html[data-theme="dark"] .tag,
+html[data-theme="dark"] .pill {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+}
+html[data-theme="dark"] .chip-accent,
+html[data-theme="dark"] .badge-accent {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+
+/* --------------------------------------------------------------- ۸) حلقه‌ها */
+html[data-theme="dark"] progress,
+html[data-theme="dark"] .bar,
+html[data-theme="dark"] .progress {
+  background: var(--surface-3) !important;
+}
+html[data-theme="dark"] .progress > i,
+html[data-theme="dark"] .bar > i {
+  background: linear-gradient(90deg, var(--brand), #22d3ee);
+  box-shadow: 0 0 18px rgba(var(--brand-rgb, 109, 94, 252), .45);
+}
+
+/* --------------------------------------------------- ۹) پیوندها و سرفصل‌ها */
+html[data-theme="dark"] h1, html[data-theme="dark"] h2,
+html[data-theme="dark"] h3, html[data-theme="dark"] h4 { color: #f1f5fd; }
+html[data-theme="dark"] a { color: var(--accent-ink); }
+html[data-theme="dark"] a:hover { color: #fff; }
+html[data-theme="dark"] hr { border-color: var(--divider); }
+html[data-theme="dark"] img { filter: brightness(.96) contrast(1.02); }
+
+/* --------------------------------------------- ۱۰) جزوه/خواننده و متن بلند */
+html[data-theme="dark"] .reader,
+html[data-theme="dark"] .article,
+html[data-theme="dark"] .prose,
+html[data-theme="dark"] .lesson-body,
+html[data-theme="dark"] .jozve-body {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .reader p,
+html[data-theme="dark"] .prose p,
+html[data-theme="dark"] .lesson-body p { color: var(--text-soft); }
+
+/* ------------------------------------------- ۱۱) تب‌های فعال و حالت انتخاب */
+html[data-theme="dark"] .tab[aria-selected="true"],
+html[data-theme="dark"] .tab.active,
+html[data-theme="dark"] .tabs .active {
+  background: var(--accent-soft) !important;
+  color: #fff !important;
+  border-color: var(--accent-line) !important;
+}
+
+html[data-theme="dark"] .switch,
+html[data-theme="dark"] .toggle {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+}
+
+/* ------------------------------------------- ۱۲) اصلاح رنگ‌های ثابت رایج */
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#ffffff"],
+html[data-theme="dark"] [style*="background:white"],
+html[data-theme="dark"] [style*="background-color:#fff"],
+html[data-theme="dark"] [style*="background-color: #fff"] {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+html[data-theme="dark"] [style*="color:#111"],
+html[data-theme="dark"] [style*="color: #111"],
+html[data-theme="dark"] [style*="color:#000"] { color: var(--text) !important; }
+
+/* ------------------------------------------------------ ۱۳) کاغذ و چاپ */
+@media print {
+  html[data-theme="dark"] body { background: #fff !important; color: #000 !important; }
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .reader { background: #fff !important; color: #000 !important; border-color: #ddd !important; }
+}
+
+/* ==========================================================================
+   ۱۴) اولویت نهایی روی پوستهٔ r15
+   --------------------------------------------------------------------------
+   r15.css در چند بلوک از ‎!important‎ استفاده می‌کند (رنگ‌های آبی روشن مثل
+   #18253d و #142035). چون این فایل آخر از همه بار می‌شود، همان انتخابگرها را
+   با ‎!important‎ و پالت عمیق‌تر خودمان بازنویسی می‌کنیم تا نتیجه یکدست باشد.
+   ========================================================================== */
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body[data-subject] {
+  background:
+    radial-gradient(1100px 620px at 85% -10%, rgba(109, 94, 252, .18), transparent 60%),
+    radial-gradient(900px 520px at 0% 0%, rgba(34, 211, 238, .10), transparent 55%),
+    linear-gradient(180deg, #0a1019, #070b12 40%) !important;
+  color: #eaf0f9 !important;
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] header.site-header {
+  background: rgba(10, 16, 25, .86) !important;
+  border-bottom-color: rgba(255, 255, 255, .08) !important;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .subject-card,
+html[data-theme="dark"] .tool-card,
+html[data-theme="dark"] .hero-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .lesson,
+html[data-theme="dark"] .qcard,
+html[data-theme="dark"] .stat {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, 0) 46%), #0e1621 !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+
+html[data-theme="dark"] .site-footer {
+  background: #080d15 !important;
+  border-top-color: rgba(255, 255, 255, .07) !important;
+}
+
+/* ریل کنار صفحه که در پوستهٔ روشن سفید بود و در شب سفید می‌ماند */
+html[data-theme="dark"] .dk-rail,
+html[data-theme="dark"] .dk-rail *,
+html[data-theme="dark"] .rd-bar,
+html[data-theme="dark"] .toolbar {
+  background: rgba(12, 19, 30, .94) !important;
+  border-color: rgba(255, 255, 255, .09) !important;
+  color: #dbe5f5 !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .5) !important;
+}
+html[data-theme="dark"] .dk-rail svg,
+html[data-theme="dark"] .toolbar svg { stroke: currentColor !important; }
+
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .btn-ghost {
+  background: #101a28 !important;
+  color: #eaf0f9 !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+}
+
+html[data-theme="dark"] .header-nav a.r15-ai-link {
+  background: rgba(109, 94, 252, .18) !important;
+  color: #cfd2ff !important;
+  border: 1px solid rgba(109, 94, 252, .35) !important;
+}
+
+html[data-theme="dark"] .btn-primary {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 48%), #6d5efc !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 10px 26px rgba(109, 94, 252, .38), inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+}
+
+html[data-theme="dark"] .chip {
+  background: rgba(255, 255, 255, .06) !important;
+  border-color: rgba(255, 255, 255, .10) !important;
+  color: #c8d3e2 !important;
+}
+html[data-theme="dark"] .chip.chip-accent {
+  background: rgba(109, 94, 252, .18) !important;
+  border-color: rgba(109, 94, 252, .38) !important;
+  color: #d6d8ff !important;
+}
+
+html[data-theme="dark"] .rhn-lang { background: #101a28 !important; }
+
+html[data-theme="dark"] .hero::before { opacity: .22 !important; }
+
+/* اصلاح: عنصرهای hidden نباید با CSS نمایش داده شوند (پالت گیرکرده) */
+[hidden] { display: none !important; }
+
+
+/* ==========================================================================
+   ۱۵) متغیرهای ریل و کارت‌های آماری
+   --------------------------------------------------------------------------
+   .dk-rail رنگش را از --dk-glass می‌گیرد؛ اگر فقط background را عوض کنیم،
+   بعضی نماها (شیشه‌ای/بلور) دوباره سفید می‌شوند. پس خود متغیرها را بازتعریف
+   می‌کنیم. کارت‌های آماری هدر («۱۲ کتاب درسی» و…) هم کلاس hero-stat دارند و
+   در پوستهٔ روشن سفیدند.
+   ========================================================================== */
+html[data-theme="dark"] {
+  --dk-glass: rgba(12, 19, 30, .94);
+  --dk-hair: rgba(255, 255, 255, .10);
+  --dk-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+  --dk-ink: #dbe5f5;
+}
+
+html[data-theme="dark"] .hero-stat,
+html[data-theme="dark"] .hero-stats > div,
+html[data-theme="dark"] .hero-stats .hero-stat {
+  background: rgba(255, 255, 255, .04) !important;
+  border-color: rgba(255, 255, 255, .09) !important;
+  color: #eaf0f9 !important;
+}
+html[data-theme="dark"] .hero-stat strong { color: #cfd2ff !important; }
+html[data-theme="dark"] .hero-stat span { color: #b9c6d8 !important; }
+
+html[data-theme="dark"] .dk-rail {
+  background: var(--dk-glass) !important;
+  border-color: var(--dk-hair) !important;
+}
+html[data-theme="dark"] .dk-fab { color: #cbd8ea !important; }
+html[data-theme="dark"] .dk-fab:hover { background: rgba(255, 255, 255, .08) !important; }

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کار با سایت | راهنمای کامل رهنما</title>
+<meta name="description" content="راهنمای گام‌به‌گام رهنما برای دانش‌آموز، دبیر، ادمین و مالک؛ همراه با نسخهٔ چاپی و PDF از هر بخش.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=26.6">
+<link rel="stylesheet" href="assets/mobile.css?v=24.0">
+<link rel="stylesheet" href="assets/theme-dark.css?v=24.0">
+<link rel="stylesheet" href="assets/os.css?v=7.8">
+<link rel="stylesheet" href="assets/v7.css?v=7.8">
+<link rel="stylesheet" href="assets/print.css?v=1.2">
+<style>
+.gd-wrap{max-width:1080px;margin:0 auto;padding:26px 18px 70px}
+.gd-hero{background:linear-gradient(150deg,#f3f1ff,#eef7ff);border:1px solid var(--border);border-radius:22px;padding:26px 22px}
+html[data-theme="dark"] .gd-hero{background:linear-gradient(150deg,#161a2e,#121a26)}
+.gd-hero h1{margin:6px 0 6px;font-size:clamp(22px,3vw,30px)}
+.gd-hero p{margin:0;color:var(--muted);font-size:13px;line-height:2}
+.gd-tocs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.gd-tocs a{font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 12px;text-decoration:none;color:inherit}
+.gd-tocs a:hover{border-color:var(--brand);color:var(--brand)}
+.gd-sec{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;margin:16px 0}
+.gd-sec h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.gd-sec h2 span.n{background:var(--brand);color:#fff;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;flex:none}
+.gd-sec p.lead{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:2}
+.gd-steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.gd-steps li{counter-increment:s;position:relative;padding:9px 38px 9px 0;font-size:12.8px;line-height:2;border-top:1px dashed var(--border)}
+.gd-steps li:first-child{border-top:0}
+.gd-steps li::before{content:counter(s);position:absolute;right:0;top:10px;width:24px;height:24px;border-radius:8px;
+  background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);display:grid;place-items:center;font-size:11px;font-weight:800}
+.gd-note{background:color-mix(in srgb,#f59e0b 12%,transparent);border:1px solid color-mix(in srgb,#f59e0b 30%,transparent);
+  border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.9;margin-top:10px}
+.gd-print{border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:8px 12px;font:inherit;
+  font-size:12px;font-weight:700;cursor:pointer;color:var(--text)}
+.gd-print:hover{border-color:var(--brand);color:var(--brand)}
+.gd-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.gd-badge{font-size:11px;color:var(--muted)}
+@media print{.site-header,.site-footer,.os-dock,.dk-rail,.dk-bar,.gd-tocs,.gd-print{display:none!important}
+  .gd-sec{break-inside:avoid;border:0;padding:0 0 12px}.gd-wrap{padding:0}}
+</style>
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="guide">
+<script src="assets/gate.js?v=7.8"></script>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="index.html"><span class="brand-mark">ر</span><b>رهنما</b></a>
+    <button class="icon-btn nav-toggle" data-nav-toggle aria-label="فهرست" aria-controls="mainNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="header-nav" id="mainNav">
+      <a href="index.html">خانه</a><a href="jozve-hub.html">جزوه‌ها</a><a href="hub.html">مرکز فرمان</a>
+      <a href="guide.html" aria-current="page">کار با سایت</a><a href="profile.html">حساب من</a>
+    </nav>
+  </div>
+</header>
+
+<main class="gd-wrap">
+  <section class="gd-hero">
+    <span class="eyebrow">راهنمای رسمی · نسخهٔ ۷</span>
+    <h1>کار با سایت، <span class="grad-text">مو‌به‌مو</span></h1>
+    <p>هر بخش را از صفر توضیح داده‌ایم: از ساختن حساب تا کلاس زندهٔ دبیر و مدیریت سایت. هر بخش دکمهٔ «چاپ / PDF» دارد تا همان صفحه را روی کاغذ یا فایل PDF داشته باشی.</p>
+    <div class="gd-tocs">
+      <a href="#pdfs">PDFها</a><a href="#s1">۱ · ساخت حساب</a><a href="#s2">۲ · جزوه‌ها</a><a href="#s3">۳ · مطالعهٔ روزانه</a>
+      <a href="#s4">۴ · آزمون</a><a href="#s5">۵ · کلاس مجازی</a><a href="#s6">۶ · ارسال فایل</a>
+      <a href="#s7">۷ · دستیار هوشمند</a>
+      <a href="#s10">۸ · مشکلات رایج</a>
+    </div>
+  </section>
+
+  <section class="gd-sec" id="pdfs">
+    <h2><span class="n">↓</span> فایل‌های PDF آموزش</h2>
+    <p class="lead">چهار راهنمای کامل، آمادهٔ دانلود و چاپ. هر فایل چند صفحه متن گام‌به‌گام است.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px">
+      <a class="gd-print" style="text-align:start;padding:12px;text-decoration:none;display:block" href="pdf/rahnama-student.pdf" download>📘 راهنمای دانش‌آموز<span style="display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:4px">حساب، جزوه، مطالعه، آزمون</span></a>
+      <a class="gd-print" style="text-align:start;padding:12px;text-decoration:none;display:block" href="pdf/rahnama-teacher.pdf" download>📗 راهنمای دبیر<span style="display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:4px">کلاس، حاضرین، ابزارها، فایل</span></a>
+      <a class="gd-print" style="text-align:start;padding:12px;text-decoration:none;display:block" href="pdf/rahnama-admin.pdf" download>📙 راهنمای ادمین<span style="display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:4px">کارتابل، کیفیت محتوا، قواعد</span></a>
+      <a class="gd-print" style="text-align:start;padding:12px;text-decoration:none;display:block" href="pdf/rahnama-owner.pdf" download>📕 راهنمای مالک<span style="display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:4px">کنسول، کاربران، اعلان، ادمین</span></a>
+    </div>
+  </section>
+
+  <section class="gd-sec" id="s1">
+    <h2><span class="n">۱</span> ساخت حساب و ورود</h2>
+    <p class="lead">حساب با ایمیل و کد ملی ساخته می‌شود؛ کد ملی فقط برای یکتایی حساب است و کامل نمایش داده نمی‌شود.</p>
+    <ol class="gd-steps">
+      <li>روی «ساخت حساب» بزن یا نشانی <code>/register.html</code> را باز کن.</li>
+      <li>نام، پایه (هفتم/هشتم/نهم)، <b>سال تحصیلی</b>، کد ملی ۱۰ رقمی، موبایل، شهر و مدرسه را پر کن.</li>
+      <li>رمز حداقل ۶ نویسه؛ قدرت رمز زیر همان کادر نمایش داده می‌شود.</li>
+      <li>قوانین را تیک بزن و «ساخت حساب و ورود» را بزن.</li>
+      <li>بعد از ثبت‌نام، سایت خودکار روی خانهٔ پایهٔ انتخابی‌ات می‌رود (هفتم، هشتم یا نهم).</li>
+    </ol>
+    <div class="gd-note">اگر قبلاً حساب ساخته‌ای، تب «ورود» را بزن. با ایمیل و رمز وارد شو؛ پایهٔ حسابت خودکار فعال می‌شود.</div>
+    <div class="gd-foot"><span class="gd-badge">فایل مرتبط: register.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s2">
+    <h2><span class="n">۲</span> پیدا کردن جزوه</h2>
+    <p class="lead">۳۶ کتاب در سه پایه. از صفحهٔ «جزوه‌ها» کتاب را انتخاب کن؛ هر کتاب صفحهٔ درس‌به‌درس دارد.</p>
+    <ol class="gd-steps">
+      <li>از منو «جزوه‌ها» را بزن (یا <code>/jozve-hub.html</code>).</li>
+      <li>پایه را از تب بالا انتخاب کن: هفتم، هشتم، نهم.</li>
+      <li>کارت کتاب را بزن؛ فهرست درس‌ها با تعداد سؤال می‌آید.</li>
+      <li>داخل درس، فهرست کنار صفحه به هر بخش می‌پرد.</li>
+      <li>برای خواندن راحت‌تر، از داک پایین «حالت تمرکز» یا «اندازهٔ متن» را بزن.</li>
+    </ol>
+    <div class="gd-foot"><span class="gd-badge">فایل مرتبط: jozve-hub.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s3">
+    <h2><span class="n">۳</span> مطالعهٔ روزانه و پیشرفت</h2>
+    <p class="lead">هر درسی که باز می‌کنی ثبت می‌شود؛ پیشرفت روی حساب خودت ذخیره و بین گوشی و رایانه همگام می‌شود.</p>
+    <ol class="gd-steps">
+      <li>«مرکز فرمان» خلاصهٔ امروز را نشان می‌دهد: زنجیرهٔ مطالعه، دقیقه‌ها، درس‌های خوانده‌شده.</li>
+      <li>«اتاق تمرکز» پومودورو دارد؛ زمان تمرکز خودکار در پیشرفت ثبت می‌شود.</li>
+      <li>«تحلیل یادگیری» پوشش هر کتاب، روند نمره و ضعف‌ها را نشان می‌دهد.</li>
+      <li>«مرور فاصله‌دار» کارت‌ها را در فاصلهٔ ۱، ۲، ۴، ۸، ۱۶ و ۳۲ روز تکرار می‌کند.</li>
+    </ol>
+    <div class="gd-foot"><span class="gd-badge">فایل‌ها: hub.html · focus.html · insight.html · srs.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s4">
+    <h2><span class="n">۴</span> آزمون و کارنامه</h2>
+    <ol class="gd-steps">
+      <li>«آزمون‌ساز» را باز کن و درس یا فصل را انتخاب کن.</li>
+      <li>تعداد سؤال و زمان را مشخص کن و شروع کن.</li>
+      <li>پس از پایان، نمره و تحلیل هر سؤال را ببین.</li>
+      <li>در «کارنامه» روند نمره‌ها و درس‌های ضعیف را مرور کن.</li>
+    </ol>
+    <div class="gd-foot"><span class="gd-badge">فایل‌ها: exam-maker.html · report.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s5">
+    <h2><span class="n">۵</span> کلاس مجازی (دبیر و دانش‌آموز)</h2>
+    <p class="lead">دبیر کلاس را می‌سازد، کد می‌گیرد و به دانش‌آموزان می‌دهد. هر کس با کد وارد شود در فهرست حاضرین دیده می‌شود.</p>
+    <ol class="gd-steps">
+      <li>دبیر: «کلاس مجازی» → «ساخت کلاس» → نام، پایه و درس را بزن.</li>
+      <li>کد کلاس را برای دانش‌آموزان بفرست.</li>
+      <li>دانش‌آموز: «کلاس مجازی» → «ورود با کد».</li>
+      <li>در پنل دبیر، فهرست حاضرین با نام، نقش و وضعیت آنلاین دیده می‌شود.</li>
+      <li>ابزارهای دبیر: اجازهٔ صحبت (✋)، بی‌صدا (🔇)، حذف از کلاس (✕)، قفل گفت‌وگو (🔒).</li>
+      <li>تختهٔ کلاس، گفت‌وگو و حضور و غیاب هم در همان صفحه است.</li>
+    </ol>
+    <div class="gd-note">اگر دانش‌آموزی در فهرست دیده نشد، مطمئن شو صفحهٔ کلاس را باز نگه داشته؛ حضور هر ۸ ثانیه به‌روز می‌شود.</div>
+    <div class="gd-foot"><span class="gd-badge">فایل مرتبط: class.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s6">
+    <h2><span class="n">۶</span> ارسال فایل در کلاس</h2>
+    <ol class="gd-steps">
+      <li>در نوار نوشتن کلاس، دکمهٔ 📎 را بزن.</li>
+      <li>فایل را بکش و رها کن، یا کلیک کن، یا از کلیپ‌بورد بچسبان (Ctrl+V).</li>
+      <li>تصویرها خودکار فشرده می‌شوند تا سریع بالا بروند.</li>
+      <li>نوار پیشرفت هر فایل را ببین و «فرستادن» را بزن.</li>
+      <li>سقف هر فایل ۷۰۰ کیلوبایت است؛ چند فایل هم‌زمان مجاز است.</li>
+    </ol>
+    <div class="gd-foot"><span class="gd-badge">فایل مرتبط: assets/upload.js</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s7">
+    <h2><span class="n">۷</span> دستیار هوشمند</h2>
+    <ol class="gd-steps">
+      <li>«دستیار» را باز کن؛ پایه، درس و زبان را انتخاب کن.</li>
+      <li>از ابزارهای سریع استفاده کن: خلاصهٔ درس، توضیح ساده، ساخت آزمون، برنامهٔ مطالعه، حل تمرین، ترجمه.</li>
+      <li>سؤال خودت را بنویس و بفرست؛ پاسخ را می‌توانی کپی یا ذخیره کنی.</li>
+      <li>برای دقت بیشتر، متن درس را هم در پیام بچسبان.</li>
+    </ol>
+    <div class="gd-foot"><span class="gd-badge">فایل مرتبط: ai-studio.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+
+  <section class="gd-sec" id="s10">
+    <h2><span class="n">۸</span> مشکلات رایج</h2>
+    <ol class="gd-steps">
+      <li><b>صفحه سفید یا «حالت محلی»:</b> اتصال به سرور برقرار نیست؛ یک‌بار رفرش کن. نشان وضعیت در سربرگ دلیل را می‌گوید.</li>
+      <li><b>نسخهٔ قدیمی می‌بینی:</b> Ctrl+Shift+R یا در گوشی حالت ناشناس.</li>
+      <li><b>ورود انجام نمی‌شود:</b> ایمیل و رمز را بررسی کن؛ اگر رمز را فراموش کردی، مالک می‌تواند از کنسول بازنشانی کند.</li>
+      <li><b>فایل بالا نمی‌رود:</b> حجم بیش از ۷۰۰ کیلوبایت است؛ تصویر را کوچک‌تر کن.</li>
+      <li><b>در کلاس کسی دیده نمی‌شود:</b> صفحهٔ کلاس باید باز بماند تا ضربان حضور ارسال شود.</li>
+    </ol>
+    <div class="gd-foot"><span class="gd-badge">پشتیبانی: class-support.html</span><button class="gd-print" data-print>چاپ / PDF</button></div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap"><p>رهنما — راهنمای کامل کار با سایت</p></div></footer>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/os.js?v=7.8" defer></script>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-print]"); if(!b) return;
+  var sec=b.closest(".gd-sec");
+  var old=document.title;
+  if(sec){ var h=sec.querySelector("h2"); if(h) document.title=h.textContent.trim(); }
+  window.print();
+  document.title=old;
+});
+</script>
+</body>
+</html>

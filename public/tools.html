@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جعبه ابزار | رهنما</title>
+<meta name="description" content="جعبه ابزار رهنما: تایمر تمرکز، محاسبهٔ معدل و نمرهٔ لازم، برنامهٔ هفتگی، پیگیری عادت و ماشین‌حساب درصد.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<style>
+  body { background: var(--bg, #f7f8fa); }
+  .tw-wrap { max-width: 1000px; margin: 0 auto; padding: 18px 16px 60px; }
+  .tw-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .tw-head h1 { font-size: 1.35rem; margin: 0; }
+  .tw-sub { color: var(--muted, var(--muted)); font-size: .85rem; margin: 0 0 18px; }
+  .tw-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tw-tab { border: 1px solid var(--border-strong, var(--border-strong)); background: var(--surface, #fff); color: var(--text, #111);
+    padding: 9px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .85rem; }
+  .tw-tab[aria-selected="true"] { background:var(--accent); color: #fff; border-color: #111827; }
+  .tw-panel { background: var(--surface, #fff); border: 1px solid var(--border-strong, var(--border-strong)); border-radius: 18px; padding: 18px; }
+  .tw-panel[hidden] { display: none; }
+  .tw-panel h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  .tw-panel p.hint { color: var(--muted, var(--muted)); font-size: .8rem; margin: 0 0 14px; }
+  .tw-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+  .tw-field { display: flex; flex-direction: column; gap: 6px; }
+  .tw-field label { font-size: .78rem; color: var(--muted, var(--muted)); }
+  .tw-field input, .tw-field select { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-strong, var(--border-strong));
+    background: var(--bg, #fff); color: var(--text, #111); font: inherit; min-width: 120px; }
+  .tw-btn { padding: 10px 16px; border-radius: 12px; border: 0; background:var(--accent); color: #fff; cursor: pointer; font: inherit; }
+  .tw-btn.ghost { background: transparent; color: var(--text, #111); border: 1px solid var(--border-strong, var(--border-strong)); }
+  .tw-big { font-size: 2.6rem; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .tw-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .tw-card { border: 1px solid var(--border-strong, var(--border-strong)); border-radius: 14px; padding: 12px; }
+  .tw-card b { display: block; font-size: .9rem; }
+  .tw-card span { color: var(--muted, var(--muted)); font-size: .78rem; }
+  table.tw-t { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  table.tw-t th, table.tw-t td { padding: 9px 8px; border-bottom: 1px solid var(--border, #eef0f2); text-align: right; }
+  table.tw-t th { color: var(--muted, var(--muted)); font-weight: 600; font-size: .78rem; }
+  .tw-del { color: #b91c1c; background: none; border: 0; cursor: pointer; font: inherit; font-size: .78rem; }
+  .tw-chk { width: 18px; height: 18px; }
+  .tw-out { font-size: .95rem; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg, #f3f4f6); }
+  .tw-habits { display: grid; grid-template-columns: 1fr repeat(7, 30px); gap: 6px; align-items: center; font-size: .8rem; }
+  .tw-habits .d { text-align: center; color: var(--muted, var(--muted)); font-size: .7rem; }
+  .tw-habits button.cell { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border-strong, var(--border-strong)); background:var(--surface); cursor: pointer; }
+  .tw-habits button.cell.on { background: #16a34a; border-color: #16a34a; }
+</style>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body>
+<div class="tw-wrap">
+  <div class="tw-head">
+    <span style="font-size:1.5rem">🧰</span>
+    <h1>جعبه ابزار رهنما</h1>
+  </div>
+  <p class="tw-sub">پنج ابزار کارآمد برای مطالعهٔ بهتر. همه روی همین دستگاه ذخیره می‌شوند؛ زمان تمرکز هم به «درس‌خوان‌ها» اضافه می‌شود.</p>
+
+  <div class="tw-tabs" role="tablist">
+    <button class="tw-tab" role="tab" aria-selected="true" data-tab="focus">⏱ تایمر تمرکز</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="avg">🧮 معدل و نمرهٔ لازم</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="plan">🗓 برنامهٔ هفتگی</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="habit">✅ پیگیری عادت</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="pct">％ درصد و نسبت</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="exam">⏳ شمارش معکوس آزمون</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="unit">📐 مبدل یکا</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="vocab">🃏 کارت واژه</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="calc">🔢 ماشین‌حساب</button>
+    <button class="tw-tab" role="tab" aria-selected="false" data-tab="goal">🎯 هدف روزانه</button>
+  </div>
+
+  <!-- ── تمرکز ─────────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="focus">
+    <h2>تایمر تمرکز (پومودورو)</h2>
+    <p class="hint">۲۵ دقیقه مطالعه، ۵ دقیقه استراحت. زمان مطالعهٔ واقعی در پروفایل و رتبهٔ «درس‌خوان‌ها» ثبت می‌شود.</p>
+    <div class="tw-row">
+      <div class="tw-field"><label for="fMin">دقیقهٔ تمرکز</label>
+        <input id="fMin" type="number" min="1" max="120" value="25"></div>
+      <div class="tw-field"><label for="fBreak">دقیقهٔ استراحت</label>
+        <input id="fBreak" type="number" min="1" max="60" value="5"></div>
+      <button class="tw-btn" id="fStart">شروع</button>
+      <button class="tw-btn ghost" id="fStop">توقف</button>
+    </div>
+    <div class="tw-big" id="fClock">۲۵:۰۰</div>
+    <div class="tw-out" id="fState">آماده.</div>
+  </section>
+
+  <!-- ── معدل ──────────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="avg" hidden>
+    <h2>محاسبهٔ معدل و نمرهٔ لازم</h2>
+    <p class="hint">نمره و ضریب هر درس را وارد کن؛ معدل وزنی و نمرهٔ لازم برای رسیدن به هدف حساب می‌شود.</p>
+    <table class="tw-t" id="aTable">
+      <thead><tr><th>درس</th><th>نمره</th><th>ضریب</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="tw-row" style="margin-top:10px">
+      <button class="tw-btn ghost" id="aAdd">افزودن درس</button>
+      <div class="tw-field"><label for="aGoal">معدل هدف</label>
+        <input id="aGoal" type="number" min="0" max="20" step="0.25" value="18"></div>
+      <button class="tw-btn" id="aCalc">محاسبه</button>
+    </div>
+    <div class="tw-out" id="aOut">—</div>
+  </section>
+
+  <!-- ── برنامه ────────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="plan" hidden>
+    <h2>برنامهٔ هفتگی</h2>
+    <p class="hint">تکلیف‌ها را با روز و درس ثبت کن. تیک‌خورده‌ها ذخیره می‌شوند.</p>
+    <div class="tw-row">
+      <div class="tw-field"><label for="pDay">روز</label>
+        <select id="pDay">
+          <option>شنبه</option><option>یکشنبه</option><option>دوشنبه</option><option>سه‌شنبه</option>
+          <option>چهارشنبه</option><option>پنجشنبه</option><option>جمعه</option>
+        </select></div>
+      <div class="tw-field"><label for="pSub">درس</label><input id="pSub" placeholder="مثلاً ریاضی"></div>
+      <div class="tw-field" style="flex:1;min-width:200px"><label for="pTask">کار</label><input id="pTask" placeholder="مثلاً تمرین فصل ۳"></div>
+      <button class="tw-btn" id="pAdd">افزودن</button>
+    </div>
+    <div id="pList"></div>
+  </section>
+
+  <!-- ── عادت ──────────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="habit" hidden>
+    <h2>پیگیری عادت (۷ روز)</h2>
+    <p class="hint">روی خانه‌ها بزن تا انجام‌شده علامت بخورد. هر هفته از نو شروع می‌شود.</p>
+    <div class="tw-row">
+      <div class="tw-field" style="flex:1;min-width:200px"><label for="hName">عادت تازه</label>
+        <input id="hName" placeholder="مثلاً ۳۰ دقیقه مطالعهٔ شبانه"></div>
+      <button class="tw-btn" id="hAdd">افزودن</button>
+    </div>
+    <div id="hList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ── درصد ──────────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="pct" hidden>
+    <h2>ماشین‌حساب درصد و نسبت</h2>
+    <p class="hint">سه محاسبهٔ پرکاربرد: درصد از عدد، نسبت دو عدد، و تغییر درصدی.</p>
+    <div class="tw-grid">
+      <div class="tw-card">
+        <b>درصد از عدد</b><span>مثلاً ۲۰٪ از ۵۰۰</span>
+        <div class="tw-row" style="margin:8px 0 0">
+          <input id="c1a" type="number" placeholder="درصد" style="width:80px">
+          <input id="c1b" type="number" placeholder="عدد" style="width:90px">
+          <button class="tw-btn" data-calc="1">=</button>
+        </div>
+        <div class="tw-out" id="c1o">—</div>
+      </div>
+      <div class="tw-card">
+        <b>چند درصد است؟</b><span>مثلاً ۱۵ از ۶۰</span>
+        <div class="tw-row" style="margin:8px 0 0">
+          <input id="c2a" type="number" placeholder="بخش" style="width:80px">
+          <input id="c2b" type="number" placeholder="کل" style="width:80px">
+          <button class="tw-btn" data-calc="2">=</button>
+        </div>
+        <div class="tw-out" id="c2o">—</div>
+      </div>
+      <div class="tw-card">
+        <b>تغییر درصدی</b><span>از ۸۰ به ۱۰۰</span>
+        <div class="tw-row" style="margin:8px 0 0">
+          <input id="c3a" type="number" placeholder="قبلی" style="width:80px">
+          <input id="c3b" type="number" placeholder="جدید" style="width:80px">
+          <button class="tw-btn" data-calc="3">=</button>
+        </div>
+        <div class="tw-out" id="c3o">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── شمارش معکوس آزمون ─────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="exam" hidden>
+    <h2>شمارش معکوس آزمون</h2>
+    <p class="hint">تاریخ و ساعت آزمون بعدی را بگذار؛ تا لحظهٔ شروع، روز و ساعت باقی‌مانده را نشان می‌دهد.</p>
+    <div class="tw-row">
+      <div class="tw-field"><label for="eWhen">تاریخ و ساعت</label>
+        <input id="eWhen" type="datetime-local"></div>
+      <div class="tw-field" style="flex:1;min-width:180px"><label for="eTitle">عنوان</label>
+        <input id="eTitle" placeholder="مثلاً آزمون ریاضی"></div>
+      <button class="tw-btn" id="eSave">ثبت</button>
+    </div>
+    <div class="tw-out" id="eOut">تاریخی ثبت نشده.</div>
+  </section>
+
+  <!-- ── مبدل یکا ──────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="unit" hidden>
+    <h2>مبدل یکا</h2>
+    <p class="hint">طول، جرم و زمان. عدد را وارد کن و یکاها را انتخاب کن.</p>
+    <div class="tw-row">
+      <div class="tw-field"><label for="uCat">دسته</label>
+        <select id="uCat"><option value="len">طول</option><option value="mass">جرم</option><option value="time">زمان</option></select></div>
+      <div class="tw-field"><label for="uVal">مقدار</label><input id="uVal" type="number" value="1" style="width:110px"></div>
+      <div class="tw-field"><label for="uFrom">از</label><select id="uFrom"></select></div>
+      <div class="tw-field"><label for="uTo">به</label><select id="uTo"></select></div>
+    </div>
+    <div class="tw-out" id="uOut">—</div>
+  </section>
+
+  <!-- ── کارت واژه ─────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="vocab" hidden>
+    <h2>کارت واژه</h2>
+    <p class="hint">واژه و معنی را اضافه کن؛ روی کارت بزن تا برگردد. برای مرور سریع قبل آزمون.</p>
+    <div class="tw-row">
+      <div class="tw-field"><label for="vWord">واژه</label><input id="vWord" placeholder="مثلاً hypothesis"></div>
+      <div class="tw-field" style="flex:1;min-width:160px"><label for="vMean">معنی</label><input id="vMean" placeholder="فرضیه"></div>
+      <button class="tw-btn" id="vAdd">افزودن</button>
+    </div>
+    <div class="tw-card" id="vCard" style="margin-top:12px;cursor:pointer;text-align:center;padding:28px 12px">
+      <b id="vFront" style="font-size:1.15rem">واژه‌ای ثبت نشده</b>
+      <span id="vBack" style="display:none;font-size:1rem;color:var(--text)"></span>
+      <span id="vHint" style="display:block;margin-top:8px">برای دیدن معنی، روی کارت بزن</span>
+    </div>
+    <div class="tw-row" style="margin-top:10px">
+      <button class="tw-btn ghost" id="vPrev">قبلی</button>
+      <button class="tw-btn ghost" id="vNext">بعدی</button>
+      <span class="hint" id="vCount" style="margin:0"></span>
+    </div>
+  </section>
+
+  <!-- ── ماشین‌حساب ────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="calc" hidden>
+    <h2>ماشین‌حساب</h2>
+    <p class="hint">عبارت ریاضی بنویس: <span dir="ltr">(12+8)*3/4</span> — جمع، تفریق، ضرب، تقسیم و پرانتز.</p>
+    <div class="tw-row">
+      <div class="tw-field" style="flex:1;min-width:220px"><label for="kExpr">عبارت</label>
+        <input id="kExpr" dir="ltr" placeholder="(12+8)*3/4" style="width:100%"></div>
+      <button class="tw-btn" id="kGo">=</button>
+    </div>
+    <div class="tw-big" id="kOut" style="font-size:1.8rem">—</div>
+    <div class="tw-out" id="kHist">—</div>
+  </section>
+
+  <!-- ── هدف روزانه ────────────────────────────────────────────────────── -->
+  <section class="tw-panel" data-panel="goal" hidden>
+    <h2>هدف روزانهٔ مطالعه</h2>
+    <p class="hint">هدف را به دقیقه بگذار. هر بار که تایمر تمرکز را متوقف کنی، به پیشرفت امروز اضافه می‌شود.</p>
+    <div class="tw-row">
+      <div class="tw-field"><label for="gTarget">هدف (دقیقه)</label><input id="gTarget" type="number" min="10" max="600" value="60" style="width:110px"></div>
+      <button class="tw-btn" id="gSave">ذخیره</button>
+      <button class="tw-btn ghost" id="gReset">شروع روز تازه</button>
+    </div>
+    <div class="tw-out" id="gOut">—</div>
+  </section>
+</div>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var NF = "۰۱۲۳۴۵۶۷۸۹";
+  var fa = function (n) { return String(n).replace(/\d/g, function (d) { return NF[+d]; }); };
+  var store = {
+    get: function (k, d) { try { return JSON.parse(localStorage.getItem("rhn:tw:" + k) || "null") || d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem("rhn:tw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ── تب‌ها ─────────────────────────────────────────────────────────── */
+  $$(".tw-tab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $$(".tw-tab").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      $$(".tw-panel").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== b.getAttribute("data-tab"); });
+    });
+  });
+
+  /* ── تمرکز ─────────────────────────────────────────────────────────── */
+  var timer = null, endAt = 0, remain = 0, focusMin = 25, runMin = 0, sending = false;
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return fa(("0" + m).slice(-2) + ":" + ("0" + s).slice(-2));
+  }
+  function paintClock(sec) { $("#fClock").textContent = fmt(sec); }
+
+  function tick() {
+    var left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    paintClock(left);
+    if (left <= 0) {
+      clearInterval(timer); timer = null;
+      $("#fState").textContent = "پایان دوره. استراحت کن 🌿";
+      return;
+    }
+  }
+
+  function sendMinutes(min) {
+    if (!min || min <= 0 || sending) return;
+    sending = true;
+    fetch("/api/study/heartbeat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ seconds: Math.min(90, Math.round(min * 60)), item: "tools-focus" })
+    }).catch(function () {}).then(function () { sending = false; });
+  }
+
+  $("#fStart").addEventListener("click", function () {
+    if (timer) return;
+    focusMin = Math.max(1, Math.min(120, +$("#fMin").value || 25));
+    runMin = focusMin;
+    endAt = Date.now() + focusMin * 60000;
+    $("#fState").textContent = "در حال تمرکز — " + fa(focusMin) + " دقیقه.";
+    timer = setInterval(tick, 500);
+    tick();
+  });
+
+  $("#fStop").addEventListener("click", function () {
+    if (!timer) { $("#fState").textContent = "تایمر اجرا نیست."; return; }
+    clearInterval(timer); timer = null;
+    var done = Math.max(1, Math.round((runMin * 60000 - (endAt - Date.now())) / 60000));
+    sendMinutes(done);
+    $("#fState").textContent = "متوقف شد؛ " + fa(done) + " دقیقهٔ تمرکز ثبت شد.";
+    paintClock(0);
+  });
+
+  paintClock(25 * 60);
+
+  /* ── معدل ──────────────────────────────────────────────────────────── */
+  var rows = store.get("avg", [
+    { name: "ریاضی", score: "", w: 4 }, { name: "علوم", score: "", w: 2 }
+  ]);
+  function renderAvg() {
+    var tb = $("#aTable tbody");
+    tb.innerHTML = "";
+    rows.forEach(function (r, i) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td><input style="width:100%" data-i="' + i + '" data-f="name" value="' + String(r.name).replace(/"/g, "&quot;") + '"></td>' +
+        '<td><input type="number" min="0" max="20" step="0.25" style="width:80px" data-i="' + i + '" data-f="score" value="' + (r.score === "" ? "" : r.score) + '"></td>' +
+        '<td><input type="number" min="1" max="10" style="width:60px" data-i="' + i + '" data-f="w" value="' + r.w + '"></td>' +
+        '<td><button class="tw-del" data-del="' + i + '">حذف</button></td>';
+      tb.appendChild(tr);
+    });
+    store.set("avg", rows);
+  }
+  $("#aTable").addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t.dataset || t.dataset.i == null) return;
+    var r = rows[+t.dataset.i]; if (!r) return;
+    r[t.dataset.f] = t.dataset.f === "name" ? t.value : t.value;
+    store.set("avg", rows);
+  });
+  $("#aTable").addEventListener("click", function (e) {
+    var d = e.target.dataset && e.target.dataset.del;
+    if (d == null) return;
+    rows.splice(+d, 1); renderAvg();
+  });
+  $("#aAdd").addEventListener("click", function () { rows.push({ name: "درس", score: "", w: 1 }); renderAvg(); });
+  $("#aCalc").addEventListener("click", function () {
+    var sum = 0, wsum = 0, missing = 0;
+    rows.forEach(function (r) {
+      var s = parseFloat(r.score), w = parseFloat(r.w) || 1;
+      if (isNaN(s)) { missing++; return; }
+      sum += s * w; wsum += w;
+    });
+    if (!wsum) { $("#aOut").textContent = "نمره‌ای برای محاسبه نیست."; return; }
+    var avg = sum / wsum, goal = parseFloat($("#aGoal").value) || 0;
+    var txt = "معدل وزنی: " + fa(avg.toFixed(2)) + " از ۲۰";
+    if (missing) txt += " — " + fa(missing) + " درس بی‌نمره.";
+    if (goal) {
+      var need = (goal * (wsum + 1) - sum) / 1;
+      txt += need <= 20
+        ? " · برای رسیدن به " + fa(goal) + "، درس بعدی باید حداقل " + fa(Math.max(0, need).toFixed(1)) + " شود."
+        : " · با یک درس هم به " + fa(goal) + " نمی‌رسی؛ چند درس لازم است.";
+    }
+    $("#aOut").textContent = txt;
+  });
+  renderAvg();
+
+  /* ── برنامه ────────────────────────────────────────────────────────── */
+  var plan = store.get("plan", []);
+  function renderPlan() {
+    var box = $("#pList");
+    if (!plan.length) { box.innerHTML = '<p class="hint">هنوز کاری ثبت نشده.</p>'; return; }
+    var days = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+    var html = "";
+    days.forEach(function (d) {
+      var items = plan.map(function (t, i) { return { t: t, i: i }; }).filter(function (x) { return x.t.day === d; });
+      if (!items.length) return;
+      html += '<h3 style="font-size:.9rem;margin:14px 0 6px">' + d + "</h3>";
+      html += '<table class="tw-t"><tbody>';
+      items.forEach(function (x) {
+        html += '<tr><td style="width:30px"><input class="tw-chk" type="checkbox" data-tog="' + x.i + '"' + (x.t.done ? " checked" : "") + "></td>" +
+          '<td style="width:90px">' + x.t.sub + "</td>" +
+          '<td style="' + (x.t.done ? "text-decoration:line-through;color:var(--muted)" : "") + '">' + x.t.task + "</td>" +
+          '<td style="width:50px"><button class="tw-del" data-pdel="' + x.i + '">حذف</button></td></tr>';
+      });
+      html += "</tbody></table>";
+    });
+    box.innerHTML = html;
+  }
+  $("#pAdd").addEventListener("click", function () {
+    var task = $("#pTask").value.trim();
+    if (!task) return;
+    plan.push({ day: $("#pDay").value, sub: $("#pSub").value.trim() || "عمومی", task: task, done: false });
+    $("#pTask").value = "";
+    store.set("plan", plan); renderPlan();
+  });
+  $("#pList").addEventListener("click", function (e) {
+    var t = e.target.dataset || {};
+    if (t.pdel != null) { plan.splice(+t.pdel, 1); store.set("plan", plan); renderPlan(); return; }
+    if (t.tog != null) { plan[+t.tog].done = !plan[+t.tog].done; store.set("plan", plan); renderPlan(); }
+  });
+  renderPlan();
+
+  /* ── عادت ──────────────────────────────────────────────────────────── */
+  var week = (function () {
+    var d = new Date(); var day = (d.getDay() + 1) % 7;
+    var start = new Date(d.getTime() - ((d.getDay() + 1) % 7) * 86400000);
+    return start.toISOString().slice(0, 10);
+  })();
+  var habits = store.get("habits", []);
+  if (!habits.length) habits = [{ name: "۳۰ دقیقه مطالعه", marks: [false, false, false, false, false, false, false] }];
+  (function ensureWeek() {
+    var saved = store.get("week", "");
+    if (saved !== week) {
+      habits.forEach(function (h) { h.marks = [false, false, false, false, false, false, false]; });
+      store.set("week", week); store.set("habits", habits);
+    }
+  })();
+  function renderHabits() {
+    var box = $("#hList");
+    if (!habits.length) { box.innerHTML = '<p class="hint">عادتی ثبت نشده.</p>'; return; }
+    var head = '<div class="tw-habits" style="margin-bottom:6px"><span></span>';
+    ["ش", "ی", "د", "س", "چ", "پ", "ج"].forEach(function (d) { head += '<span class="d">' + d + "</span>"; });
+    head += "</div>";
+    var body = "";
+    habits.forEach(function (h, i) {
+      body += '<div class="tw-habits" style="margin-bottom:6px"><span>' + h.name + "</span>";
+      h.marks.forEach(function (on, j) {
+        body += '<button class="cell' + (on ? " on" : "") + '" data-h="' + i + '" data-d="' + j + '"></button>';
+      });
+      body += "</div>";
+    });
+    box.innerHTML = head + body;
+    store.set("habits", habits);
+  }
+  $("#hAdd").addEventListener("click", function () {
+    var n = $("#hName").value.trim(); if (!n) return;
+    habits.push({ name: n, marks: [false, false, false, false, false, false, false] });
+    $("#hName").value = ""; renderHabits();
+  });
+  $("#hList").addEventListener("click", function (e) {
+    var d = e.target.dataset || {};
+    if (d.h == null) return;
+    var h = habits[+d.h]; if (!h) return;
+    h.marks[+d.d] = !h.marks[+d.d]; renderHabits();
+  });
+  renderHabits();
+
+  /* ── درصد ──────────────────────────────────────────────────────────── */
+  $$("[data-calc]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-calc");
+      if (k === "1") {
+        var p = parseFloat($("#c1a").value), n = parseFloat($("#c1b").value);
+        $("#c1o").textContent = isNaN(p) || isNaN(n) ? "—" : fa((p * n / 100).toFixed(2)) + " است.";
+      } else if (k === "2") {
+        var a = parseFloat($("#c2a").value), t = parseFloat($("#c2b").value);
+        $("#c2o").textContent = !t ? "—" : fa((a / t * 100).toFixed(1)) + "٪ است.";
+      } else {
+        var o = parseFloat($("#c3a").value), w = parseFloat($("#c3b").value);
+        if (!o) { $("#c3o").textContent = "—"; return; }
+        var ch = (w - o) / o * 100;
+        $("#c3o").textContent = fa(Math.abs(ch).toFixed(1)) + "٪ " + (ch >= 0 ? "افزایش" : "کاهش") + " یافته.";
+      }
+    });
+  });
+
+  /* ── شمارش معکوس آزمون ─────────────────────────────────────────────── */
+  var exam = store.get("exam", null);
+  function renderExam() {
+    if (!exam) { $("#eOut").textContent = "تاریخی ثبت نشده."; return; }
+    var left = new Date(exam.at).getTime() - Date.now();
+    if (isNaN(left)) { $("#eOut").textContent = "تاریخ نامعتبر."; return; }
+    if (left <= 0) { $("#eOut").textContent = (exam.title || "آزمون") + " گذشته است."; return; }
+    var d = Math.floor(left / 86400000), h = Math.floor(left % 86400000 / 3600000), m = Math.floor(left % 3600000 / 60000);
+    $("#eOut").textContent = (exam.title || "آزمون") + ": " + fa(d) + " روز و " + fa(h) + " ساعت و " + fa(m) + " دقیقه مانده.";
+  }
+  if ($("#eWhen") && exam && exam.at) { $("#eWhen").value = exam.at.slice(0, 16); $("#eTitle").value = exam.title || ""; }
+  $("#eSave").addEventListener("click", function () {
+    var v = $("#eWhen").value;
+    if (!v) return;
+    exam = { at: v.length === 16 ? v + ":00" : v, title: $("#eTitle").value.trim() };
+    store.set("exam", exam); renderExam();
+  });
+  renderExam(); setInterval(renderExam, 30000);
+
+  /* ── مبدل یکا ──────────────────────────────────────────────────────── */
+  var UNITS = {
+    len: { "میلی‌متر": 0.001, "سانتی‌متر": 0.01, "متر": 1, "کیلومتر": 1000 },
+    mass: { "گرم": 1, "کیلوگرم": 1000, "تن": 1000000 },
+    time: { "ثانیه": 1, "دقیقه": 60, "ساعت": 3600, "روز": 86400 }
+  };
+  function fillUnits() {
+    var set = UNITS[$("#uCat").value];
+    var keys = Object.keys(set);
+    [$("#uFrom"), $("#uTo")].forEach(function (s, i) {
+      s.innerHTML = keys.map(function (k) { return '<option>' + k + "</option>"; }).join("");
+      s.selectedIndex = i === 1 ? keys.length - 1 : 0;
+    });
+    convert();
+  }
+  function convert() {
+    var set = UNITS[$("#uCat").value];
+    var v = parseFloat($("#uVal").value) || 0;
+    var r = v * set[$("#uFrom").value] / set[$("#uTo").value];
+    $("#uOut").textContent = fa(v) + " " + $("#uFrom").value + " = " + fa(+r.toFixed(6)) + " " + $("#uTo").value;
+  }
+  $("#uCat").addEventListener("change", fillUnits);
+  ["#uVal", "#uFrom", "#uTo"].forEach(function (s) { $(s).addEventListener("input", convert); $(s).addEventListener("change", convert); });
+  fillUnits();
+
+  /* ── کارت واژه ─────────────────────────────────────────────────────── */
+  var vocab = store.get("vocab", []), vi = 0, flipped = false;
+  function renderVocab() {
+    $("#vCount").textContent = vocab.length ? "کارت " + fa(vi + 1) + " از " + fa(vocab.length) : "";
+    if (!vocab.length) {
+      $("#vFront").textContent = "واژه‌ای ثبت نشده";
+      $("#vBack").style.display = "none"; $("#vFront").style.display = "block";
+      $("#vHint").textContent = "برای دیدن معنی، روی کارت بزن";
+      return;
+    }
+    var c = vocab[vi];
+    $("#vFront").textContent = c.w;
+    $("#vBack").textContent = c.m;
+    $("#vFront").style.display = flipped ? "none" : "block";
+    $("#vBack").style.display = flipped ? "block" : "none";
+    $("#vHint").textContent = flipped ? "برای دیدن واژه، روی کارت بزن" : "برای دیدن معنی، روی کارت بزن";
+  }
+  $("#vAdd").addEventListener("click", function () {
+    var w = $("#vWord").value.trim(), m = $("#vMean").value.trim();
+    if (!w || !m) return;
+    vocab.push({ w: w, m: m }); $("#vWord").value = ""; $("#vMean").value = "";
+    store.set("vocab", vocab); vi = vocab.length - 1; flipped = false; renderVocab();
+  });
+  $("#vCard").addEventListener("click", function () { if (!vocab.length) return; flipped = !flipped; renderVocab(); });
+  $("#vNext").addEventListener("click", function () { if (!vocab.length) return; vi = (vi + 1) % vocab.length; flipped = false; renderVocab(); });
+  $("#vPrev").addEventListener("click", function () { if (!vocab.length) return; vi = (vi - 1 + vocab.length) % vocab.length; flipped = false; renderVocab(); });
+  renderVocab();
+
+  /* ── ماشین‌حساب ────────────────────────────────────────────────────── */
+  var hist = store.get("calc", []);
+  $("#kGo").addEventListener("click", function () {
+    var ex = $("#kExpr").value.trim();
+    if (!/^[0-9+\-*/(). %]+$/.test(ex)) { $("#kOut").textContent = "فقط عدد و + - * / ( ) مجاز است."; return; }
+    var val;
+    try { val = Function('"use strict";return (' + ex.replace(/%/g, "/100") + ")")(); } catch (e) { val = NaN; }
+    if (val === undefined || isNaN(val) || !isFinite(val)) { $("#kOut").textContent = "عبارت نامعتبر"; return; }
+    var out = +val.toFixed(6);
+    $("#kOut").textContent = fa(out);
+    hist.unshift(ex + " = " + out); hist = hist.slice(0, 5);
+    store.set("calc", hist);
+    $("#kHist").innerHTML = hist.map(function (x, i) { return (i + 1) + ") " + x; }).join("<br>");
+  });
+  $("#kHist").innerHTML = hist.map(function (x, i) { return (i + 1) + ") " + x; }).join("<br>") || "—";
+
+  /* ── هدف روزانه ────────────────────────────────────────────────────── */
+  function today() { return new Date().toISOString().slice(0, 10); }
+  var goal = store.get("goal", { target: 60, day: today(), done: 0 });
+  if (goal.day !== today()) { goal.day = today(); goal.done = 0; store.set("goal", goal); }
+  function renderGoal() {
+    var pct2 = goal.target ? Math.min(100, Math.round(goal.done / goal.target * 100)) : 0;
+    var bar = '<div style="height:10px;border-radius:99px;background:var(--border-strong);overflow:hidden;margin-top:8px">' +
+      '<div style="height:100%;width:' + pct2 + '%;background:#16a34a"></div></div>';
+    $("#gOut").innerHTML = "امروز " + fa(goal.done) + " از " + fa(goal.target) + " دقیقه — " + fa(pct2) + "٪" + bar;
+    $("#gTarget").value = goal.target;
+  }
+  $("#gSave").addEventListener("click", function () {
+    goal.target = Math.max(10, Math.min(600, +$("#gTarget").value || 60));
+    store.set("goal", goal); renderGoal();
+  });
+  $("#gReset").addEventListener("click", function () { goal.done = 0; goal.day = today(); store.set("goal", goal); renderGoal(); });
+  renderGoal();
+
+  /* پیوند تایمر تمرکز با هدف روزانه */
+  var _origSend = sendMinutes;
+  sendMinutes = function (min) {
+    if (min > 0) { goal.done = (+goal.done || 0) + Math.round(min); store.set("goal", goal); renderGoal(); }
+    return _origSend(min);
+  };
+
+})();
+</script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>

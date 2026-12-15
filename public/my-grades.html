@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>نمرات من — کارنامه و نتایج آزمون‌های مدرسه | رهنما</title>
+<meta name="description" content="پنل نمرات من در رهنما: نمرات آزمون‌های کلاسی و امتحانات مدرسه، بازخورد دبیران، معدل و روند پیشرفت تحصیلی.">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/bundle.css?v=26.3">
+<link rel="stylesheet" href="assets/theme-dark.css?v=24.0">
+<link rel="stylesheet" href="assets/os.css?v=7.7">
+<link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+<link rel="stylesheet" href="assets/modern-ux.css">
+<style>
+.grades-wrap {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+}
+.grades-hero {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px 28px;
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.grades-hero-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.grades-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--gradient-emerald);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+}
+.grades-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.grades-kpi {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 16px 20px;
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.2s ease;
+}
+.grades-kpi:hover {
+  transform: translateY(-2px);
+}
+.grades-kpi .val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--brand, #0ea5a5);
+  margin-top: 4px;
+  line-height: 1.1;
+}
+.grades-kpi .lbl {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.grade-badge-score {
+  font-size: 17px;
+  font-weight: 800;
+  padding: 4px 14px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.grade-badge-score.top {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.grade-badge-score.good {
+  background: rgba(14, 165, 233, 0.15);
+  color: #0ea5e9;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+.grade-badge-score.mid {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.grade-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--glass-shadow);
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+.grade-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.1);
+}
+.grade-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.grade-teacher-note {
+  background: rgba(125, 125, 125, 0.08);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  margin-top: 8px;
+  border-inline-start: 3px solid var(--brand);
+}
+</style>
+</head>
+<body data-page="my-grades">
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="index.html"><span class="brand-mark">ر</span><b>رهنما</b></a>
+    <nav class="header-nav" id="mainNav">
+      <a href="index.html">خانه</a>
+      <a href="panel.html">پنل من</a>
+      <a href="my-grades.html" class="active">نمرات من</a>
+      <a href="panel-exams.html">آزمون‌های مدرسه</a>
+      <a href="ai-studio.html">لنسیج ای ای</a>
+      <a href="profile.html">پروفایل</a>
+    </nav>
+  </div>
+</header>
+
+<main class="grades-wrap animate-fade-up">
+
+  <!-- کارت هویت دانش‌آموز و وضعیت -->
+  <section class="grades-hero">
+    <div class="grades-hero-info">
+      <div class="grades-avatar" id="grAvatar">ن</div>
+      <div>
+        <h1 style="margin:0;font-size:22px;font-weight:800" id="grStudentName">نمرات و کارنامهٔ من</h1>
+        <div style="font-size:13px;color:var(--text-soft);margin-top:4px" id="grSubMeta">
+          پایه هشتم · ثبت‌شده در سامانه رهنما
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button id="btnPrintGrades" class="btn btn-ghost" onclick="window.print()">🖨 چاپ کارنامه</button>
+      <a href="panel-exams.html" class="btn-modern" style="text-decoration:none">📝 مشاهده آزمون‌های مدرسه</a>
+    </div>
+  </section>
+
+  <!-- آمارهای کلیدی نمرات -->
+  <div class="grades-kpis">
+    <div class="grades-kpi">
+      <div class="lbl">معدل کل آزمون‌ها</div>
+      <div class="val" id="kpiGpa">--</div>
+    </div>
+    <div class="grades-kpi">
+      <div class="lbl">تعداد آزمون‌های ثبت‌شده</div>
+      <div class="val" id="kpiCount">--</div>
+    </div>
+    <div class="grades-kpi">
+      <div class="lbl">بالاترین نمره کسب‌شده</div>
+      <div class="val" id="kpiMax">--</div>
+    </div>
+    <div class="grades-kpi">
+      <div class="lbl">وضعیت قبولی دروس</div>
+      <div class="val" style="color:#10b981" id="kpiStatus">عالی</div>
+    </div>
+  </div>
+
+  <!-- فهرست نمرات ثبت‌شده -->
+  <div class="glass-card" style="padding:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+      <h2 style="margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px">
+        <span>📋 لیست نمرات آزمون‌های کلاسی و امتحانات مدرسه</span>
+      </h2>
+      <div style="font-size:12.5px;color:var(--text-soft)">
+        مرتب‌شده بر اساس آخرین آزمون‌ها
+      </div>
+    </div>
+
+    <div id="gradesListContainer">
+      <div style="padding:32px;text-align:center;color:var(--text-soft);font-size:13.5px">
+        در حال بارگذاری کارنامه و نمرات...
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="assets/my-grades.js"></script>
+</body>
+</html>

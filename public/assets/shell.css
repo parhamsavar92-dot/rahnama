@@ -1,0 +1,103 @@
+/* ==========================================================================
+   رهنما — پوستهٔ تمیزتر سایت (shell.css)
+   --------------------------------------------------------------------------
+   این لایه فقط «نظم» را برمی‌گرداند، نه ظاهر تازه:
+     • پانویس چندستونه و مرتب (جای فهرست درهم‌ریختهٔ پیوندها)
+     • سربرگ آرام‌تر با نشانگر بخش جاری
+     • فاصله‌های یکدست و خوانایی بهتر روی موبایل
+   هیچ رنگ یا فونت تازه‌ای تعریف نمی‌کند؛ از متغیرهای خودِ سایت استفاده می‌کند.
+   ========================================================================== */
+
+/* ══════════════════ ۱. پانویس ══════════════════ */
+.site-footer .sh-foot {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+  gap: clamp(18px, 2.6vw, 34px);
+  align-items: start;
+  margin-bottom: 26px;
+}
+.site-footer .sh-foot-brand .brand { margin-bottom: 12px; }
+.site-footer .sh-foot-brand > p {
+  font-size: .86rem; line-height: 1.95; color: var(--muted);
+  max-width: 42ch; margin: 0 0 14px;
+}
+.sh-foot-cta { display: flex; gap: 8px; flex-wrap: wrap; }
+.sh-foot-cta .btn { text-decoration: none; }
+
+.site-footer .sh-foot h4 {
+  font-size: .88rem; margin: 0 0 12px; color: var(--text);
+  letter-spacing: -.2px;
+}
+.site-footer .sh-foot h4::after {
+  content: ""; display: block; inline-size: 26px; block-size: 2px; margin-block-start: 7px;
+  border-radius: 99px; background: linear-gradient(90deg, var(--brand), var(--brand-2));
+}
+.site-footer .sh-foot ul { list-style: none; padding: 0; margin: 0; }
+.site-footer .sh-foot li { margin-bottom: 6px; }
+.site-footer .sh-foot a {
+  color: var(--muted); font-size: .84rem; font-weight: 600;
+  text-decoration: none; display: inline-block;
+  transition: color .18s linear, transform .24s var(--r13-ease-back, ease);
+}
+.site-footer .sh-foot a:hover { color: var(--brand); transform: translateX(-2px); }
+
+.site-footer .sh-foot-bottom {
+  display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap;
+  padding-block-start: 16px; border-block-start: 1px solid var(--r13-hair, var(--border));
+  font-size: .82rem; color: var(--muted);
+}
+.site-footer .sh-foot-bottom > span:last-child { margin-inline-start: auto; }
+.sh-foot-legal a { color: var(--muted); font-weight: 600; }
+.sh-foot-legal a:hover { color: var(--brand); }
+
+@media (max-width: 1024px) { .site-footer .sh-foot { grid-template-columns: 1.4fr 1fr 1fr; } }
+@media (max-width: 860px) { .site-footer .sh-foot { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) {
+  .site-footer .sh-foot { grid-template-columns: 1fr; gap: 22px; }
+  .site-footer .sh-foot-brand { order: -1; }
+  .site-footer .sh-foot ul { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .site-footer .sh-foot li { margin-bottom: 0; }
+}
+
+/* ══════════════════ ۲. سربرگ ══════════════════ */
+.site-header .header-nav { row-gap: 2px; }
+.site-header .header-nav > a {
+  position: relative;
+  transition: color .18s linear, background-color .2s linear;
+}
+.site-header .header-nav > a::after {
+  content: ""; position: absolute; inset-inline: 22%; inset-block-end: 4px;
+  block-size: 2px; border-radius: 99px; background: currentColor;
+  transform: scaleX(0); transform-origin: center;
+  transition: transform .28s var(--r13-ease-back, ease);
+}
+.site-header .header-nav > a:hover::after { transform: scaleX(1); }
+.site-header .header-nav .icon-btn { flex: 0 0 auto; }
+
+/* روی موبایل، منوی باز یک ستون تمیز باشد */
+@media (max-width: 720px) {
+  .site-header .header-nav.open {
+    max-height: min(72vh, 560px); overflow-y: auto;
+    gap: 1px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-end-start-radius: 20px; border-end-end-radius: 20px;
+  }
+  .site-header .header-nav.open > a {
+    padding: 11px 12px; border-radius: 12px; font-size: .92rem;
+  }
+  .site-header .header-nav.open > a:hover { background: var(--surface-2); }
+  .site-header .header-nav.open > a::after { display: none; }
+  .site-header .header-nav.open .icon-btn { inline-size: 100%; block-size: 42px; border-radius: 12px; }
+}
+
+/* ══════════════════ ۳. خوانایی و نظم عمومی ══════════════════ */
+.section-head p, .hero-lead { text-wrap: pretty; }
+.card h4, .tool-card h4 { letter-spacing: -.2px; }
+
+/* نوار پیشرفت مطالعه نباید زیر سربرگ گم شود */
+body:not(.is-app) #readbar { z-index: 60; }
+
+/* در چاپ، پانویس چندستونه به یک ستون برمی‌گردد */
+@media print {
+  .site-footer .sh-foot { grid-template-columns: 1fr 1fr; }
+  .sh-foot-cta, .site-footer { display: none !important; }
+}

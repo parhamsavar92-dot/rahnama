@@ -5,7 +5,7 @@
    transform/opacity هستند و با «کاهش حرکت» خاموش می‌شوند.
    ========================================================================== */
 
-body[data-page="jozve-share"] { --jz-accent: #6d5efc; --jz-accent-2: #a855f7; }
+body[data-page="jozve-share"] { --jz-accent: var(--brand); --jz-accent-2: var(--brand-2); }
 
 .jz-wrap { max-inline-size: 1120px; margin-inline: auto; }
 .jz-narrow { max-inline-size: 760px; margin-inline: auto; }

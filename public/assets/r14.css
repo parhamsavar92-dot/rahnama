@@ -91,7 +91,7 @@
 .r14-fab .r14-dot {
   position: absolute; inset-block-start: -3px; inset-inline-end: -3px;
   inline-size: 11px; block-size: 11px; border-radius: 50%;
-  background: linear-gradient(140deg, #6d5efc, #a855f7);
+  background: linear-gradient(140deg, var(--brand), var(--brand-2));
   border: 2px solid var(--surface);
   animation: r14-pulse 2.2s ease-in-out infinite;
 }

@@ -99,7 +99,12 @@
     if (bar && bar.parentNode) bar.parentNode.insertBefore(box, bar.nextSibling);
     else host.insertBefore(box, host.firstChild);
 
-    if (!S.tick) S.tick = setInterval(load, 4000);
+    /* کلاس مجازی: تغییر حضور/نمره/تخته از کانال زنده می‌آید؛ پرس‌وجوی
+       ۱۲ ثانیه‌ای فقط پشتیبان است (پیش‌تر هر ۴ ثانیه بود). */
+    if (W.HK && W.HK.live) {
+      W.HK.live.on("class", load).on("board", load).on("messages", load);
+    }
+    if (!S.tick) S.tick = setInterval(load, 12000);
     load();
   }
 

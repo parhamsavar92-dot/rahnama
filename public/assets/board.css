@@ -1,0 +1,151 @@
+/* ==========================================================================
+   رهنما — تختهٔ اشتراکی کلاس مجازی (board.css)
+   ========================================================================== */
+
+.bd-main { padding-bottom: 40px; }
+.bd-hero { margin-bottom: 14px; }
+
+/* ---------- نوار ابزار ---------- */
+.bd-bar {
+  position: sticky; top: calc(var(--header-h) + 6px); z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 10px 12px; margin-bottom: 12px; border-radius: 18px;
+  border: 1px solid var(--r13-hair, var(--border));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(14px);
+}
+.bd-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.bd-t {
+  cursor: pointer; font: inherit; text-align: center;
+  padding: 7px 12px; border-radius: 12px; line-height: 1.5;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-size: .78rem; font-weight: 800;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+}
+.bd-t span { display: block; font-size: .58rem; font-weight: 600; color: var(--muted); }
+.bd-t:hover { transform: translateY(-1px); }
+.bd-t[aria-pressed="true"] {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #000));
+}
+.bd-t[aria-pressed="true"] span { color: rgba(255, 255, 255, .8); }
+.bd-t:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.bd-opts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bd-lbl { font-size: .72rem; font-weight: 800; color: var(--muted); }
+.bd-colors { display: flex; gap: 5px; }
+.bd-c {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18);
+}
+.bd-c[aria-pressed="true"] { border-color: var(--text); transform: scale(1.14); }
+.bd-slider { display: flex; align-items: center; gap: 6px; font-size: .7rem; color: var(--muted); font-weight: 700; }
+.bd-slider input { width: 84px; }
+.bd-chk { display: flex; align-items: center; gap: 5px; font-size: .7rem; font-weight: 700; color: var(--muted); }
+.bd-magic { display: flex; gap: 6px; flex-wrap: wrap; margin-inline-start: auto; }
+
+/* ---------- پالت استیکر ---------- */
+.bd-palette {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px;
+  padding: 10px 12px; border-radius: 16px;
+  border: 1px solid var(--r13-hair, var(--border)); background: var(--surface-2);
+}
+.bd-palette button {
+  cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 6px 8px;
+  border-radius: 10px; border: 1px solid transparent; background: transparent;
+}
+.bd-palette button:hover { background: color-mix(in srgb, var(--brand) 12%, transparent); border-color: var(--border); }
+
+/* ---------- نوار عنصر انتخاب‌شده ---------- */
+.bd-selbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 9px 12px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--brand) 34%, var(--border));
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+}
+
+/* ---------- صحنه ---------- */
+.bd-wrap {
+  position: relative; overflow: auto; border-radius: 20px;
+  border: 1px solid var(--r13-hair, var(--border)); background: var(--surface);
+  max-height: 70vh; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.bd-stage {
+  position: relative; width: 2400px; height: 1600px;
+  background-color: #fdfdfb;
+  background-image: radial-gradient(rgba(0, 0, 0, .075) 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+}
+html[data-theme="dark"] .bd-stage { background-color: #14141a; background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px); }
+.bd-stage[data-tool="pen"], .bd-stage[data-tool="note"], .bd-stage[data-tool="text"], .bd-stage[data-tool="sticker"] { cursor: crosshair; }
+.bd-stage[data-tool="select"] { cursor: default; }
+
+.bd-lines { position: absolute; inset: 0; width: 2400px; height: 1600px; pointer-events: none; }
+.bd-lines polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bd-lines polyline[data-glow="1"] { filter: drop-shadow(0 0 5px currentColor); }
+
+.bd-items { position: absolute; inset: 0; }
+.bd-it {
+  position: absolute; border-radius: 12px; box-sizing: border-box;
+  user-select: none; cursor: default;
+}
+.bd-stage[data-tool="select"] .bd-it { cursor: grab; }
+.bd-it.bd-drag { cursor: grabbing; }
+.bd-it[data-sel="1"] { outline: 2px dashed var(--brand); outline-offset: 3px; }
+
+.bd-it[data-kind="note"] {
+  padding: 10px 12px; font-size: .82rem; line-height: 1.85; font-weight: 700;
+  color: #1f2937; box-shadow: 0 8px 20px -12px rgba(0, 0, 0, .45);
+}
+.bd-it[data-kind="text"] {
+  padding: 6px 8px; font-size: .95rem; line-height: 1.9; font-weight: 700;
+  color: var(--text); background: transparent;
+}
+.bd-it[data-kind="image"] { overflow: hidden; background: var(--surface-2); box-shadow: 0 10px 26px -16px rgba(0, 0, 0, .5); }
+.bd-it[data-kind="image"] img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.bd-it[data-kind="sticker"] { font-size: 56px; line-height: 1; text-align: center; display: flex; align-items: center; justify-content: center; }
+.bd-it .bd-meta {
+  position: absolute; inset-inline-end: 4px; bottom: 2px;
+  font-size: .56rem; font-weight: 700; opacity: .5; pointer-events: none;
+}
+.bd-it[contenteditable="true"] { cursor: text; outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- نشانگر دیگران ---------- */
+.bd-cursors { position: absolute; inset: 0; pointer-events: none; }
+.bd-cur { position: absolute; display: flex; align-items: center; gap: 4px; transform: translate(-4px, -4px); }
+.bd-cur i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 10px currentColor; background: currentColor; }
+.bd-cur b {
+  font-size: .62rem; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+  color: #fff; background: currentColor; white-space: nowrap;
+}
+.bd-cur b span { color: #fff; }
+.bd-cur.bd-laser i { width: 18px; height: 18px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .7), 0 0 22px 6px currentColor; }
+
+/* ---------- کاغذرنگی ---------- */
+.bd-cf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.bd-cf i {
+  position: absolute; width: 9px; height: 14px; border-radius: 2px;
+  animation: bd-fall 1400ms cubic-bezier(.3, .7, .8, 1) forwards;
+}
+@keyframes bd-fall {
+  from { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+  to { transform: translateY(560px) rotate(540deg); opacity: 0; }
+}
+
+.bd-hint { margin-top: 12px; font-size: .74rem; color: var(--muted); line-height: 2; }
+.bd-hint b { color: var(--text-soft); }
+
+@media (max-width: 860px) {
+  .bd-bar { position: static; }
+  .bd-magic { margin-inline-start: 0; width: 100%; }
+  .bd-wrap { max-height: 62vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-cf i { animation-duration: 1ms; }
+  .bd-t:hover { transform: none; }
+}
+@media print {
+  .bd-bar, .bd-palette, .bd-selbar, .bd-hint, .site-header, .site-footer, .dk-bar, .dk-rail { display: none !important; }
+  .bd-wrap { max-height: none; overflow: visible; border: 0; }
+}

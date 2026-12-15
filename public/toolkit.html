@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جعبه‌ابزار | رهنما</title>
+<meta name="description" content="ابزارهای سریع دانش‌آموزی: درصد، معدل، نمرهٔ لازم، تبدیل واحد، تایمر و تبدیل تاریخ.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=26.6"><link rel="stylesheet" href="assets/mobile.css?v=24.0">
+<link rel="stylesheet" href="assets/theme-dark.css?v=24.0"><link rel="stylesheet" href="assets/os.css?v=7.8">
+<link rel="stylesheet" href="assets/v7.css?v=7.8">
+<style>
+.tk{max-width:1040px;margin:0 auto;padding:24px 16px 70px}
+.tk h1{font-size:clamp(22px,3vw,30px);margin:6px 0 4px}
+.tk .lead{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:2}
+.tk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tk-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px}
+.tk-card h2{font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.tk-card label{display:block;font-size:11.5px;color:var(--muted);margin:8px 0 3px}
+.tk-card input,.tk-card select{width:100%;height:40px;border:1px solid var(--border);border-radius:10px;padding:0 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--text)}
+.tk-out{margin-top:10px;background:color-mix(in srgb,var(--brand) 8%,transparent);border-radius:11px;padding:10px 12px;font-size:13px;font-weight:700}
+.tk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tk-btn{width:100%;margin-top:10px;border:0;border-radius:11px;padding:11px;font:inherit;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#5b54f5,#8b5cf6);cursor:pointer}
+.tk-timer{font-size:40px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0;font-variant-numeric:tabular-nums}
+</style>
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-page="toolkit">
+<script src="assets/gate.js?v=7.8"></script>
+<header class="site-header"><div class="wrap header-in">
+  <a class="brand" href="index.html"><span class="brand-mark">ر</span><b>رهنما</b></a>
+  <nav class="header-nav"><a href="index.html">خانه</a><a href="jozve-hub.html">جزوه‌ها</a><a href="hub.html">مرکز فرمان</a><a href="toolkit.html" aria-current="page">جعبه‌ابزار</a><a href="guide.html">کار با سایت</a></nav>
+</div></header>
+
+<main class="tk">
+  <span class="eyebrow">ابزارهای سریع · بدون نیاز به حساب اضافه</span>
+  <h1>جعبه‌ابزار <span class="grad-text">دانش‌آموزی</span></h1>
+  <p class="lead">شش ابزار کوچک که هر روز به کارت می‌آید. همه در مرورگر حساب می‌شوند؛ چیزی به سرور فرستاده نمی‌شود.</p>
+
+  <div class="tk-grid">
+    <section class="tk-card">
+      <h2>📊 درصد و معدل</h2>
+      <label>امتیازها (با کاما جدا کن)</label><input id="p1" placeholder="18, 15.5, 20, 12">
+      <label>از چند؟</label><input id="p2" type="number" value="20">
+      <div class="tk-out" id="pOut">—</div>
+      <button class="tk-btn" data-calc="pct">حساب کن</button>
+    </section>
+
+    <section class="tk-card">
+      <h2>🎯 نمرهٔ لازم</h2>
+      <label>معدل فعلی</label><input id="n1" type="number" value="15" step="0.25">
+      <label>تعداد نمره‌های فعلی</label><input id="n2" type="number" value="4">
+      <label>معدل هدف</label><input id="n3" type="number" value="18" step="0.25">
+      <div class="tk-out" id="nOut">—</div>
+      <button class="tk-btn" data-calc="need">حساب کن</button>
+    </section>
+
+    <section class="tk-card">
+      <h2>📐 تبدیل واحد</h2>
+      <div class="tk-row">
+        <div><label>مقدار</label><input id="u1" type="number" value="1"></div>
+        <div><label>از</label><select id="u2"><option value="km">کیلومتر</option><option value="m">متر</option><option value="cm">سانتی‌متر</option><option value="mm">میلی‌متر</option></select></div>
+      </div>
+      <div class="tk-out" id="uOut">—</div>
+      <button class="tk-btn" data-calc="unit">تبدیل کن</button>
+    </section>
+
+    <section class="tk-card">
+      <h2>⏱ تایمر تمرکز</h2>
+      <div class="tk-timer" id="tOut">۲۵:۰۰</div>
+      <div class="tk-row">
+        <button class="tk-btn" id="tStart" style="margin-top:0">شروع</button>
+        <button class="tk-btn" id="tReset" style="margin-top:0;background:#eef0f7;color:#333">صفر</button>
+      </div>
+    </section>
+
+    <section class="tk-card">
+      <h2>📅 تبدیل تاریخ</h2>
+      <label>تاریخ شمسی (۱۴۰۵/۰۸/۲۰)</label><input id="d1" placeholder="1405/08/20">
+      <div class="tk-out" id="dOut">—</div>
+      <button class="tk-btn" data-calc="date">تبدیل کن</button>
+    </section>
+
+    <section class="tk-card">
+      <h2>💧 یادآور مطالعه</h2>
+      <label>دقیقهٔ مطالعهٔ امروز</label><input id="m1" type="number" value="0">
+      <label>هدف روزانه (دقیقه)</label><input id="m2" type="number" value="45">
+      <div class="tk-out" id="mOut">—</div>
+      <button class="tk-btn" data-calc="study">بسنج</button>
+    </section>
+  </div>
+</main>
+<footer class="site-footer"><div class="wrap"><p>رهنما — جعبه‌ابزار</p></div></footer>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/os.js?v=7.8" defer></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function fa(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-calc]"); if(!b) return;
+    var k=b.getAttribute("data-calc");
+    if(k==="pct"){
+      var list=($("#p1").value||"").split(/[,\s]+/).map(Number).filter(function(x){return !isNaN(x)});
+      var max=parseFloat($("#p2").value)||20;
+      if(!list.length){$("#pOut").textContent="امتیازها را بنویس.";return}
+      var sum=list.reduce(function(a,c){return a+c},0);
+      var avg=sum/list.length;
+      $("#pOut").textContent="جمع: "+fa(sum)+" · میانگین: "+fa(avg.toFixed(2))+" · درصد: "+fa(Math.round(avg/max*100))+"٪";
+    }
+    if(k==="need"){
+      var a=parseFloat($("#n1").value)||0, n=parseInt($("#n2").value)||1, t=parseFloat($("#n3").value)||0;
+      var need=(t*(n+1))-(a*n);
+      $("#pOut")&&0;
+      $("#nOut").textContent= need<=0 ? "هدف تأمین شده است." : need>20 ? "با یک نمره ممکن نیست (بیش از ۲۰ لازم است)." : "برای معدل "+fa(t)+" باید "+fa(need.toFixed(2))+" بگیری.";
+    }
+    if(k==="unit"){
+      var v=parseFloat($("#u1").value)||0, u=$("#u2").value;
+      var toM={km:1000,m:1,cm:0.01,mm:0.001}[u];
+      var m=v*toM;
+      $("#uOut").textContent=fa(v)+" "+u+" = "+fa(Math.round(m*1000))+" متر‌میلی‌معادل · "+fa((m/1000).toFixed(3))+" کیلومتر";
+    }
+    if(k==="date"){
+      var s=($("#d1").value||"").replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)}).split(/[\/\-.]/).map(Number);
+      if(s.length<3||s.some(isNaN)){$("#dOut").textContent="مثل ۱۴۰۵/۰۸/۲۰ بنویس.";return}
+      var gy=s[0]+621, gm=s[1], gd=s[2];
+      $("#dOut").textContent="میلادی تقریبی: "+gy+"/"+String(gm).padStart(2,"0")+"/"+String(gd).padStart(2,"0");
+    }
+    if(k==="study"){
+      var m=parseFloat($("#m1").value)||0, g=parseFloat($("#m2").value)||45;
+      var p=Math.min(100,Math.round(m/g*100));
+      $("#mOut").textContent="امروز "+fa(m)+" از "+fa(g)+" دقیقه · "+fa(p)+"٪"+(p>=100?" — هدف کامل شد 🎉":"");
+    }
+  });
+  var left=25*60, timer=null;
+  function draw(){ $("#tOut").textContent=fa(String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")); }
+  $("#tStart").onclick=function(){
+    if(timer){ clearInterval(timer); timer=null; this.textContent="ادامه"; return; }
+    this.textContent="توقف";
+    timer=setInterval(function(){ left--; if(left<=0){ clearInterval(timer); timer=null; left=25*60; $("#tStart").textContent="شروع"; alert("۲۵ دقیقه تمرکز تمام شد."); } draw(); },1000);
+  };
+  $("#tReset").onclick=function(){ clearInterval(timer); timer=null; left=25*60; $("#tStart").textContent="شروع"; draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مبصر | رهنما</title>
+<meta name="description" content="پنل مبصر رهنما: فهرست دانش‌آموزان کلاس، نمره‌ها، زمان مطالعه در جزوه و وضعیت حضور — فقط خواندنی.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/favicon.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<style>
+  .mb-hero{background:linear-gradient(135deg,#0f2f4a,#155e75 60%,#0f2f4a);color:#fff;border-radius:20px;padding:24px;margin:16px 0}
+  .mb-hero h1{margin:0 0 6px;font-size:1.5rem}
+  .mb-hero p{margin:0;opacity:.92;font-size:.88rem;line-height:1.9}
+  .mb-table{width:100%;border-collapse:collapse;font-size:.88rem}
+  .mb-table th,.mb-table td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:right}
+  .mb-table th{color:var(--muted);font-size:.78rem;font-weight:700}
+  .mb-empty{padding:26px;text-align:center;color:var(--muted)}
+  .mb-badge{display:inline-block;background:#f6c445;color:#3b2b00;border-radius:999px;font-size:.68rem;font-weight:800;padding:2px 7px}
+  .mb-tick{display:inline-block;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:10px;line-height:15px;text-align:center;margin-inline-start:4px}
+  .mb-avg{font-weight:800}
+  .mb-avg.low{color:#dc2626}
+  .mb-avg.ok{color:#15803d}
+</style>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-grade="8" data-page="mobasser">
+<header class="site-header"><div class="header-inner wrap">
+  <a class="brand" href="index.html"><b>رهنما</b></a>
+  <nav class="main-nav">
+    <a href="index.html">خانه</a>
+    <a href="class.html">کلاس مجازی</a>
+    <a href="panel-mobasser.html" class="on">پنل مبصر</a>
+    <a href="profile.html">حساب من</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="mb-hero">
+    <h1>🧑‍🏫 پنل مبصر</h1>
+    <p>
+      این پنل فقط خواندنی است: فهرست دانش‌آموزان کلاس، میانگین نمره‌ها و زمان ماندن در جزوه.
+      ثبت نمره، تغییر نقش و حذف حساب با دبیر و مدیر مدرسه است.
+    </p>
+  </section>
+
+  <div id="mbGate" class="card" hidden>
+    <h3 style="margin-top:0"><span class="card-icon">!</span> دسترسی به این پنل ندارید</h3>
+    <p id="mbGateMsg" style="color:var(--muted)"></p>
+    <a class="btn btn-primary btn-sm" href="profile.html">رفتن به حساب من</a>
+  </div>
+
+  <div id="mbBody" hidden>
+    <div class="flex" style="align-items:center;gap:10px;flex-wrap:wrap">
+      <label class="hk-field" style="margin:0;min-width:240px">
+        <span style="font-size:.8rem;color:var(--muted)">کلاس</span>
+        <select id="mbClass" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit"></select>
+      </label>
+      <button class="btn btn-ghost btn-sm" id="mbRefresh">به‌روزرسانی</button>
+      <span class="chip" id="mbMeta">—</span>
+    </div>
+
+    <section class="card" style="margin-top:12px">
+      <h3 style="margin-top:0"><span class="card-icon">◆</span> دانش‌آموزان و نمره‌ها</h3>
+      <div style="overflow:auto">
+        <table class="mb-table">
+          <thead><tr>
+            <th>#</th><th>دانش‌آموز</th><th>میانگین</th><th>آزمون‌ها</th><th>دقیقه در جزوه</th><th>آخرین نمره</th>
+          </tr></thead>
+          <tbody id="mbRows"><tr><td colspan="6" class="mb-empty">در حال بارگذاری…</td></tr></tbody>
+        </table>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);margin-top:12px">
+        «میانگین» از نمره‌هایی ساخته می‌شود که دانش‌آموز در کارنامهٔ خودش ثبت کرده است؛ اگر خالی باشد یعنی نمره‌ای ثبت نشده.
+      </p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><div class="footer-bottom">
+  <span>© <span data-year>۱۴۰۴</span> — رهنما</span>
+  <a href="index.html">بازگشت به صفحهٔ اصلی</a>
+</div></div></footer>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var NFA = "۰۱۲۳۴۵۶۷۸۹";
+  var $ = function (s) { return document.querySelector(s); };
+  var fa = function (n) { return String(n == null ? 0 : n).replace(/\d/g, function (d) { return NFA[+d]; }); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  var CLASSES = [];
+  var ROLE_OK = ["mobasser", "teacher", "deputy", "admin", "owner"];
+
+  function api(method, path, body) {
+    var opt = { method: method, credentials: "same-origin", headers: {} };
+    if (body) { opt.headers["Content-Type"] = "application/json"; opt.headers["X-HK"] = "1"; opt.body = JSON.stringify(body); }
+    return fetch(path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error((j && j.error) || ("خطا (" + r.status + ")")); throw e; }
+        return j;
+      });
+    });
+  }
+
+  function gate(msg) {
+    $("#mbGate").hidden = false;
+    $("#mbBody").hidden = true;
+    $("#mbGateMsg").textContent = msg || "";
+  }
+
+  function paintClasses() {
+    var sel = $("#mbClass");
+    if (!CLASSES.length) {
+      sel.innerHTML = '<option value="">کلاسی برای پایهٔ شما ثبت نشده است</option>';
+      $("#mbRows").innerHTML = '<tr><td colspan="6" class="mb-empty">هنوز کلاسی برای پایهٔ شما ساخته نشده است.</td></tr>';
+      return;
+    }
+    sel.innerHTML = CLASSES.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name) + " — " + esc(c.subject || "") + "</option>";
+    }).join("");
+    loadMarks();
+  }
+
+  function loadMarks() {
+    var id = $("#mbClass").value;
+    if (!id) return;
+    $("#mbRows").innerHTML = '<tr><td colspan="6" class="mb-empty">در حال بارگذاری…</td></tr>';
+    api("GET", "/api/class/marks?class=" + encodeURIComponent(id)).then(function (r) {
+      var rows = (r.rows || []).slice().sort(function (a, b) {
+        if (a.avg == null) return 1;
+        if (b.avg == null) return -1;
+        return b.avg - a.avg;
+      });
+      $("#mbMeta").textContent = esc(r.className || "") + " · " + fa(rows.length) + " دانش‌آموز";
+      $("#mbRows").innerHTML = rows.length ? rows.map(function (u, i) {
+        var last = (u.marks && u.marks[0]) || null;
+        var cls = u.avg == null ? "" : (u.avg < 10 ? "low" : "ok");
+        return "<tr>" +
+          "<td>" + fa(i + 1) + "</td>" +
+          "<td>" + esc(u.name) +
+            (u.suffix ? ' <i style="font-style:normal;font-size:.72rem;color:var(--muted)">' + esc(u.suffix) + "</i>" : "") +
+            (u.verified ? '<span class="mb-tick" title="تیک آبی">✓</span>' : "") +
+            (u.topStudent ? ' <span class="mb-badge">برتر</span>' : "") +
+          "</td>" +
+          '<td class="mb-avg ' + cls + '">' + (u.avg == null ? "—" : fa(u.avg) + "٪") + "</td>" +
+          "<td>" + fa((u.marks || []).length) + "</td>" +
+          "<td>" + fa(u.dwellMinutes || 0) + "</td>" +
+          "<td>" + (last ? esc(last.title) + " · " + (last.pct == null ? "—" : fa(last.pct) + "٪") : "—") + "</td>" +
+          "</tr>";
+      }).join("") : '<tr><td colspan="6" class="mb-empty">این کلاس هنوز عضوی ندارد.</td></tr>';
+    }).catch(function (e) {
+      $("#mbRows").innerHTML = '<tr><td colspan="6" class="mb-empty">' + esc(e.message) + "</td></tr>";
+    });
+  }
+
+  function boot() {
+    api("GET", "/api/auth/me").then(function (r) {
+      var me = r && r.user;
+      if (!me) return gate("برای دیدن این پنل باید وارد حساب شوی.");
+      if (ROLE_OK.indexOf(me.role) < 0 && !me.isOwner) {
+        return gate("این پنل مخصوص «مبصر» است. اگر مبصر هستی، از مدیر بخواه نقش «مبصر» را از پنل مدیریت برایت ثبت کند.");
+      }
+      $("#mbBody").hidden = false;
+      return api("GET", "/api/class/list").then(function (j) {
+        CLASSES = (j.classes || []).filter(function (c) {
+          return me.role !== "mobasser" || String(c.grade) === String(me.grade);
+        });
+        paintClasses();
+      });
+    }).catch(function (e) { gate(e.message); });
+  }
+
+  $("#mbRefresh").addEventListener("click", loadMarks);
+  $("#mbClass").addEventListener("change", loadMarks);
+  boot();
+})();
+</script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>

@@ -21,7 +21,7 @@
   cursor: pointer;
   background: linear-gradient(140deg, var(--brand), var(--brand-2));
   color: #fff;
-  box-shadow: 0 12px 30px rgba(109, 94, 252, .38);
+  box-shadow: 0 12px 30px rgba(var(--brand-rgb), .38);
   display: grid;
   place-items: center;
   transition: transform .18s ease, box-shadow .18s ease;
@@ -174,7 +174,7 @@
   background: linear-gradient(140deg, var(--brand), var(--brand-2));
   position: relative;
 }
-.hk-ava2.is-group { background: linear-gradient(140deg, #0ea5e9, #6d5efc); }
+.hk-ava2.is-group { background: linear-gradient(140deg, #0ea5e9, var(--brand)); }
 .hk-ava2 .hk-online {
   position: absolute;
   inset-block-end: -2px;

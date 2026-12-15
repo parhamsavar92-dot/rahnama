@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون‌های مدرسه | رهنما</title>
+<meta name="description" content="آزمون‌های مدرسهٔ رهنما: برگهٔ آزمون را ببین، پاسخ‌ها را روی دفتر بنویس، عکس بگیر و به‌عنوان پاسخنامه بفرست.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<style>
+  .sx { max-width: 980px; margin: 0 auto; padding: 18px 16px 60px; }
+  .sx h1 { font-size: 1.3rem; display: flex; gap: 8px; align-items: center; margin: 0 0 6px; }
+  .sx .lead { color: var(--muted, var(--muted)); font-size: .85rem; margin: 0 0 18px; }
+  .sx-card { background: var(--surface, #fff); border: 1px solid var(--border-strong, var(--border-strong)); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .sx-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .sx-top h2 { font-size: 1.02rem; margin: 0; }
+  .sx-badge { font-size: .7rem; padding: 4px 9px; border-radius: 99px; border: 1px solid; }
+  .sx-open { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
+  .sx-soon { color: #92400e; background:var(--surface)beb; border-color: #fde68a; }
+  .sx-done { color: #374151; background: #f3f4f6; border-color: var(--border-strong); }
+  .sx-meta { color: var(--muted, var(--muted)); font-size: .78rem; margin: 0 0 10px; }
+  .sx-btn { padding: 9px 14px; border-radius: 12px; border: 0; background:var(--accent); color: #fff; cursor: pointer; font: inherit; font-size: .85rem; }
+  .sx-btn.ghost { background: transparent; color: var(--text, #111); border: 1px solid var(--border-strong, var(--border-strong)); }
+  .sx-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .sx-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+  .sx-shots figure { margin: 0; position: relative; }
+  .sx-shots img { width: 100%; border-radius: 10px; border: 1px solid var(--border-strong, var(--border-strong)); display: block; aspect-ratio: 3/4; object-fit: cover; }
+  .sx-shots button { position: absolute; top: 4px; left: 4px; border: 0; border-radius: 8px; background: rgba(0,0,0,.65); color: #fff; font-size: .7rem; padding: 3px 6px; cursor: pointer; }
+  .sx-note { width: 100%; min-height: 64px; border-radius: 12px; border: 1px solid var(--border-strong, var(--border-strong)); padding: 10px; font: inherit; background: var(--bg, #fff); color: var(--text, #111); }
+  .sx-alert { border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: .85rem; }
+  .sx-alert.info { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .sx-alert.warn { background:var(--surface)beb; border: 1px solid #fde68a; }
+  .sx-alert.urgent { background: #fef2f2; border: 1px solid #fecaca; }
+  .sx-alert b { display: block; margin-bottom: 4px; }
+  .sx-empty { color: var(--muted, var(--muted)); font-size: .85rem; }
+</style>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body>
+<div class="sx">
+  <h1>📝 آزمون‌های مدرسه</h1>
+  <p class="lead">برگهٔ آزمون را ببین، پاسخ‌ها را روی دفترت بنویس، از هر صفحه عکس واضح بگیر و همین‌جا بفرست. عکس‌ها همان لحظه برای مدیر مدرسه ارسال می‌شود.</p>
+
+  <div id="sxNotices"></div>
+  <div id="sxList"><p class="sx-empty">در حال بارگذاری…</p></div>
+</div>
+
+<script src="assets/config.js?v=1"></script>
+<script src="assets/plus.js?v=4" defer></script>
+<script src="assets/ux-plus.js?v=1" defer></script>
+<script src="assets/bundle.min.js?v=27.0" defer></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var NF = "۰۱۲۳۴۵۶۷۸۹";
+  var fa = function (n) { return String(n).replace(/\d/g, function (d) { return NF[+d]; }); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); };
+  var api = function (m, p, b) {
+    return fetch(p, { method: m, credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: b ? JSON.stringify(b) : undefined }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ("خطا " + r.status));
+        return j;
+      });
+    });
+  };
+  var state = { exams: [], shots: {}, busy: false, me: null, activeQuiz: {} };
+
+  function dt(ts) {
+    if (!ts) return "—";
+    var d = new Date(ts);
+    try {
+      return new Intl.DateTimeFormat("fa-IR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+    } catch (e) { return d.toLocaleString(); }
+  }
+
+  /* ── تایمر زنده و رندر سوالات آنلاین ───────────────────────────────── */
+  var quizTimers = {};
+  function renderQuiz(examId) {
+    var host = document.querySelector("#quiz-" + examId);
+    var active = state.activeQuiz && state.activeQuiz[examId];
+    if (!host || !active) return;
+    var ex = state.exams.filter(function (x) { return x.id === examId; })[0];
+    if (!ex) return;
+
+    var qs = active.questions || [];
+    var html = '<div style="border:2px solid var(--accent);border-radius:14px;padding:14px;margin-top:12px;background:var(--surface)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-strong)">' +
+        '<b style="font-size:1.02rem">📝 سوالات آزمون آنلاین</b>' +
+        '<div id="timer-' + esc(examId) + '" style="font-size:1.1rem;font-weight:900;color:#dc2626;direction:ltr">۰۰:۰۰</div>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:12px">';
+
+    qs.forEach(function (q0, i) {
+      var given = active.answers[i];
+      html += '<div style="border:1px solid var(--border-strong);border-radius:12px;padding:12px;background:var(--surface-2,#fafafa)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b>سوال ' + fa(i + 1) + ' <small style="color:var(--muted);font-weight:600">(' + (q0.score ? fa(q0.score) + ' نمره' : '') + ')</small></b>' +
+        '</div>' +
+        '<p style="margin:0 0 8px;font-size:.92rem;line-height:1.8">' + esc(q0.text) + '</p>';
+
+      if (q0.type === "mcq" || q0.type === "tf") {
+        html += '<div style="display:flex;flex-direction:column;gap:6px">';
+        (q0.options || []).forEach(function (opt, oi) {
+          var chk = given != null && +given === oi;
+          html += '<label style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px 10px;border-radius:9px;background:' + (chk ? 'rgba(109,94,252,0.1)' : 'transparent') + ';border:1px solid ' + (chk ? 'var(--accent)' : 'transparent') + '">' +
+            '<input type="radio" name="ans-' + examId + '-' + i + '" data-ansq="' + i + '" data-anso="' + oi + '" data-ansex="' + esc(examId) + '"' + (chk ? ' checked' : '') + '>' +
+            '<span>' + esc(opt) + '</span></label>';
+        });
+        html += '</div>';
+      } else {
+        html += '<textarea class="sx-note" data-anstext="' + i + '" data-ansex="' + esc(examId) + '" placeholder="پاسخ تشریحی خود را اینجا بنویسید…">' + esc(given || '') + '</textarea>';
+      }
+      html += '</div>';
+    });
+
+    html += '</div>' +
+      '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+        '<button class="sx-btn" data-submitquiz="' + esc(examId) + '">✓ ثبت و ارسال نهایی پاسخنامه</button>' +
+        '<span style="font-size:.78rem;color:var(--muted)">پاسخ‌های شما خودکار ذخیره می‌شوند.</span>' +
+      '</div>' +
+    '</div>';
+
+    host.innerHTML = html;
+
+    /* شروع شمارش معکوس */
+    if (quizTimers[examId]) clearInterval(quizTimers[examId]);
+    function tick() {
+      var left = Math.max(0, (active.deadline || 0) - Date.now());
+      var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+      var tel = document.querySelector("#timer-" + examId);
+      if (tel) tel.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      if (left <= 0) {
+        clearInterval(quizTimers[examId]);
+        alert("⏰ زمان آزمون به پایان رسید! پاسخنامهٔ شما ثبت می‌شود.");
+        api("POST", "/api/school/exams/submit", { examId: examId, answers: active.answers || {} })
+          .then(function () { delete state.activeQuiz[examId]; load(); });
+      }
+    }
+    tick();
+    quizTimers[examId] = setInterval(tick, 1000);
+  }
+
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute("data-ansq")) {
+      var exId = t.getAttribute("data-ansex");
+      var qi = +t.getAttribute("data-ansq");
+      var oi = +t.getAttribute("data-anso");
+      if (state.activeQuiz && state.activeQuiz[exId]) {
+        state.activeQuiz[exId].answers[qi] = oi;
+        api("POST", "/api/school/exams/answers", { examId: exId, answers: state.activeQuiz[exId].answers }).catch(function () {});
+      }
+    }
+  });
+
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute("data-anstext")) {
+      var exId = t.getAttribute("data-ansex");
+      var qi = +t.getAttribute("data-anstext");
+      if (state.activeQuiz && state.activeQuiz[exId]) {
+        state.activeQuiz[exId].answers[qi] = t.value;
+      }
+    }
+  });
+
+  function renderNotices(list) {
+    var box = $("#sxNotices");
+    if (!list || !list.length) { box.innerHTML = ""; return; }
+    box.innerHTML = list.slice(0, 5).map(function (n) {
+      return '<div class="sx-alert ' + esc(n.level || "info") + '"><b>' + (n.pinned ? "📌 " : "") + esc(n.title) + "</b>" +
+        esc(n.body).replace(/\n/g, "<br>") + '<div style="margin-top:6px;font-size:.72rem;color:var(--muted)">' + dt(n.at) + "</div></div>";
+    }).join("");
+  }
+
+  function badge(ex) {
+    if (ex.status === "open") return '<span class="sx-badge sx-open">باز — پاسخ بفرست</span>';
+    if (ex.status === "upcoming") return '<span class="sx-badge sx-soon">شروع نشده</span>';
+    return '<span class="sx-badge sx-done">پایان‌یافته</span>';
+  }
+
+  function card(ex) {
+    var shots = state.shots[ex.id] || [];
+    var mine = ex.mine;
+    var canSend = ex.status === "open";
+    var html = '<div class="sx-card" data-ex="' + esc(ex.id) + '">' +
+      '<div class="sx-top"><h2>' + esc(ex.title) + "</h2>" + badge(ex) +
+      (mine ? '<span class="sx-badge sx-done">پاسخنامه فرستاده شد</span>' : "") + "</div>" +
+      '<p class="sx-meta">از ' + dt(ex.startAt) + " تا " + dt(ex.endAt) +
+      (ex.desc ? " · " + esc(ex.desc) : "") + "</p>";
+
+    /* ── اطلاعات زمان و بارم ─────────────────────────────────────────── */
+    if (ex.duration || ex.questionCount) {
+      html += '<p class="sx-meta" style="margin:0 0 8px">' +
+        (ex.duration ? "⏱ مدت پاسخ‌دهی: <b>" + fa(ex.duration) + " دقیقه</b>" : "") +
+        (ex.duration && ex.questionCount ? " · " : "") +
+        (ex.questionCount ? "🧩 " + fa(ex.questionCount) + " سوال · بارم " + fa(ex.totalScore || 0) : "") +
+        "</p>";
+    }
+    if (ex.instructions) {
+      html += '<div class="sx-alert info"><b>راهنمای آزمون</b>' + esc(ex.instructions).replace(/\n/g, "<br>") + "</div>";
+    }
+
+    if (ex.pdf) {
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+        '<a class="sx-btn" style="text-decoration:none" href="' + ex.pdf + '" target="_blank" rel="noopener">باز کردن برگهٔ آزمون (PDF)</a>' +
+        '<a class="sx-btn ghost" style="text-decoration:none" href="' + ex.pdf + '" download="' + esc(ex.pdfName || "exam.pdf") + '">دانلود PDF</a></div>';
+    }
+
+    /* ── شرکت در آزمون آنلاین ────────────────────────────────────────── */
+    if (ex.questionCount && ex.examType !== "pdf") {
+      if (canSend && !(mine && mine.submitted)) {
+        html += '<div style="margin:10px 0">' +
+          '<button class="sx-btn" data-start="' + esc(ex.id) + '">' +
+          (mine && mine.startedAt ? "▶ ادامهٔ آزمون" : "▶ شروع آزمون آنلاین") +
+          "</button>" +
+          (ex.duration ? '<span class="sx-meta" style="margin:0 10px">با شروع، تایمر ' + fa(ex.duration) + " دقیقه‌ای فعال می‌شود.</span>" : "") +
+          "</div>";
+      } else if (mine && mine.submitted) {
+        html += '<div class="sx-alert info" style="margin-top:8px"><b>آزمون آنلاین ارسال شد</b>' +
+          (mine.autoScore != null ? "نمرهٔ خودکار: " + fa(mine.autoScore) + " از " + fa(mine.autoMax || 0) : "") +
+          (mine.autoMax ? " (" + fa(Math.round((mine.autoScore / mine.autoMax) * 100)) + "٪)" : "") +
+          (ex.showResults && mine.score != null ? " · نمرهٔ نهایی: " + fa(mine.score) : "") +
+          (mine.autoMax && mine.openMax ? " — بخش تشریحی در انتظار تصحیح دبیر است." : "") +
+          "</div>";
+      }
+      html += '<div id="quiz-' + esc(ex.id) + '"></div>';
+    }
+
+    if (!ex.pdf && !ex.questionCount) {
+      html += '<p class="sx-empty">برگهٔ PDF برای این آزمون ثبت نشده است.</p>';
+    }
+
+    if (mine) {
+      html += '<div class="sx-alert info" style="margin-top:10px"><b>پاسخنامهٔ شما</b>در ' + dt(mine.at) +
+        " با " + fa(mine.photos) + " عکس فرستاده شد." +
+        (mine.score != null ? " نمره: " + fa(mine.score) : "") +
+        (mine.comment ? " — نظر دبیر: " + esc(mine.comment) : "") +
+        (canSend ? '<div style="margin-top:8px"><button class="sx-btn ghost" data-again="' + esc(ex.id) + '">ارسال نسخهٔ اصلاح‌شده</button></div>' : "") +
+        "</div>";
+    }
+
+    if (canSend) {
+      html += '<div style="margin-top:12px">' +
+        '<label class="sx-btn ghost" style="display:inline-block;cursor:pointer">' +
+        '📷 افزودن عکس پاسخنامه<input type="file" accept="image/*" capture="environment" multiple data-pick="' + esc(ex.id) + '" style="display:none"></label>' +
+        '<span class="sx-meta" style="margin:0 8px">حداکثر ۶ عکس؛ عکس‌ها خودکار فشرده می‌شوند.</span></div>' +
+        '<div class="sx-shots" data-shots="' + esc(ex.id) + '">' +
+        shots.map(function (s, i) {
+          return '<figure><img src="' + s + '" alt="پاسخنامه" loading="lazy" decoding="async"><button data-del="' + esc(ex.id) + '" data-i="' + i + '">حذف</button></figure>';
+        }).join("") + "</div>" +
+        '<textarea class="sx-note" data-note="' + esc(ex.id) + '" placeholder="توضیح اختیاری: مثلاً عکس صفحهٔ ۲ ناخوانا بود.">' + esc((mine && mine.note) || "") + "</textarea>" +
+        '<div style="margin-top:10px"><button class="sx-btn" data-send="' + esc(ex.id) + '"' + (shots.length ? "" : " disabled") + ">فرستادن پاسخنامه</button>" +
+        '<span class="sx-meta" data-msg="' + esc(ex.id) + '" style="margin:0 10px"></span></div>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function render() {
+    var box = $("#sxList");
+    if (!state.exams.length) { box.innerHTML = '<p class="sx-empty">هنوز آزمونی برای شما ثبت نشده است.</p>'; return; }
+    box.innerHTML = state.exams.map(card).join("");
+  }
+
+  function load() {
+    api("GET", "/api/school/exams").then(function (j) {
+      state.exams = j.exams || [];
+      render();
+    }).catch(function (e) {
+      $("#sxList").innerHTML = '<p class="sx-empty">' + esc(e.message) + '</p>';
+    });
+    api("GET", "/api/school/notices").then(function (j) { renderNotices(j.notices); }).catch(function () {});
+  }
+
+  /* فشرده‌سازی عکس روی دستگاه دانش‌آموز */
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var max = 1280, w = img.width, h = img.height;
+        if (w > max || h > max) {
+          var k = Math.min(max / w, max / h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        var q = 0.78, out = c.toDataURL("image/jpeg", q);
+        while (out.length > 380 * 1024 && q > 0.4) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
+        resolve(out);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("عکس خوانده نشد")); };
+      img.src = url;
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    var pick = e.target.getAttribute && e.target.getAttribute("data-pick");
+    if (!pick) return;
+    var files = Array.prototype.slice.call(e.target.files || []);
+    if (!files.length) return;
+    var id = pick;
+    state.shots[id] = state.shots[id] || [];
+    Promise.all(files.slice(0, 6 - state.shots[id].length).map(shrink)).then(function (arr) {
+      state.shots[id] = state.shots[id].concat(arr).slice(0, 6);
+      render();
+    }).catch(function () { alert("خواندن یکی از عکس‌ها ممکن نشد."); });
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.dataset || {};
+    if (t.del) {
+      state.shots[t.del].splice(+t.i, 1); render(); return;
+    }
+    var again = e.target.getAttribute && e.target.getAttribute("data-again");
+    if (again) { state.shots[again] = state.shots[again] || []; render(); return; }
+    /* ── شروع آزمون تعاملی با تایمر زنده ─────────────────────────────────── */
+    var stId = e.target.getAttribute && e.target.getAttribute("data-start");
+    if (stId) {
+      var exTarget = state.exams.filter(function (x) { return x.id === stId; })[0];
+      if (!exTarget) return;
+      api("POST", "/api/school/exams/start", { examId: stId }).then(function (j) {
+        state.activeQuiz = state.activeQuiz || {};
+        state.activeQuiz[stId] = {
+          startedAt: j.startedAt,
+          deadline: j.deadline,
+          answers: (exTarget.mine && exTarget.mine.answers) || {},
+          questions: j.questions || exTarget.questions || []
+        };
+        renderQuiz(stId);
+      }).catch(function (err) { alert(err.message); });
+      return;
+    }
+
+    /* ── ارسال نهایی آزمون آنلاین ────────────────────────────────────────── */
+    var submitQuiz = e.target.getAttribute && e.target.getAttribute("data-submitquiz");
+    if (submitQuiz) {
+      var active = state.activeQuiz && state.activeQuiz[submitQuiz];
+      if (!active) return;
+      if (!confirm("آیا از ارسال نهایی پاسخنامه اطمینان دارید؟")) return;
+      var qshots = state.shots[submitQuiz] || [];
+      api("POST", "/api/school/exams/submit", {
+        examId: submitQuiz,
+        answers: active.answers || {},
+        photos: qshots
+      }).then(function (res) {
+        alert("✓ پاسخنامه ارسال شد." + (res.autoScore != null ? "\nنمرهٔ بخش خودکار: " + fa(res.autoScore) + " از " + fa(res.autoMax) : ""));
+        delete state.activeQuiz[submitQuiz];
+        load();
+      }).catch(function (err) { alert(err.message); });
+      return;
+    }
+
+    var send = t.send;
+    if (!send || state.busy) return;
+    var shots = state.shots[send] || [];
+    if (!shots.length) return;
+    state.busy = true;
+    var noteEl = document.querySelector('[data-note="' + send + '"]');
+    var msgEl = document.querySelector('[data-msg="' + send + '"]');
+    if (msgEl) msgEl.textContent = "در حال ارسال…";
+    api("POST", "/api/school/exams/submit", { examId: send, photos: shots, note: noteEl ? noteEl.value : "" })
+      .then(function (j) {
+        var ex = state.exams.filter(function (x) { return x.id === send; })[0];
+        if (ex) ex.mine = { at: j.at, photos: j.photos, note: noteEl ? noteEl.value : "", score: ex.mine && ex.mine.score, comment: ex.mine && ex.mine.comment };
+        state.shots[send] = [];
+        state.busy = false;
+        render();
+      })
+      .catch(function (err) {
+        state.busy = false;
+        if (msgEl) msgEl.textContent = err.message;
+      });
+  });
+
+  load();
+  /* آزمون و اطلاعیهٔ تازه از کانال زنده می‌آید: صفحه بدون رفرش تازه می‌شود. */
+  try {
+    if (window.HK && window.HK.live) window.HK.live.on("school", load);
+    else setTimeout(load, 4000);
+  } catch (e) { }
+})();
+</script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# رهنما روی Cloudflare Workers + D1 — نسخهٔ ۷
+# ─────────────────────────────────────────────────────────────────────────────
+# ⚠ مهم: اگر بایندینگ‌ها را در داشبورد اضافه کرده‌اید، همین‌ها را در این فایل هم
+#    نگه دارید. هر `wrangler deploy` مجموعهٔ بایندینگ‌ها را از همین فایل می‌سازد؛
+#    اگر D1 این‌جا نباشد، اتصال دیتابیس پس از انتشار پاک می‌شود و سایت به
+#    «حالت محلی» برمی‌گردد.
+#
+# اجرای دستورها:
+#   npx wrangler deploy
+#   npx wrangler secret put OWNER_PASSWORD     ← رمز مالک را این‌جا بگذارید
+#   npx wrangler d1 export rahnama-db --remote --output backup.sql
+# ─────────────────────────────────────────────────────────────────────────────
+
+name = "rahnama"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# فایل‌های استاتیک سایت
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"
+
+[observability]
+enabled = true
+
+# ── پایگاه‌دادهٔ مرکزی (D1) ─────────────────────────────────────────────────
+# Variable name باید دقیقاً DB باشد؛ کد با env.DB کار می‌کند.
+[[d1_databases]]
+binding = "DB"
+database_name = "rahnama-db"
+database_id = "fe4de79b-4aa6-42bb-9239-d7a29d3fbf86"
+
+# ── هوش مصنوعی Workers AI (اختیاری، بدون کلید) ──────────────────────────────
+[ai]
+binding = "AI"
+
+[vars]
+COOKIE_SAMESITE = "Lax"
+OWNER_EMAIL = "parham.savar92@gmail.com"

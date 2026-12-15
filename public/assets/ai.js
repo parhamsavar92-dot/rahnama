@@ -473,7 +473,15 @@
       ] };
   }
 
-  /* ==================== اتصال اختیاری (پیشرفته) ==================== */
+  /* ==================== اتصال به سرور خودِ سایت ====================
+     تغییر مهم: پیش‌تر برای گرفتن پاسخ آنلاین، وجود «کلید API» در همین
+     مرورگر شرط بود؛ یعنی هر دانش‌آموز باید کلید شخصی می‌آورد. این هم
+     ناامن بود (کلید داخل مرورگر) و هم عملاً دستیار را برای کاربر عادی
+     خاموش می‌کرد. حالا درخواست به /api/ai/chat/completions روی سرور خودِ
+     سایت می‌رود؛ کلیدها فقط روی سرور می‌مانند و کاربر هیچ کلیدی نمی‌بیند.
+     اگر سرور در دسترس نبود (اینترنت قطع، هاست خاموش)، همان موتور محلی
+     پاسخ می‌دهد تا دستیار هرگز بی‌پاسخ نماند. */
+  var SRV = "/api/ai/chat/completions";
   function systemPrompt(ctx) {
     /* دستیار محدود به جزوه نیست: به هر پرسشی پاسخ می‌دهد و اگر پاسخ در
        جزوه هم بود، از آن استفاده می‌کند و منبع را ذکر می‌کند. */
@@ -489,26 +497,37 @@
       "۸) پاسخ را کامل به فارسی بنویس و جز اصطلاح فنی، واژهٔ زبان دیگر به‌کار نبر.\n\n" +
       (ctx ? "منابع مرتبط از جزوه (در صورت نیاز):\n" + ctx : "منبع مرتبطی در جزوه پیدا نشد؛ از دانش عمومی خودت پاسخ بده.");
   }
-  function endpoint() {
-    var b = (CFG.baseUrl || "").replace(/\/+$/, "");
-    return /\/chat\/completions$/.test(b) ? b : b + "/chat/completions";
-  }
+  function endpoint() { return SRV; }
+
+  /* پاسخ غیرجریانی و جریانی هر دو پشتیبانی می‌شوند؛ اگر سرور JSON برگرداند
+     همان را می‌خوانیم و اگر SSE بود قطعه‌قطعه نشان می‌دهیم. */
   function llm(messages, onToken) {
-    var body = { model: CFG.model || "gpt-4o-mini", messages: messages, temperature: Number(CFG.temp) || 0.4, stream: !!onToken };
+    var body = { messages: messages, stream: !!onToken, grade: grade, intent: "explain" };
     return fetch(endpoint(), {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (CFG.key || "") },
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) return r.text().then(function (t) {
-        var msg = "خطای سرویس (" + r.status + ")";
-        try { var j = JSON.parse(t); if (j.error && j.error.message) msg += ": " + j.error.message; } catch (e) { msg += ": " + t.slice(0, 180); }
+        var msg = r.status === 401
+          ? "برای پاسخ آنلاین باید وارد حساب کاربری شوی."
+          : "سرور دستیار پاسخ نداد (" + r.status + ")";
+        try {
+          var j = JSON.parse(t);
+          if (j && j.error) msg = String(j.error).slice(0, 200);
+        } catch (e) { }
         throw new Error(msg);
       });
-      if (!onToken || !r.body || !r.body.getReader) return r.json().then(function (j) {
-        var txt = (j.choices && j.choices[0] && (j.choices[0].message ? j.choices[0].message.content : j.choices[0].text)) || "";
-        if (onToken) onToken(txt); return txt;
-      });
+      var ct = (r.headers.get("content-type") || "");
+      if (!onToken || ct.indexOf("text/event-stream") === -1 || !r.body || !r.body.getReader) {
+        return r.json().then(function (j) {
+          var txt = (j.choices && j.choices[0] && (j.choices[0].message ? j.choices[0].message.content : j.choices[0].text)) || "";
+          if (!String(txt).trim()) throw new Error("پاسخ خالی از سرور");
+          if (onToken) onToken(txt);
+          return txt;
+        });
+      }
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", full = "";
       return (function pump() {
         return reader.read().then(function (res) {
@@ -545,10 +564,17 @@
     holder.appendChild(box);
   }
   function addActs(el, acts) { if (el && acts && acts.length) paint(el.parentElement, acts); }
-  function setMode() {
+  function setMode(offline, why) {
     if (!modeEl) return;
-    if (CFG.key) { modeEl.className = "ai-mode online"; modeEl.textContent = "حالت پیشرفتهٔ متصل"; }
-    else { modeEl.className = "ai-mode"; modeEl.textContent = "آنلاین — پاسخ از سرور سایت"; }
+    if (offline) {
+      modeEl.className = "ai-mode";
+      modeEl.textContent = "پاسخ محلی — سرور در دسترس نبود";
+      modeEl.title = why || "";
+    } else {
+      modeEl.className = "ai-mode online";
+      modeEl.textContent = "آنلاین — سرور سایت";
+      modeEl.title = "پاسخ‌ها از دستیار سرور سایت می‌آید؛ نیازی به کلید یا تنظیم نیست.";
+    }
   }
   function renderSources(list) {
     if (!srcEl) return;
@@ -582,8 +608,7 @@
       busy = false; sendBtn.disabled = false;
     }
 
-    if (!CFG.key) { setTimeout(local, 240); return; }
-
+    /* هیچ شرط «کلید» این‌جا نیست: اول سرور، بعد موتور محلی. */
     var hits = retrieve(text, 3);
     var ctx = hits.map(function (h) {
       var l = h.l;
@@ -595,9 +620,11 @@
     var messages = [{ role: "system", content: systemPrompt(ctx) }]
       .concat(CHAT.slice(-8).map(function (m) { return { role: m.role, content: m.content }; }));
     var acc = "";
+    setMode(false);
     llm(messages, function (tok) { acc += tok; bot.innerHTML = esc(acc).replace(/\n/g, "<br>"); msgsEl.scrollTop = msgsEl.scrollHeight; })
       .then(function (full) {
         acc = full || acc;
+        setMode(false);
         bot.innerHTML = esc(acc).replace(/\n/g, "<br>");
         addActs(bot, [
           { t: "کپی پاسخ", a: function () { try { navigator.clipboard.writeText(acc); toast("کپی شد"); } catch (e) {} } },
@@ -607,8 +634,10 @@
         busy = false; sendBtn.disabled = false;
       })
       .catch(function (e) {
+        /* سرور در دسترس نبود: پاسخ محلی می‌دهیم تا کاربر بی‌پاسخ نماند. */
         var res = answer(text);
-        bot.innerHTML = "<b>اتصال به سرویس بیرونی برقرار نشد؛ پاسخ از موتور مستقل آمد:</b><br>" +
+        setMode(true, e.message);
+        bot.innerHTML = "<b>سرور دستیار در دسترس نبود؛ این پاسخ از موتور محلی سایت آماده شد:</b><br>" +
           '<span style="font-size:.78rem;color:var(--muted)">' + esc(e.message) + "</span><br><br>" +
           esc(res.text).replace(/\n/g, "<br>");
         addActs(bot, res.acts);
@@ -633,8 +662,9 @@
   function welcome() {
     bubble("bot",
       "<b>سلام! من دستیار آموزشی پایهٔ هشتم هستم.</b><br><br>" +
-      "برخلاف چت‌بات‌های معمولی، برای کار کردن <b>به هیچ کلید، حساب یا سرویس بیرونی نیاز ندارم</b>. " +
-      "همهٔ دانش من داخل همین برنامه ذخیره شده و روی دستگاه خودت اجرا می‌شود.<br><br>" +
+      "برای کار کردن <b>به هیچ کلید API، ثبت‌نام اجباری یا تنظیم خاصی نیاز نیست</b>. " +
+      "دانش درسی داخل خود برنامه است، پاسخ تحلیلی از سرور سایت می‌آید و اگر سرور در دسترس نباشد، " +
+      "همین‌جا روی دستگاه خودت پاسخ می‌گیری.<br><br>" +
       "آنچه در اختیار دارم:<br>" +
       fmtList([
         fa(KB.lessons.length) + " درس و فصل کامل",
@@ -712,23 +742,23 @@
       CHAT = []; msgsEl.innerHTML = ""; renderSources([]); welcome();
     });
 
-    var f = { baseUrl: $("[data-cfg-base]"), key: $("[data-cfg-key]"), model: $("[data-cfg-model]"), temp: $("[data-cfg-temp]") };
-    if (f.baseUrl) {
-      f.baseUrl.value = CFG.baseUrl; f.key.value = CFG.key; f.model.value = CFG.model; f.temp.value = CFG.temp;
-      $("[data-cfg-save]").addEventListener("click", function () {
-        CFG = { baseUrl: f.baseUrl.value.trim() || "https://api.openai.com/v1", key: f.key.value.trim(),
-                model: f.model.value.trim() || "gpt-4o-mini", temp: parseFloat(f.temp.value) || 0.4 };
-        LS.set("g8:ai", CFG); setMode(); toast(CFG.key ? "حالت پیشرفته فعال شد" : "حالت مستقل فعال است");
-      });
-      $("[data-cfg-clear]").addEventListener("click", function () {
-        CFG.key = ""; f.key.value = ""; LS.set("g8:ai", CFG); setMode(); toast("کلید حذف شد؛ دستیار مستقل کار می‌کند");
-      });
-      $("[data-cfg-test]").addEventListener("click", function () {
-        if (!CFG.key) { toast("این بخش اختیاری است؛ دستیار بدون کلید هم کار می‌کند"); return; }
-        toast("در حال آزمایش اتصال…");
+    /* بخش «اتصال پیشرفته» حذف شد: دیگر کلید API، آدرس سرویس یا انتخاب مدل
+       از مرورگر گرفته نمی‌شود. اگر جایی از قالب قدیمی این فیلدها مانده
+       باشد، فقط پنهان می‌شوند تا کاربر سردرگم نشود. */
+    ["[data-cfg-base]", "[data-cfg-key]", "[data-cfg-model]", "[data-cfg-temp]",
+      "[data-cfg-save]", "[data-cfg-clear]"].forEach(function (sel) {
+      var el = $(sel);
+      if (!el) return;
+      var box = el.closest(".card, .field, .form-row, form") || el;
+      box.hidden = true;
+    });
+    var cfgTest = $("[data-cfg-test]");
+    if (cfgTest) {
+      cfgTest.addEventListener("click", function () {
+        toast("در حال آزمایش اتصال به سرور سایت…");
         llm([{ role: "user", content: "فقط بنویس: اتصال برقرار است" }], null)
           .then(function (t) { toast("اتصال موفق: " + String(t).slice(0, 40)); })
-          .catch(function (e) { toast("اتصال ناموفق — " + e.message.slice(0, 70)); });
+          .catch(function (e) { toast("اتصال ناموفق — " + String(e.message || e).slice(0, 70)); });
       });
     }
 

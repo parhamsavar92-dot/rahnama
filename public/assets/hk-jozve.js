@@ -508,39 +508,55 @@
       '<button class="hk-tb" data-fc-shuffle>بُر زدن</button></div><div data-fc-body></div>';
     insertAtTop(box);
 
+    /* اشکال نسخهٔ پیشین: شنوندهٔ کلیک داخل draw() بسته می‌شد، ولی draw()
+       با «بُر زدن» دوباره صدا زده می‌شد و هر بار یک شنوندهٔ تازه روی همان
+       عنصر اضافه می‌کرد. نتیجه: با هر بُر زدن، شمارندهٔ «مسلط» دو-سه برابر
+       می‌شد و کارت با یک کلیک دو بار برمی‌گشت (انگار کلیک کار نمی‌کند).
+       حالا شنونده یک‌بار و بیرون از draw بسته می‌شود. */
+    var cur = { list: [], seen: {} };
+    function status() {
+      var total = cur.list.length;
+      var ok = Object.keys(cur.seen).length;
+      var okEl = $("[data-fc-ok]", box); if (okEl) okEl.textContent = fa(ok);
+      var lfEl = $("[data-fc-left]", box); if (lfEl) lfEl.textContent = fa(Math.max(0, total - ok));
+    }
     function draw(list) {
-      var body = $("[data-fc-body]", box);
-      var okCount = 0;
+      var body = $("[data-fc-body]", box); if (!body) return;
+      cur = { list: list, seen: {} };
       body.innerHTML = list.map(function (c, i) {
-        return '<div class="hk-fc" data-i="' + i + '"><div class="inner">' +
+        return '<div class="hk-fc" data-i="' + i + '" role="button" tabindex="0" aria-label="برگرداندن کارت"><div class="inner">' +
           '<div class="face front"><div><div style="font-size:.74rem;color:var(--muted);margin-bottom:6px">' + esc(c.lesson) + "</div>" + esc(c.f) + "</div></div>" +
           '<div class="face back">' + esc(c.b) + "</div></div></div>";
       }).join("") + '<div class="hk-status"><button class="hk-tb" data-fc-export>خروجی CSV</button></div>';
-
-      body.addEventListener("click", function (e) {
-        if (e.target.closest("[data-fc-export]")) {
-          var lines = ["\uFEFFسؤال,پاسخ,درس"];
-          list.forEach(function (c) { lines.push([c.f, c.b, c.lesson].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(",")); });
-          download("flashcards-" + SUBJECT + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
-          return;
-        }
-        var c = e.target.closest(".hk-fc"); if (!c) return;
-        c.classList.toggle("flip");
-        if (c.classList.contains("flip") && !c.dataset.counted) {
-          c.dataset.counted = "1";
-          var item = list[+c.getAttribute("data-i")];
-          var kn = LS.get(K.fc, {}) || {};
-          kn[item.f] = 1; LS.set(K.fc, kn);
-          okCount++;
-          var okEl = $("[data-fc-ok]", box); if (okEl) okEl.textContent = fa(okCount);
-          var lfEl = $("[data-fc-left]", box); if (lfEl) lfEl.textContent = fa(list.length - okCount);
-        }
-      });
+      status();
     }
-    draw(items);
+    function flip(el) {
+      if (!el) return;
+      el.classList.toggle("flip");
+      var i = +el.getAttribute("data-i");
+      if (el.classList.contains("flip") && !cur.seen[i]) {
+        cur.seen[i] = 1;
+        var item = cur.list[i];
+        if (item) { var kn = LS.get(K.fc, {}) || {}; kn[item.f] = 1; LS.set(K.fc, kn); }
+        status();
+      }
+    }
     box.addEventListener("click", function (e) {
-      if (e.target.closest("[data-fc-shuffle]")) draw(shuffle(cards).slice(0, count || 12));
+      if (e.target.closest("[data-fc-export]")) {
+        var lines = ["\uFEFFسؤال,پاسخ,درس"];
+        cur.list.forEach(function (c) { lines.push([c.f, c.b, c.lesson].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(",")); });
+        download("flashcards-" + SUBJECT + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+        return;
+      }
+      if (e.target.closest("[data-fc-shuffle]")) { draw(shuffle(cards).slice(0, count || 12)); return; }
+      var c = e.target.closest(".hk-fc"); if (c) flip(c);
     });
+    box.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      var c = e.target.closest && e.target.closest(".hk-fc"); if (!c) return;
+      e.preventDefault(); flip(c);
+    });
+    draw(items);
   }
 
   function insertAtTop(el) {

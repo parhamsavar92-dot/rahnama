@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<script src="assets/gate.js?v=7.7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تحلیل و پیشبینی نمره — رهنما | پایهٔ هشتم</title>
+<meta name="description" content="تحلیل شفاف مهارت‌های درسی و پیش‌بینی نمرهٔ ۲۰ از روی دادهٔ خودت در رهنما: دقت آزمون، پوشش درس، یادداشت‌ها، استمرار و حجم تمرین — با فرمول آشکار، نمودار راداری و سه اقدام با بیشترین اثر.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="تحلیل و پیش‌بینی نمره — رهنما">
+<meta property="og:description" content="پنج محور مهارتی، فرمول شفاف، پیش‌بینی نمرهٔ ۲۰ و سه اقدام با بیشترین اثر.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/bundle.css?v=22.2">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- r15:design -->
+<link rel="stylesheet" href="assets/r15.css?v=25">
+<script src="assets/r15.js?v=25" defer></script>
+<script src="assets/site-look.js" defer></script>
+  <link rel="stylesheet" href="assets/theme-dark.css?v=2">
+  <link rel="stylesheet" href="assets/os.css?v=7.7">
+  <link rel="stylesheet" href="assets/v7.css?v=7.7">
+<link rel="stylesheet" href="assets/v8.css?v=1">
+</head>
+<body data-base="" data-grade="8">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-text">رهنما<small>دورهٔ اول متوسطه · کلاس مجازی</small></span>
+    </a>
+    <nav class="header-nav" aria-label="فهرست اصلی">
+      <a href="index.html">خانه</a>
+      <a href="jozve.html">جزوه‌ها</a>
+      <a href="library.html">جزوهٔ رهنما</a>
+      <a href="exam-bank.html">بانک نمونه‌سؤال</a>
+      <a href="owner.html">پنل مالک</a>
+      <button class="icon-btn" data-dock-saved aria-label="ذخیره‌شده‌ها"></button>
+      <button class="icon-btn" data-theme-toggle aria-label="تغییر حالت"></button>
+      <button class="icon-btn" data-nav-toggle aria-label="فهرست"></button>
+    </nav>
+  </div>
+</header>
+
+<main class="ow-page">
+  <div class="wrap">
+
+    <section class="ow-hero">
+      <div class="ow-hero-top">
+        <span class="ow-badge">تحلیل و پیش‌بینی</span>
+        <span class="ow-badge">فقط از دادهٔ خودت، روی همین دستگاه</span>
+      </div>
+      <h1>تحلیل و پیش‌بینی نمره</h1>
+      <p>
+        این صفحه از روی کاری که واقعاً در رهنما کرده‌ای — <a href="jozve.html">خواندن درس</a>،
+        <a href="exam.html">زدن آزمون</a>، نوشتن یادداشت و تمرین در <a href="lab-plan.html">برنامهٔ تمرین</a> —
+        پنج محور مهارتی می‌سازد، با فرمول آشکار به نمرهٔ ۲۰ تبدیل می‌کند و
+        سه اقدام با بیشترین اثر را پیشنهاد می‌دهد. هیچ داده‌ای به بیرون فرستاده نمی‌شود.
+      </p>
+      <div class="ow-kpis" id="liKpis"></div>
+      <div class="ow-acts" style="margin-top:14px">
+        <button class="ow-btn" id="liReload" aria-label="بازخوانی داده از حافظهٔ مرورگر">بازخوانی داده</button>
+        <button class="ow-btn" id="liSavePng" aria-label="ذخیرهٔ نمودار راداری به‌عنوان تصویر PNG">ذخیره به‌عنوان تصویر</button>
+        <a class="ow-btn sm" href="report.html" aria-label="مشاهدهٔ کارنامه">کارنامه</a>
+        <a class="ow-btn sm" href="dashboard.html" aria-label="مشاهدهٔ داشبورد">داشبورد</a>
+      </div>
+      <div class="ow-msg" id="liMsg" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="ow-card" id="liEmpty" hidden style="margin-bottom:16px">
+      <h2>هنوز داده‌ای برای تحلیل نیست</h2>
+      <p>
+        تحلیلگر رهنما از سه نوع فعالیت تو ساخته می‌شود. تا وقتی هیچ‌کدام ثبت نشده باشد،
+        نمودار و نمره معنایی ندارند — پس عدد الکی نشان نمی‌دهیم. با یکی از این کارها شروع کن:
+      </p>
+      <div class="ow-list" id="liEmptyList"></div>
+    </section>
+
+    <div class="ow-grid" id="liBody">
+
+      <section class="ow-card">
+        <h2>نمودار مهارت‌ها (پنج محور)</h2>
+        <div class="ow-prev" id="liRadar" aria-live="polite"></div>
+        <p class="ow-note" id="liRadarNote"></p>
+      </section>
+
+      <section class="ow-card">
+        <h2>محورها، مقدار خام و فرمول دقیق</h2>
+        <div id="liTable"></div>
+      </section>
+
+      <section class="ow-card">
+        <h2>سنجش نمره (از ۲۰)</h2>
+        <div id="liScore"></div>
+      </section>
+
+      <section class="ow-card">
+        <h2>سه اقدام با بیشترین اثر</h2>
+        <div id="liActs"></div>
+      </section>
+
+      <section class="ow-card">
+        <h2>روند نمره در زمان</h2>
+        <div class="ow-prev" id="liTrend"></div>
+        <p class="ow-note" id="liTrendNote"></p>
+      </section>
+
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap sh-foot-wrap">
+    <div class="sh-foot-cols">
+      <div><h4>درس‌خوانی</h4><ul><li><a href="jozve.html">جزوه‌ها</a></li><li><a href="library.html">جزوهٔ رهنما</a></li><li><a href="exam-bank.html">بانک نمونه‌سؤال</a></li><li><a href="flashcards.html">فلش‌کارت</a></li></ul></div>
+      <div><h4>پنل‌ها</h4><ul><li><a href="panel.html">پنل من</a></li><li><a href="owner.html">پنل مالک</a></li><li><a href="panel-manager.html">پنل مدیر</a></li><li><a href="panel-teacher.html">پنل دبیر</a></li></ul></div>
+      <div><h4>پیگیری</h4><ul><li><a href="report.html">کارنامه</a></li><li><a href="dashboard.html">داشبورد</a></li><li><a href="settings.html">تنظیمات</a></li><li><a href="about.html">دربارهٔ ما</a></li></ul></div>
+      <div><h4>رهنما</h4><ul><li><a href="faq.html">پرسش‌های پرتکرار</a></li><li><a href="terms.html">قوانین</a></li><li><a href="privacy.html">حریم خصوصی</a></li><li><a href="report-abuse.html">گزارش تخلف</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>تحلیل و پیش‌بینی نمره</span><span>ساخته‌شده برای مطالعهٔ بهتر</span></div>
+  </div>
+</footer>
+
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/plus.js?v=4" defer></script>
+  <script src="assets/ux-plus.js?v=1" defer></script>
+  <script src="assets/bundle.min.js?v=27.0" defer></script>
+<script src="assets/panel-plus.js?v=42.2" defer></script>
+<script src="assets/lab-insight.js?v=1.0" defer></script>
+<script src="assets/ux-guard.js?v=24.0" defer></script>
+<script src="assets/install-app.js?v=24.0" defer></script>
+<link rel="stylesheet" href="assets/options-plus.css?v=1">
+<script src="assets/options-plus.js?v=1" defer></script>
+  <script src="assets/os.js?v=7.7" defer></script>
+</body>
+</html>
+
+

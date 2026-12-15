@@ -1,0 +1,330 @@
+/* ==========================================================================
+   رهنما — ظاهر حرفه‌ای اتاق کلاس مجازی  |  assets/class-room-pro.css
+   --------------------------------------------------------------------------
+   • نوار ارسال پیامِ شناور (Floating Composer) با شیشه‌ای‌شدن و سایهٔ نرم
+   • حباب پیام‌ها با انیمیشن ورود و خوانایی بهتر
+   • اسکرول نرم، احترام به prefers-reduced-motion، سازگار با موبایل
+   ========================================================================== */
+
+/* ─────────────────────────── ظرف گفت‌وگو ─────────────────────────── */
+.cls-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 14px;
+  align-items: start;
+}
+
+.cls-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .35);
+}
+
+/* ─────────────────────────── رشتهٔ پیام‌ها ─────────────────────────── */
+.hk-thread#clsChat {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 16px 22px;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(62vh, 560px);
+  background:
+    radial-gradient(1200px 220px at 100% 0%, color-mix(in srgb, var(--brand) 6%, transparent), transparent 70%),
+    var(--surface);
+}
+
+.hk-thread#clsChat::-webkit-scrollbar { width: 9px; }
+.hk-thread#clsChat::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.hk-thread#clsChat::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+  background-clip: padding-box;
+}
+
+/* ─────────────────────────── حباب پیام ─────────────────────────── */
+.cls-msg {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  animation: clsMsgIn .26s cubic-bezier(.22,.9,.28,1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes clsMsgIn {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.cls-av {
+  flex: 0 0 34px;
+  width: 34px; height: 34px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: .82rem;
+  box-shadow: 0 4px 10px -6px rgba(15,23,42,.5);
+  user-select: none;
+}
+
+.cls-mwrap { min-width: 0; max-width: min(78%, 620px); }
+
+.cls-mh {
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap;
+  font-size: .74rem;
+  margin-bottom: 3px;
+}
+
+.cls-mn { font-size: .78rem; font-weight: 800; }
+
+.cls-role {
+  font-style: normal;
+  font-size: .66rem;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+}
+
+.cls-role.r-owner { background: linear-gradient(135deg,#f59e0b,#ea580c); color:#fff; border-color: transparent; }
+.cls-role.r-admin { background: linear-gradient(135deg,#6d5efc,#4f46e5); color:#fff; border-color: transparent; }
+.cls-role.r-teacher { background: linear-gradient(135deg,#10b981,#059669); color:#fff; border-color: transparent; }
+.cls-role.r-deputy { background: linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; border-color: transparent; }
+
+.cls-msg .cls-mwrap > div:not(.cls-mh):not(.cls-macts) {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px 14px 14px 14px;
+  padding: 8px 12px;
+  font-size: .88rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: background .18s, border-color .18s;
+}
+
+/* حفظ خطوط جدید و فاصله‌های متن پیام */
+.cls-msg .cls-mwrap > div:not(.cls-mh):not(.cls-macts) { white-space: pre-wrap; }
+
+.cls-msg.from-me { flex-direction: row-reverse; }
+.cls-msg.from-me .cls-mwrap { max-width: min(78%, 620px); }
+.cls-msg.from-me .cls-mh { justify-content: flex-end; }
+.cls-msg.from-me .cls-mwrap > div:not(.cls-mh):not(.cls-macts) {
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 72%, #000));
+  border-color: transparent;
+  color: #fff;
+  border-radius: 14px 4px 14px 14px;
+  box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--brand) 80%, transparent);
+}
+.cls-msg.from-me .cls-macts { justify-content: flex-end; }
+
+.cls-macts .zt-act {
+  font-size: .68rem;
+  padding: 2px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s, color .15s, border-color .15s;
+}
+.cls-msg:hover .cls-macts .zt-act,
+.cls-macts .zt-act:focus-visible { opacity: 1; }
+.cls-macts .zt-act:hover { color: var(--brand); border-color: var(--brand); }
+.cls-macts .zt-act.danger:hover { color: #dc2626; border-color: #dc2626; }
+
+/* ─────────────────────────── نوار ارسال شناور ─────────────────────────── */
+.hk-chat-compose {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 -12px 28px -22px rgba(15,23,42,.55);
+  transition: box-shadow .2s, background .2s;
+}
+
+.hk-chat-compose:focus-within {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 -16px 34px -20px color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+/* کشوی کوچک بالای نوار برای اعلان «در حال ارسال» */
+.hk-chat-compose::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 45%, transparent), transparent);
+  opacity: 0;
+  transition: opacity .25s;
+}
+.hk-chat-compose.is-sending::before { opacity: 1; }
+
+.hk-chat-compose textarea,
+#clsMsg {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 132px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong, var(--border));
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.7;
+  resize: none;
+  overflow-y: auto;
+  transition: border-color .18s, background .18s, box-shadow .18s;
+  scrollbar-width: thin;
+}
+
+.hk-chat-compose textarea::placeholder { color: var(--muted); }
+
+.hk-chat-compose textarea:focus,
+#clsMsg:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+.hk-chat-compose textarea:disabled { opacity: .6; cursor: not-allowed; }
+
+/* دکمهٔ پیوست */
+.hk-chat-compose .hk-ic-btn {
+  flex: 0 0 auto;
+  width: 42px; height: 42px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong, var(--border));
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 17px;
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: transform .15s, border-color .18s, color .18s, background .18s;
+}
+.hk-chat-compose .hk-ic-btn:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+.hk-chat-compose .hk-ic-btn:active { transform: translateY(0) scale(.97); }
+
+/* دکمهٔ ارسال */
+.hk-chat-compose .hk-send {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: 0;
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 68%, #000));
+  color: #fff;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--brand) 90%, transparent);
+  transition: transform .15s, box-shadow .2s, filter .18s, opacity .18s;
+}
+.hk-chat-compose .hk-send:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--brand) 95%, transparent);
+  filter: saturate(112%);
+}
+.hk-chat-compose .hk-send:active { transform: translateY(0) scale(.98); }
+.hk-chat-compose .hk-send:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.hk-chat-compose .hk-send:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* نشانگر تایپ‌شدن سه‌نقطه‌ای روی دکمه هنگام ارسال */
+.hk-chat-compose.is-sending .hk-send { pointer-events: none; }
+.hk-chat-compose.is-sending .hk-send span { display: none; }
+.hk-chat-compose.is-sending .hk-send::after {
+  content: "•••";
+  letter-spacing: 2px;
+  animation: clsDots 1s steps(4, end) infinite;
+}
+@keyframes clsDots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
+
+/* شمارندهٔ نویسه و راهنمای کلید */
+.cls-compose-meta {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: -20px;
+  font-size: .68rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+.hk-chat-compose:focus-within .cls-compose-meta { opacity: 1; }
+
+/* ─────────────────────────── واکنش‌گرایی ─────────────────────────── */
+@media (max-width: 900px) {
+  .cls-room { grid-template-columns: minmax(0, 1fr); }
+  .cls-side { order: 3; }
+  .hk-thread#clsChat { max-height: min(56vh, 480px); padding: 12px 12px 18px; }
+  .cls-mwrap, .cls-msg.from-me .cls-mwrap { max-width: 86%; }
+}
+
+@media (max-width: 520px) {
+  .hk-chat-compose { gap: 6px; padding: 8px 9px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .hk-chat-compose .hk-send { padding: 0 14px; font-size: .82rem; }
+  .hk-chat-compose .hk-ic-btn { width: 38px; height: 38px; font-size: 15px; }
+  .hk-chat-compose textarea, #clsMsg { min-height: 38px; padding: 9px 12px; font-size: .86rem; }
+}
+
+/* ─────────────────────────── دسترس‌پذیری ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cls-msg { animation: none; }
+  .hk-thread#clsChat { scroll-behavior: auto; }
+  .hk-chat-compose .hk-send,
+  .hk-chat-compose .hk-ic-btn,
+  .hk-chat-compose textarea { transition: none; }
+  .hk-chat-compose.is-sending .hk-send::after { animation: none; }
+}
+
+/* حالت تمرکز با صفحه‌کلید */
+.cls-msg:focus-within .cls-macts .zt-act { opacity: 1; }
