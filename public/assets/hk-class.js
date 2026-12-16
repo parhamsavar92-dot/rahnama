@@ -238,22 +238,25 @@
   }
 
   function startClass(classId) {
+    try { if (W.HKFocus) W.HKFocus.enter(); } catch (e) { }
     api("POST", "/api/class/session", { classId: classId }).then(function (r) {
       return enterRoom(r.session.id);
-    }).catch(function (e) { toast(e.message); });
+    }).catch(function (e) { try { if (W.HKFocus) W.HKFocus.exit(); } catch (e2) { } toast(e.message); });
   }
 
   function joinByCode(code) {
     if (!code || code.trim().length < 4) { toast("کد کلاس را کامل وارد کن."); return; }
+    try { if (W.HKFocus) W.HKFocus.enter(); } catch (e) { }
     api("POST", "/api/class/join", { code: code.trim().toUpperCase() }).then(function (r) {
       if (r.session && r.session.status === "live") {
         enterRoom(r.session.id);
       } else {
+        try { if (W.HKFocus) W.HKFocus.exit(); } catch (e2) { }
         toast("به کلاس «" + r.class.name + "» پیوستی. الان جلسهٔ زنده‌ای نیست.");
         loadList().catch(function () { });
         paint();
       }
-    }).catch(function (e) { toast(e.message); });
+    }).catch(function (e) { try { if (W.HKFocus) W.HKFocus.exit(); } catch (e2) { } toast(e.message); });
   }
 
   function createClass() {
@@ -275,21 +278,32 @@
       : "/api/class/attendance?class=" + encodeURIComponent(classId || "");
     if (!sid && !classId) { toast("برای این کلاس هنوز جلسه‌ای برگزار نشده است."); return; }
     api("GET", url).then(function (r) {
-      var rows = r.rows || [];
+      var all = r.rows || [];
+      /* مثل زبانهٔ داخل اتاق: اول حاضرینِ همین جلسه؛ غایب‌های عضو کلاس
+         جمع‌شده زیر «غایب‌های این جلسه» می‌آیند تا شلوغ نکنند. */
+      var presentRows = all.filter(function (x) { return x.present; });
+      var absentRows = all.filter(function (x) { return !x.present; });
+      function rowHtml(x) {
+        return "<tr><td>" + esc(x.name + (x.suffix ? " " + x.suffix : "")) + "</td><td>" + esc(x.grade || "—") + "</td><td>" +
+          (x.present ? '<span class="clsx-yes">✓</span>' : '<span class="clsx-no">—</span>') + "</td><td>" + (x.online ? '<span class="clsx-on"></span>' : "—") + "</td><td>" + fa(x.minutes) + "</td><td>" +
+          (x.avg == null ? "—" : fa(x.avg) + "٪") + "</td></tr>";
+      }
+      var head = '<thead><tr><th>نام</th><th>پایه</th><th>حاضر</th><th>آنلاین</th><th>دقیقه</th><th>میانگین</th></tr></thead>';
       var html = '<div class="clsx-att-sum">' +
         "<b>" + esc(r.className) + "</b>" +
-        '<span class="clsx-pill ok">' + fa(r.present) + " حاضر</span>" +
+        '<span class="clsx-pill ok">' + fa(presentRows.length) + " حاضر</span>" +
         '<span class="clsx-pill info">' + fa(r.online) + " آنلاین</span>" +
-        '<span class="clsx-pill">' + fa(r.total) + " کل</span></div>" +
-        '<div style="max-height:52vh;overflow:auto"><table class="cls-att"><thead><tr><th>نام</th><th>پایه</th><th>حاضر</th><th>آنلاین</th><th>دقیقه</th><th>میانگین</th></tr></thead><tbody>' +
-        rows.map(function (x) {
-          return "<tr><td>" + esc(x.name + (x.suffix ? " " + x.suffix : "")) + "</td><td>" + esc(x.grade || "—") + "</td><td>" +
-            (x.present ? '<span class="clsx-yes">✓</span>' : "—") + "</td><td>" + (x.online ? '<span class="clsx-on"></span>' : "—") + "</td><td>" + fa(x.minutes) + "</td><td>" +
-            (x.avg == null ? "—" : fa(x.avg) + "٪") + "</td></tr>";
-        }).join("") + "</tbody></table></div>" +
+        '<span class="clsx-pill">' + fa(all.length) + " عضو کلاس</span></div>" +
+        '<div style="max-height:52vh;overflow:auto"><table class="cls-att">' + head + "<tbody>" +
+        (presentRows.length ? presentRows.map(rowHtml).join("")
+          : '<tr><td colspan="6" class="clsx-empty">هنوز کسی در این جلسه حاضر نشده.</td></tr>') +
+        "</tbody></table></div>" +
+        (absentRows.length ? '<details class="clsx-att-more"><summary>غایب‌های این جلسه (' + fa(absentRows.length) + ")</summary>" +
+          '<div style="max-height:30vh;overflow:auto"><table class="cls-att">' + head + "<tbody>" +
+          absentRows.map(rowHtml).join("") + "</tbody></table></div></details>" : "") +
         '<div class="flex mt-2" style="gap:8px;flex-wrap:wrap"><a class="btn btn-primary" href="' + url + '&format=csv" target="_blank" rel="noopener">دانلود CSV</a>' +
         '<button class="btn btn-ghost" data-act="closeModal">بستن</button></div>';
-      modal("حضور و غیاب", html);
+      modal("حضور و غیاب — حاضرین این جلسه", html);
     }).catch(function (e) { toast(e.message); });
   }
 
@@ -336,6 +350,8 @@
   }
 
   function enterRoom(sessionId) {
+    /* حالت تمرکز خودکار: هم‌گام و پیش از هر درخواست شبکه، تا در همان لحظهٔ کلیک/ورود روشن شود */
+    try { if (W.HKFocus) W.HKFocus.enter(); } catch (e) { }
     api("GET", "/api/class/room?session=" + encodeURIComponent(sessionId)).then(function (r) {
       C.cls = r.class || {};
       C.session = r.session || { id: sessionId };
@@ -347,6 +363,7 @@
       C.aiLast = "";
       C.sig = {};
       C.att = null;
+      C.attAll = false;
       C.chatMode = "all";
       C.dmTo = "";
       C.boardDirty = false;
@@ -358,6 +375,7 @@
       hb();
       liveConnect();
     }).catch(function (e) {
+      try { if (W.HKFocus) W.HKFocus.exit(); } catch (e2) { }
       toast(e.message || "ورود به کلاس ممکن نشد.");
       loadList().catch(function () { });
       paint();
@@ -365,6 +383,8 @@
   }
 
   function leaveRoom(silent) {
+    /* خروج از کلاس = خاموشی فوری حالت تمرکز */
+    try { if (W.HKFocus) W.HKFocus.exit(); } catch (e) { }
     C.alive = false;
     liveClose();
     try { rtcCleanup(); } catch (e) { }
@@ -438,6 +458,7 @@
   function onEnded() {
     if (!C.alive) return;
     C.alive = false;
+    try { if (W.HKFocus) W.HKFocus.exit(); } catch (e) { }
     if (C.loopTimer) { clearTimeout(C.loopTimer); C.loopTimer = 0; }
     if (C.hbTimer) { clearInterval(C.hbTimer); C.hbTimer = 0; }
     var sid = C.session ? C.session.id : "";
@@ -540,7 +561,7 @@
       /* داک گفت‌وگو و حاضرین */
       '<aside class="clsx-dock" id="clsxDock">' +
       '<div class="clsx-dockpeople">' +
-      '<div class="clsx-side-h"><b>حاضرین</b><span class="clsx-pill" id="clsxCnt">۰</span><span class="clsx-sp"></span><button type="button" class="clsx-x sm clsx-only-narrow" data-act="toggleDock" title="بستن">✕</button></div>' +
+      '<div class="clsx-side-h"><b title="کسانی که همین حالا در کلاس هستند">حاضرین</b><span class="clsx-pill" id="clsxCnt">۰</span><span class="clsx-sp"></span><button type="button" class="clsx-x sm clsx-only-narrow" data-act="toggleDock" title="بستن">✕</button></div>' +
       '<div class="clsx-people" id="clsxPeople"></div>' +
       "</div>" +
       '<div class="clsx-chat">' +
@@ -638,7 +659,7 @@
   function renderPeople() {
     var r = C.room || {}, box = $("#clsxPeople"); if (!box) return;
     var part = r.part || [];
-    var cnt = $("#clsxCnt"); if (cnt) cnt.textContent = fa(part.filter(function (p) { return p.online; }).length) + " آنلاین";
+    var cnt = $("#clsxCnt"); if (cnt) cnt.textContent = fa(part.length) + " نفر";
     var key = JSON.stringify(part.map(function (p) { return [p.id, p.name, p.online, p.hand, p.muted, p.teacher]; })) + "|" + (C.can.boss ? "1" : "0") + "|" + (C.me ? C.me.id : "") + "|" + ((r.timer && r.timer.running) ? "1" : "0") + "|" + (r.locked ? "1" : "0") + "|" + ((r.hands || []).length) + "|" + Object.keys(r.reactions || {}).map(function (k) { return k + r.reactions[k]; }).join("");
     if (!sig("people", key)) return;
     var meId = C.me ? C.me.id : "";
@@ -1499,7 +1520,7 @@
       if (p.kind === "essay") {
         if (boss) {
           var votes = p.votes || {}, part = r.part || [];
-          var nameOf = {}; part.forEach(function (x) { nameOf[x.id] = x.name; });
+          var nameOf = Object.assign({}, r.names || {}); part.forEach(function (x) { nameOf[x.id] = x.name; });
           var keys = Object.keys(votes);
           h += '<div class="clsx-essays">' + (keys.length ? keys.map(function (k) {
             return '<div class="clsx-essay"><b>' + esc(nameOf[k] || "دانش‌آموز") + "</b><p>" + esc(votes[k]) + "</p></div>";
@@ -1512,7 +1533,7 @@
       } else {
         h += pollBars(p);
         if (boss) {
-          var votes2 = p.votes || {}, part2 = r.part || [], nm = {};
+          var votes2 = p.votes || {}, part2 = r.part || [], nm = Object.assign({}, r.names || {});
           part2.forEach(function (x) { nm[x.id] = x.name; });
           var vk = Object.keys(votes2);
           if (vk.length) h += '<div class="clsx-voters">' + vk.map(function (k) {
@@ -1623,7 +1644,7 @@
     }).join(",");
     var key = JSON.stringify(groups) + "|" + myG + "|" + gkey + "|" + (boss ? 1 : 0);
     if (!sig("groups", key)) return;
-    var nm = {}; (r.part || []).forEach(function (p) { nm[p.id] = p.name; });
+    var nm = Object.assign({}, r.names || {}); (r.part || []).forEach(function (p) { nm[p.id] = p.name; });
     var h = "";
     if (boss) {
       h += '<div class="clsx-gctl"><div class="clsx-pane-h" style="margin:0"><h4>گروه‌بندی تصادفی کلاس</h4>' +
@@ -1681,11 +1702,18 @@
   }
   function renderAtt() {
     var box = $("#clsxAtt"); if (!box || !C.att || !C.session) return;
-    var j = C.att, rows = j.rows || [];
+    var j = C.att, all = j.rows || [];
+    /* خواستهٔ کاربر: در «حضور و غیاب» فقط کسانی دیده شوند که واقعاً در این
+       جلسه حاضر شده‌اند؛ غایب‌های عضو کلاس پشت دکمهٔ «همهٔ اعضا» می‌مانند
+       (و در CSV کامل هم هستند). */
+    var present = all.filter(function (x) { return x.present; });
+    var rows = C.attAll ? all : present;
     box.innerHTML = '<div class="clsx-att-sum"><b>' + esc(j.className || "") + "</b>" +
-      '<span class="clsx-pill ok">' + fa(j.present || 0) + " حاضر</span>" +
+      '<span class="clsx-pill ok">' + fa(present.length) + " حاضر</span>" +
       '<span class="clsx-pill info">' + fa(j.online || 0) + " آنلاین</span>" +
-      '<span class="clsx-pill">' + fa(j.total || 0) + " کل</span><span class=\"clsx-sp\"></span>" +
+      '<span class="clsx-sp"></span>' +
+      '<button type="button" class="clsx-pill clsx-att-toggle' + (C.attAll ? " is-on" : "") + '" data-act="attAll">' +
+      (C.attAll ? "فقط حاضرین" : "همهٔ اعضا (" + fa(all.length) + ")") + "</button>" +
       '<a class="btn btn-ghost btn-sm" href="/api/class/attendance?session=' + encodeURIComponent(C.session.id) + '&format=csv" target="_blank" rel="noopener">دانلود CSV</a></div>' +
       '<div class="clsx-att-wrap"><table class="clsx-att"><thead><tr><th>نام</th><th>پایه</th><th>نقش</th><th>حاضر</th><th>آنلاین</th><th>دقیقه</th><th>میانگین</th><th>آزمون‌ها</th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (x) {
@@ -1906,6 +1934,7 @@
     if (!C.room || !C.session) return;
 
     if (act === "tab") { setTab(el.getAttribute("data-tab")); return; }
+    if (act === "attAll") { C.attAll = !C.attAll; C.sig.att = ""; renderAtt(); return; }
     if (act === "chatMode") { changeChatMode(el.getAttribute("data-mode")); return; }
     if (act === "hand") {
       api("POST", "/api/class/hand", { sessionId: C.session.id, up: el.getAttribute("data-up") === "1" })
@@ -2056,7 +2085,12 @@
     }).catch(function () { paintAuthWall(); });
   }
 
-  W.addEventListener("beforeunload", function () { try { rtcCleanup(); } catch (e) { } liveClose(); });
+  /* برگشت به تب: همان لحظه دوباره «حاضر» شو تا از فهرست حاضرین نیفتیم */
+  D.addEventListener("visibilitychange", function () {
+    if (D.hidden || !C.alive || !C.session) return;
+    api("POST", "/api/class/ping", { sessionId: C.session.id }).then(function () { streamPull(false); }, function () { });
+  });
+  W.addEventListener("beforeunload", function () { try { if (W.HKFocus) W.HKFocus.exit(); } catch (e) { } try { rtcCleanup(); } catch (e) { } liveClose(); });
   W.HK = W.HK || {};
   W.HK.Class = {
     state: C, api: api, load: loadList, join: enterRoom, start: startClass,

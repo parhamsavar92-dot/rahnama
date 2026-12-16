@@ -534,6 +534,11 @@ export function createEngine(LS, CFG) {
     if (!a.first) a.first = t;
     return true;
   }
+  /* پنجرهٔ «حاضر در اتاق»: هر کس ضربان یا درخواست اتاقش از این مدت بیشتر
+     گذشته باشد از فهرست حاضرین بیرون می‌رود (ضربان هر ۴۵ ثانیه و جریان
+     زنده هر ۱۲ تا ۳۰ ثانیه می‌رسد). خواستهٔ کاربر: در «حاضرین» فقط کسانی
+     باشند که همین حالا در کلاس‌اند — نه همهٔ اعضا یا همهٔ کاربران سایت. */
+  var ROOM_PRESENT_MS = 100000;
   function classPart(c, r, u, canTeach) {
     var d = db(), us = d.users || [], t0 = now();
     var seen = r.seen || {};
@@ -556,7 +561,8 @@ export function createEngine(LS, CFG) {
       }
       if (!usr) continue;
       var last = (rec && typeof rec === "object") ? (+rec.t || 0) : (+rec || 0);
-      var online = (t0 - last) < 150000;
+      var online = (t0 - last) < ROOM_PRESENT_MS;
+      /* فقط حاضرینِ همین لحظه؛ خودِ بیننده تا پایان این درخواست می‌ماند. */
       if (!online && String(id) !== String(u && u.id)) continue;
       var isT = String(id) === String(c.ownerId) || String(id) === String(c.teacher) || (c.coTeachers || []).indexOf(String(id)) > -1 || ["owner", "admin", "deputy", "teacher"].indexOf(usr.role) > -1;
       out.push({
@@ -577,7 +583,7 @@ export function createEngine(LS, CFG) {
       /* دانش‌آموز فقط نام و نقش می‌بیند، نه وضعیت بی‌صدا/آنلاین دیگران را
          با جزئیات کامل — همان چیزی که در کلاس واقعی هم لازم است. */
       out = out.map(function (p) {
-        return { id: p.id, name: p.name, role: p.role, roleFa: p.roleFa, teacher: p.teacher, hand: p.hand };
+        return { id: p.id, name: p.name, role: p.role, roleFa: p.roleFa, teacher: p.teacher, hand: p.hand, online: p.online };
       });
     }
     return out;
@@ -687,8 +693,12 @@ export function createEngine(LS, CFG) {
       var g2 = {}; if (myGroup) g2[myGroup.id] = (gmsgs[myGroup.id] || []).slice(-100); gmsgs = g2;
     }
     var wbShapes = (r.wb && r.wb.shapes) || [];
+    /* نام همهٔ کسانی که در این جلسه دیده شده‌اند (حتی اگر بیرون رفته باشند)
+       تا نام رأی‌دهنده‌ها و اعضای گروه‌ها در پنل دبیر گم نشود. */
+    var names = {};
+    if (boss) Object.keys(r.seen || {}).forEach(function (k) { var v = r.seen[k]; if (v && v.n) names[k] = v.n; });
     return {
-      rev: r.rev || 0, board: r.board || "", boardAt: r.boardAt || 0, boardBy: r.boardBy || "",
+      rev: r.rev || 0, names: names, board: r.board || "", boardAt: r.boardAt || 0, boardBy: r.boardBy || "",
       msgs: msgs, hands: r.hands || [], locked: !!r.locked, canTeach: !!boss,
       muted: boss ? (r.muted || {}) : {},
       poll: pollView(r.poll, u, boss), polls: (r.polls || []).slice(0, 15),
@@ -716,7 +726,7 @@ export function createEngine(LS, CFG) {
       if (!usr && rec && rec.n) usr = { id: id, name: rec.n, role: rec.r, grade: rec.g || "" };
       if (!usr) return;
       var a = att[id];
-      var online = !!(rec && t - (+rec.t || 0) < 150000);
+      var online = !!(rec && t - (+rec.t || 0) < ROOM_PRESENT_MS);
       var ms = a ? (+a.ms || 0) : 0;
       if (a && online) ms += Math.max(0, t - (+a.last || t));
       var m = mk[id] || {};
@@ -753,7 +763,7 @@ export function createEngine(LS, CFG) {
       var liveList = (d.sessions || []).filter(function (s) { return s.status === "live"; }).map(function (s) {
         var c2 = (d.classes || []).filter(function (x) { return x.id === s.classId; })[0] || {};
         var rr = (d.rooms || {})[s.id]; var cnt = 0, tt = now();
-        if (rr && rr.seen) Object.keys(rr.seen).forEach(function (k) { if (tt - (+rr.seen[k].t || 0) < 150000) cnt++; });
+        if (rr && rr.seen) Object.keys(rr.seen).forEach(function (k) { if (tt - (+rr.seen[k].t || 0) < ROOM_PRESENT_MS) cnt++; });
         return Object.assign({}, s, { participantCount: cnt, className: c2.name || "", subject: c2.subject || "", grade: c2.grade || "" });
       });
       return J({
@@ -1094,7 +1104,7 @@ export function createEngine(LS, CFG) {
         if (!accG.boss) return bad("ساخت گروه فقط با دبیر است.", 403);
         var nG = Math.max(2, Math.min(8, +body.n || 2));
         var tG = now();
-        var pool = classPart(accG.c, rG, u, true).filter(function (p) { return !p.teacher && p.id !== u.id && (rG.seen[String(p.id)] && tG - (+rG.seen[String(p.id)].t || 0) < 150000); });
+        var pool = classPart(accG.c, rG, u, true).filter(function (p) { return !p.teacher && p.id !== u.id && (rG.seen[String(p.id)] && tG - (+rG.seen[String(p.id)].t || 0) < ROOM_PRESENT_MS); });
         if (pool.length < 2) return bad("برای گروه‌بندی حداقل دو دانش‌آموز آنلاین لازم است.", 400);
         for (var si = pool.length - 1; si > 0; si--) { var sj = Math.floor(Math.random() * (si + 1)); var tmp = pool[si]; pool[si] = pool[sj]; pool[sj] = tmp; }
         var groups = [];
@@ -1279,7 +1289,7 @@ export function createEngine(LS, CFG) {
     } else if (sub === "pick") {
       if (!accL.boss) return bad("انتخاب دانش‌آموز فقط با دبیر کلاس است.", 403);
       var tPick = now();
-      var cands = classPart(accL.c, ra, u, true).filter(function (p) { return !p.teacher && p.id !== u.id && ra.seen[String(p.id)] && tPick - (+ra.seen[String(p.id)].t || 0) < 150000; });
+      var cands = classPart(accL.c, ra, u, true).filter(function (p) { return !p.teacher && p.id !== u.id && ra.seen[String(p.id)] && tPick - (+ra.seen[String(p.id)].t || 0) < ROOM_PRESENT_MS; });
       if (!cands.length) return bad("دانش‌آموز آنلاینی برای انتخاب نیست.", 400);
       var chosen = cands[Math.floor(Math.random() * cands.length)];
       ra.picked = { name: chosen.name, uid: chosen.id, at: tPick };
