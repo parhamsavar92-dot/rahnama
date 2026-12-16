@@ -207,15 +207,45 @@
 
     /* ظاهر سایت از همان کنترل‌های پنل مشاوره استفاده می‌کند تا منطق تکراری نشود */
     function click(what) {
-      var b = $('[data-hk-set="' + what + '"]');
-      if (b) b.click();
+      /* تنظیم‌های قدیمی را مستقیم و بدون وابستگی به دکمه‌های مخفی پنل اعمال می‌کنیم
+         تا «کاغذی»، اندازهٔ نوشته و فاصلهٔ خطوط در همان لحظه اثر کنند و بمانند. */
+      var body = D.body, root = D.documentElement, fKey = "g8:ui:font", lhKey = "g8:ui:lh";
+      if (what === "sepia") {
+        var on = !body.classList.contains("hk-sepia");
+        root.setAttribute("data-theme", "light");
+        body.classList.toggle("hk-sepia", on);
+        LS.setItem("g8:ui:sepia", on ? "true" : "false");
+        return;
+      }
+      if (what === "dark" || what === "light") {
+        body.classList.remove("hk-sepia");
+        LS.setItem("g8:ui:sepia", "false");
+        root.setAttribute("data-theme", what === "dark" ? "dark" : "light");
+        try { if (W.rhnTheme && W.rhnTheme.mode) W.rhnTheme.mode(what); } catch (e) { }
+        return;
+      }
+      if (what === "fontUp" || what === "fontDn") {
+        var cur = +(LS.getItem(fKey) || 2), nx = what === "fontUp" ? Math.min(4, cur + 1) : Math.max(1, cur - 1);
+        for (var i = 1; i <= 4; i++) body.classList.remove("hk-font-" + i);
+        body.classList.add("hk-font-" + nx);
+        LS.setItem(fKey, nx);
+        return;
+      }
+      if (what === "lhUp" || what === "lhDn") {
+        var cur2 = +(LS.getItem(lhKey) || 2), nx2 = what === "lhUp" ? Math.min(3, cur2 + 1) : Math.max(1, cur2 - 1);
+        for (var j = 1; j <= 3; j++) body.classList.remove("hk-lh-" + j);
+        body.classList.add("hk-lh-" + nx2);
+        LS.setItem(lhKey, nx2);
+        return;
+      }
+      if (what === "focus") { body.classList.toggle("hk-focus"); LS.setItem("g8:uiFocus", body.classList.contains("hk-focus") ? "true" : "false"); }
     }
     function uiState() {
       return {
         theme: D.documentElement.getAttribute("data-theme") || "light",
         sepia: D.body.classList.contains("hk-sepia"),
         focus: D.body.classList.contains("hk-focus"),
-        font: +(LS.getItem("g8:ui:font") || 3),
+        font: +(LS.getItem("g8:ui:font") || 2),
         lh: +(LS.getItem("g8:ui:lh") || 2),
         width: LS.getItem("g8:r6:width") || "normal",
         motion: LS.getItem("g8:r6:motion") || "on",
@@ -330,12 +360,7 @@
       $$("[data-set]", box).forEach(function (b) {
         b.addEventListener("click", function () {
           var w = b.getAttribute("data-set");
-          if (w === "sepia") {
-            var on = !D.body.classList.contains("hk-sepia");
-            click("sepia");
-            if (on !== D.body.classList.contains("hk-sepia")) click("sepia");
-          } else if (w === "light" || w === "dark") click(w);
-          else click(w);
+          click(w);
           render();
         });
       });

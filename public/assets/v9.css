@@ -116,6 +116,60 @@ html[data-theme="dark"] .card, body.dark .card, .theme-dark .card {
   box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 20px 50px -36px rgba(0, 0, 0, .9);
 }
 
+/* ============================================================================
+   سازگاری تنظیمات ظاهری (کاغذی، اندازهٔ نوشته، فاصلهٔ خطوط) با لایهٔ R15 — ۹.۴.۴
+   این قواعد آخرین لایه‌اند تا روی رنگ‌های ثابت لایه‌های قبلی هم اثر بگذارند.
+   ========================================================================== */
+
+/* ۱) حالت کاغذی (سپیا) */
+html:has(body.hk-sepia) { background: #f6efe2 !important; }
+html body.hk-sepia {
+  --bg: #f6efe2 !important;
+  --surface: #fffaf0 !important;
+  --surface-2: #f3ead9 !important;
+  --surface-3: #e9dcc4 !important;
+  --text: #3b2f21 !important;
+  --text-soft: #6a5a45 !important;
+  --muted: #8a7962 !important;
+  --border: #e0d2b8 !important;
+  --border-strong: #cbb894 !important;
+  background: #f6efe2 !important;
+}
+html body.hk-sepia::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9985;
+  pointer-events: none;
+  background: #eed7a2;
+  mix-blend-mode: multiply;
+  opacity: .55;
+}
+html body.hk-sepia .site-header,
+html body.hk-sepia .site-footer,
+html body.hk-sepia .header-nav { background-color: #fffaf0 !important; }
+
+/* ۲) فاصلهٔ خطوط — هم ستینگ قدیمی (hk-lh) هم ستینگ تازه (--opl-lh) */
+html body.hk-lh-1 { --opl-lh: 1.7; }
+html body.hk-lh-2 { --opl-lh: 2.1; }
+html body.hk-lh-3 { --opl-lh: 2.5; }
+html body p,
+html body li,
+html body blockquote,
+html body dd,
+html body dt,
+html body td,
+html body th,
+html body .card p,
+html body .sh-note,
+html body .sh-pane-head p { line-height: var(--opl-lh, inherit) !important; }
+
+/* ۳) اندازهٔ نوشته — سطح‌های ۱ تا ۴ روی ریشهٔ صفحه تا واحد rem هم بزرگ شود */
+html:has(body.hk-font-1) { font-size: 15px; }
+html:has(body.hk-font-2) { font-size: 16px; }
+html:has(body.hk-font-3) { font-size: 17.5px; }
+html:has(body.hk-font-4) { font-size: 19px; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .card, .btn, .brand-mark, .chip { transition: none !important; animation: none !important; }
