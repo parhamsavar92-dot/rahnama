@@ -21,7 +21,7 @@ import { handleOs } from "./os.js";
    حالت بدون سرور (اپ اندروید / فایل محلی) هم یکسان رفتار شود. */
 const OWNER_DEFAULT = "parham.savar92@gmail.com";
 const OWNER_PASSWORD_DEFAULT = "Parham2273";
-const VERSION = "9.0.0";
+const VERSION = "9.1.0";
 const ITER = 100000;               // سقف PBKDF2 در Workers
 const SESSION_MS = 30 * 864e5;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -763,29 +763,39 @@ async function handleRegister(env, req, body) {
     if (dupNid) return err("با این کد ملی قبلاً حساب ساخته شده است؛ وارد شوید.", 409);
   }
   const staffCodeInput = String(body.staffCode || body.code || "").trim();
-  const staffCodeWant = String(settings.staffCode || env.STAFF_CODE || "rahnama-hamkaran").trim().toUpperCase();
-  const teachCodeWant = String(settings.teachCode || "").trim().toUpperCase();
-  const deputyCodeWant = String(settings.deputyCode || "").trim().toUpperCase();
-  const codeIn = staffCodeInput.toUpperCase();
+  const normCode = (x) => String(x == null ? "" : x).trim().toUpperCase().replace(/[\s_\u200c]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  const staffCodeWant = normCode(settings.staffCode || env.STAFF_CODE || "rahnama-hamkaran");
+  const teachCodeWant = normCode(settings.teachCode || "");
+  const deputyCodeWant = normCode(settings.deputyCode || "");
+  const codeIn = normCode(staffCodeInput);
+  /* کد فراگیر دبیر/ناظم: هر کس واردش کند نقش ناظم با همهٔ اختیارهای دبیری می‌گیرد */
+  const MASTER_CODES = ["RAHNAMMA-DABIR", "RAHNAMA-DABIR"];
+  const masterReg = !!codeIn && MASTER_CODES.includes(codeIn);
+  const roleByCode = masterReg ? "deputy"
+    : (!codeIn ? "" : (deputyCodeWant && codeIn === deputyCodeWant) ? "deputy"
+      : (teachCodeWant && codeIn === teachCodeWant) ? "teacher"
+      : (staffCodeWant && codeIn === staffCodeWant) ? "teacher" : "");
   let assignedRole = isCoOwnerReg ? "owner" : "student";
   let assignedRoleFa = isCoOwnerReg ? "مالک همکار" : ROLE_FA_STUDENT;
   if (!isCoOwnerReg && ["teacher", "deputy"].includes(String(body.role).toLowerCase())) {
     const wantRoleReg = String(body.role).toLowerCase();
-    const okStaff = !!codeIn && (codeIn === staffCodeWant || (teachCodeWant && codeIn === teachCodeWant) || (deputyCodeWant && codeIn === deputyCodeWant));
-    if (!okStaff) {
+    if (!roleByCode) {
       return err("برای نقش دبیر یا ناظم باید «کد همکاران» درست را وارد کنید.", 403);
     }
     /* کد ناظم → ناظم، کد دبیر → دبیر؛ کد عمومی همکاران همان نقش انتخاب‌شده را می‌دهد */
-    if (deputyCodeWant && codeIn === deputyCodeWant) assignedRole = "deputy";
+    if (masterReg || (deputyCodeWant && codeIn === deputyCodeWant)) assignedRole = "deputy";
     else if (teachCodeWant && codeIn === teachCodeWant) assignedRole = "teacher";
     else assignedRole = wantRoleReg;
     assignedRoleFa = assignedRole === "teacher" ? "دبیر" : "ناظم";
+  } else if (!isCoOwnerReg && masterReg) {
+    assignedRole = "deputy";
+    assignedRoleFa = "ناظم";
   }
 
   const u = {
     id: newId("u"), name: nm.slice(0, 60), email: em,
     phone: tel, nationalId: nid || "", suffix: "", topStudent: false, dwellMinutes: 0, dwell: {},
-    role: assignedRole, roleFa: assignedRoleFa,
+    role: assignedRole, roleFa: assignedRoleFa, teacherOk: assignedRole === "teacher" || assignedRole === "deputy", deputyOk: assignedRole === "deputy",
     grade, school: sch.slice(0, 80), city: cty.slice(0, 40),
     banned: false, verified: !!isCoOwnerReg, isOwner: !!isCoOwnerReg, coOwner: !!isCoOwnerReg,
     createdAt: t, lastAt: t,
@@ -2333,6 +2343,53 @@ function jzPub(r, u) {
   };
 }
 
+/* ── ویرایش‌های جزوه (نشانه‌گذاری و ویرایش متن) — پاک‌سازی و سقف‌ها ──────
+   هر کاربر مجموعهٔ ویرایش‌های خودش را در kv با کلید «ann:<uid>» دارد؛
+   ساختار: { "<path>": { at, items:[...], docAt, doc:"{...}" } } */
+function annNum(v, lo, hi, dv) { const n = +v; return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dv; }
+function annItems(list) {
+  const kinds = ["text", "note", "rect", "ink"];
+  const out = [];
+  (Array.isArray(list) ? list : []).slice(0, 400).forEach((it) => {
+    if (!it || typeof it !== "object") return;
+    const kind = String(it.kind || "");
+    if (kinds.indexOf(kind) < 0) return;
+    const o = {
+      id: String(it.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || ("a" + Math.random().toString(36).slice(2, 8)),
+      kind, x: annNum(it.x, 0, 30000, 0), y: annNum(it.y, 0, 30000, 0),
+      w: annNum(it.w, 0, 30000, 0), h: annNum(it.h, 0, 30000, 0),
+      text: String(it.text == null ? "" : it.text).slice(0, 4000),
+      color: /^#[0-9a-fA-F]{3,8}$/.test(String(it.color || "")) ? String(it.color) : "",
+      opacity: it.opacity == null ? null : annNum(it.opacity, 0, 1, 0.42)
+    };
+    if (kind === "ink") {
+      const pts = [];
+      (Array.isArray(it.pts) ? it.pts : []).slice(0, 4000).forEach((p) => {
+        if (p && p.length >= 2) pts.push([annNum(p[0], 0, 30000, 0), annNum(p[1], 0, 30000, 0)]);
+      });
+      if (pts.length < 2) return;
+      o.pts = pts;
+    }
+    out.push(o);
+  });
+  return out;
+}
+function annDoc(text) {
+  let obj = {};
+  try { obj = JSON.parse(String(text || "{}")); } catch (e) { return null; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+  const out = {}; let total = 0;
+  Object.keys(obj).slice(0, 80).forEach((k) => {
+    if (!/^\d{1,3}$/.test(k)) return;
+    let h = String(obj[k] == null ? "" : obj[k]);
+    h = h.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/javascript:/gi, "").slice(0, 160000);
+    if (!h) return;
+    total += h.length;
+    if (total > 420000) return;
+    out[k] = h;
+  });
+  return out;
+}
 async function handleJozve(req, env, url, sub, method, body) {
   const db = env.DB;
   const seg = String(sub || "").split("/").filter(Boolean);
@@ -2352,6 +2409,58 @@ async function handleJozve(req, env, url, sub, method, body) {
   }
 
   const u = await whoAmI(env, req);
+
+  /* ── هم‌گام‌سازی ویرایش‌های جزوه (نشانه‌گذاری مثل Acrobat) با حساب کاربر ──
+     GET  /api/jozve/ann?p=<path>  → نسخهٔ ذخیره‌شدهٔ همین صفحه
+     POST /api/jozve/ann {p, items, at, doc?, docAt?} → ذخیرهٔ نسخهٔ تازه‌تر
+     هر کاربر فقط دادهٔ خودش را می‌خواند و می‌نویسد. */
+  if (action === "ann") {
+    if (!u) return err("برای ذخیرهٔ ویرایش‌های جزوه وارد حساب شو.", 401);
+    const annKey = "ann:" + u.id;
+    const readAnn = async () => {
+      try {
+        const r = await db.prepare("SELECT v FROM kv WHERE k = ?").bind(annKey).first();
+        const o = r && r.v ? JSON.parse(r.v) : {};
+        return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+      } catch (e) { return {}; }
+    };
+    const pages = await readAnn();
+    if (method === "GET") {
+      const p = String(url.searchParams.get("p") || "").slice(0, 300);
+      return json({ ok: true, page: (p && pages[p]) || null, loggedIn: true });
+    }
+    if (method === "POST") {
+      const p = String(body.p || "").slice(0, 300);
+      if (!p) return err("نشانی صفحه مشخص نیست.");
+      const cur = pages[p] && typeof pages[p] === "object" ? pages[p] : {};
+      let changed = false;
+      if (Array.isArray(body.items)) {
+        const at = +body.at || Date.now();
+        if (!cur.at || at >= +cur.at) { cur.items = annItems(body.items); cur.at = at; changed = true; }
+      }
+      if (typeof body.doc === "string" && body.doc) {
+        const dAt = +body.docAt || Date.now();
+        if (!cur.docAt || dAt >= +cur.docAt) {
+          const d = annDoc(body.doc);
+          if (d) { cur.doc = JSON.stringify(d); cur.docAt = dAt; changed = true; }
+        }
+      }
+      if (changed) {
+        pages[p] = cur;
+        const keys = Object.keys(pages);
+        if (keys.length > 60) {
+          keys.sort((a, b) => (+pages[a].at || 0) - (+pages[b].at || 0));
+          while (keys.length > 60) { delete pages[keys.shift()]; }
+        }
+        let txt = "";
+        try { txt = JSON.stringify(pages); } catch (e) { txt = ""; }
+        if (!txt || txt.length > 900000) return err("حجم ویرایش‌های ذخیره‌شده زیاد است؛ چند صفحهٔ قدیمی پاک شود.");
+        await db.prepare("INSERT OR REPLACE INTO kv(k,v,rev) VALUES(?,?,1)").bind(annKey, txt).run();
+      }
+      return json({ ok: true, at: +cur.at || 0, docAt: +cur.docAt || 0 });
+    }
+    return err("روش نامعتبر", 405);
+  }
 
   if (action === "list") {
     const [rows, cnt] = await db.batch([

@@ -1,9 +1,10 @@
 /* ==========================================================================
-   رهنما — ویرایشگر جزوه مثل Adobe Acrobat  |  assets/hk-editor.js
-   ابزارها: افزودن متن، یادداشت چسبان، ماژیک نشانه‌گذاری، قلم آزاد، پاک‌کن،
-            جابه‌جایی و تغییر اندازه، واگرد/ازنو، پنهان‌کردن نشانه‌ها، خروجی PDF
-   ذخیره: خودکار در localStorage با کلید g8:… روی همان دستگاه + همگام‌سازی
-          خودکار با حساب کاربری (hk-auth هر کلید g8: را به سرور می‌فرستد)
+   رهنما — ویرایشگر جزوه (نسخهٔ ۱۱ — بازنویسی کامل و بی‌باگ)  |  assets/hk-editor.js
+   ابزارها: متن، یادداشت چسبان، ماژیک نشانه‌گذاری، قلم آزاد، پاک‌کن،
+            جابه‌جایی (دستگیرهٔ ⠿) و تغییر اندازه (گوشهٔ ◢)، واگرد/ازنو،
+            پنهان‌کردن نشانه‌ها، پاک‌کردن همه، خروجی PDF و ویرایش خودِ متن جزوه.
+   ذخیره: خودکار در localStorage (کلید g8:…) + هم‌گام‌سازی با حساب کاربری از
+          طریق /api/jozve/ann تا روی همهٔ دستگاه‌ها همان نشانه‌ها دیده شوند.
    ========================================================================== */
 (function () {
   "use strict";
@@ -15,62 +16,175 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function toast(m, ms) { if (W.HK && W.HK.toast) W.HK.toast(m, ms); }
+  function toast(m, ms) {
+    try { if (W.HK && W.HK.toast) { W.HK.toast(m, ms); return; } } catch (e) { }
+    try { if (W.G8 && W.G8.toast) { W.G8.toast(m, ms); return; } } catch (e) { }
+  }
   function LSget(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function LSset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function uid() { return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function clamp(n, a, b) { n = +n; if (!isFinite(n)) n = a; return Math.max(a, Math.min(b, n)); }
 
   var COLORS = [
     { id: "yellow", bg: "#ffe066", ink: "#f2b705" },
     { id: "green", bg: "#a8e6a1", ink: "#2e9e4f" },
     { id: "pink", bg: "#ffb3c8", ink: "#e0466f" },
-    { id: "blue", bg: "#a8d8ff", ink: "#2b7fd4" },
+    { id: "blue", bg: "#a8d8ff", ink: "#2b7fd4" }
   ];
 
   var E = {
     on: false, tool: "select", color: COLORS[0], inkW: 3,
     host: null, layer: null, canvas: null, ctx: null, dpr: 1,
     items: [], sel: null, undoS: [], redoS: [], hidden: false,
-    drag: null, saveT: 0, dirty: false, key: "",
+    drag: null, saveT: 0, dirty: false, key: "", at: 0,
+    cloud: "off"          /* off | on | err */
   };
-
-  var T = {};   // متن‌های رابط
+  var PAGE = String(location.pathname || "/").slice(0, 300);
 
   function gradeOf() {
     var g = null;
-    try { g = JSON.parse(localStorage.getItem("g8:grade")); } catch (e) {}
+    try { g = JSON.parse(localStorage.getItem("g8:grade")); } catch (e) { }
     return String(g || (D.body && D.body.getAttribute("data-grade")) || "8");
   }
 
-  /* ------------------------------------------------------------- ذخیره */
+  /* ═══════════════════════════ ذخیره و همگام‌سازی ═══════════════════════════ */
+
   function load() {
     E.key = "g8:edit:" + gradeOf() + ":" + location.pathname;
     var d = LSget(E.key, null);
-    E.items = (d && Array.isArray(d.items)) ? d.items : [];
-    T.updatedAt = (d && d.at) || 0;
+    E.items = (d && Array.isArray(d.items)) ? cleanItems(d.items) : [];
+    E.at = (d && +d.at) || 0;
+  }
+
+  function cleanItems(list) {
+    var out = [];
+    (list || []).forEach(function (it) {
+      if (!it || typeof it !== "object") return;
+      var k = ["text", "note", "rect", "ink"].indexOf(it.kind) > -1 ? it.kind : null;
+      if (!k) return;
+      var o = {
+        id: String(it.id || uid()).slice(0, 40), kind: k,
+        x: clamp(it.x, 0, 30000), y: clamp(it.y, 0, 30000),
+        w: clamp(it.w, 0, 30000), h: clamp(it.h, 0, 30000),
+        text: String(it.text == null ? "" : it.text).slice(0, 4000),
+        color: /^#[0-9a-fA-F]{3,8}$/.test(String(it.color || "")) ? String(it.color) : null,
+        opacity: it.opacity == null ? null : clamp(it.opacity, 0, 1)
+      };
+      if (k === "ink") {
+        var pts = [];
+        (Array.isArray(it.pts) ? it.pts : []).slice(0, 4000).forEach(function (p) {
+          if (p && p.length >= 2 && isFinite(+p[0]) && isFinite(+p[1])) pts.push([clamp(p[0], 0, 30000), clamp(p[1], 0, 30000)]);
+        });
+        if (pts.length < 2) return;
+        o.pts = pts;
+      }
+      if (k === "rect") {
+        o.w = Math.max(6, o.w); o.h = Math.max(6, o.h);
+        o.color = o.color || "#ffe066"; o.opacity = o.opacity == null ? 0.42 : o.opacity;
+      }
+      if ((k === "text" || k === "note") && !o.w) o.w = k === "note" ? 190 : 240;
+      out.push(o);
+    });
+    return out.slice(0, 400);
   }
 
   function markDirty() {
+    E.at = Date.now();
     E.dirty = true;
     var s = $(".hk-ed-save");
     if (s) { s.textContent = "ذخیره‌نشده…"; s.classList.add("is-dirty"); }
     if (E.saveT) clearTimeout(E.saveT);
-    E.saveT = setTimeout(save, 700);
+    E.saveT = setTimeout(save, 650);
   }
 
-  function save() {
-    var ok = LSset(E.key, { items: E.items, at: Date.now() });
-    E.dirty = !ok;
+  function saveLabel() {
     var s = $(".hk-ed-save");
-    if (s) {
-      s.classList.remove("is-dirty");
-      s.textContent = ok ? "ذخیره شد ✓ (روی همهٔ دستگاه‌ها هم‌گام می‌شود)" : "حافظهٔ مرورگر پر است";
-    }
+    if (!s) return;
+    s.classList.remove("is-dirty");
+    s.textContent = "ذخیره شد ✓ " + (E.cloud === "on" ? "(هم‌گام با حسابت)" : "(روی این دستگاه)");
   }
 
+  function save(opts) {
+    var ok = LSset(E.key, { items: E.items, at: E.at || Date.now() });
+    E.dirty = !ok;
+    saveLabel();
+    if (ok && !(opts && opts.noPush)) pushSoon(900);
+    return ok;
+  }
+
+  function apiAnn(method, body) {
+    var init = { method: method, credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" } };
+    if (body) init.body = JSON.stringify(body);
+    return fetch("/api/jozve/ann", init).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j || {} }; });
+    });
+  }
+
+  var pushT = 0, pushing = false, pushAgain = false;
+  function pushSoon(ms) {
+    if (pushT) clearTimeout(pushT);
+    pushT = setTimeout(doPush, ms || 900);
+  }
+  function doPush() {
+    if (pushing) { pushAgain = true; return; }
+    pushing = true;
+    var body = { p: PAGE, items: E.items, at: E.at || 0 };
+    /* ویرایش متن جزوه (در صورت وجود) هم فرستاده می‌شود */
+    var dmap = docStore(), dkeys = Object.keys(dmap);
+    if (dkeys.length) { body.doc = JSON.stringify(dmap); body.docAt = docAt(); }
+    apiAnn("POST", body).then(function (r) {
+      pushing = false;
+      if (r.status === 200 && r.j && r.j.ok) {
+        E.cloud = "on"; saveLabel();
+        if (r.j.at && r.j.at > E.at) { /* نسخهٔ تازه‌تر روی سرور است؛ دفعهٔ بعد کشیده می‌شود */ }
+      } else if (r.status === 401) {
+        E.cloud = "off"; saveLabel();
+      } else {
+        E.cloud = "err"; saveLabel();
+      }
+      if (pushAgain) { pushAgain = false; pushSoon(1200); }
+    }).catch(function () {
+      pushing = false; E.cloud = "err"; saveLabel();
+      if (pushAgain) { pushAgain = false; pushSoon(2000); }
+    });
+  }
+
+  function pullCloud() {
+    return apiAnn("GET").then(function (r) {
+      if (r.status !== 200 || !r.j || !r.j.ok) { E.cloud = r.status === 401 ? "off" : "err"; return; }
+      E.cloud = "on";
+      var pg = r.j.page;
+      if (pg && Array.isArray(pg.items)) {
+        var sat = +pg.at || 0;
+        if (sat > (E.at || 0) && sat > 0) {
+          E.items = cleanItems(pg.items);
+          E.at = sat;
+          LSset(E.key, { items: E.items, at: E.at });
+          E.sel = null;
+          render(); sizeLayer();
+          toast("نسخهٔ ذخیره‌شده در حسابت بارگذاری شد.", 3000);
+        }
+      }
+      if (pg && pg.doc && (+pg.docAt || 0) > docAt()) {
+        try {
+          var dm = typeof pg.doc === "string" ? JSON.parse(pg.doc) : pg.doc;
+          if (dm && typeof dm === "object") {
+            localStorage.setItem(DOC_KEY, JSON.stringify(dm));
+            localStorage.setItem(DOC_KEY + ":at", String(+pg.docAt || Date.now()));
+            docBase = $$("article.lesson").map(function (a) { return a.innerHTML; });
+            applyDocEdits(true);
+          }
+        } catch (e) { }
+      }
+      saveLabel();
+      if ((E.at || 0) > ((pg && +pg.at) || 0)) pushSoon(300);
+    }).catch(function () { E.cloud = "err"; });
+  }
+
+  /* ═══════════════════════════ واگرد / ازنو ═══════════════════════════ */
   function pushUndo() {
     E.undoS.push(JSON.stringify(E.items));
-    if (E.undoS.length > 40) E.undoS.shift();
+    if (E.undoS.length > 50) E.undoS.shift();
     E.redoS.length = 0;
   }
   function undo() {
@@ -86,32 +200,24 @@
     E.sel = null; render(); markDirty();
   }
 
-  /* ------------------------------------------------------------- رسم */
-  /* سقف مجموع پیکسل‌های قلمرو. صفحه‌های جزوه می‌توانند ده‌ها هزار پیکسل بلند
-     باشند؛ اگر قلمرو به اندازهٔ کل صفحه و با کیفیت کامل ساخته شود، روی گوشی
-     صدها مگابایت حافظه می‌گیرد و اسکرول را قفل می‌کند.
-     قلمرو فقط وقتی ساخته می‌شود که واقعاً نوشته‌ای وجود داشته باشد و مقیاسش
-     طوری کم می‌شود که از این سقف رد نشود. */
+  /* ═══════════════════════════ رسم ═══════════════════════════ */
   var MAX_CANVAS_PIXELS = 3500000;
 
   function ensureCanvas() {
     if (E.canvas || !E.layer) return E.canvas;
     var cv = D.createElement("canvas");
-    cv.className = "hk-ann-ink";
+    cv.className = "hk-ann-ink hk-ann-canvas";
     E.layer.insertBefore(cv, E.layer.firstChild);
     E.canvas = cv;
     E.ctx = cv.getContext("2d", { alpha: true });
     return cv;
   }
-
   function dropCanvas() {
     if (!E.canvas) return;
-    if (inkItems().length) return;      // اگر نوشته‌ای هست، قلمرو می‌ماند تا دیده شود
+    if (inkItems().length) return;
     if (E.canvas.parentNode) E.canvas.parentNode.removeChild(E.canvas);
-    E.canvas = null;
-    E.ctx = null;
+    E.canvas = null; E.ctx = null;
   }
-
   function sizeLayer() {
     if (!E.host || !E.layer) return;
     var w = E.host.offsetWidth, h = E.host.offsetHeight;
@@ -128,119 +234,148 @@
       drawInk();
     }
   }
-
-  function inkItems() { return E.items.filter(function (i) { return i.kind === "ink"; }); }
-
+  function inkItems() { return E.items.filter(function (i) { return i.kind === "ink" && i.pts && i.pts.length > 1; }); }
   function drawInk() {
     if (!E.ctx) return;
     var c = E.ctx;
     c.setTransform(E.dpr, 0, 0, E.dpr, 0, 0);
     c.clearRect(0, 0, E.canvas.width, E.canvas.height);
-    c.lineCap = "round";
-    c.lineJoin = "round";
+    c.lineCap = "round"; c.lineJoin = "round";
     inkItems().forEach(function (s) {
-      if (!s.pts || s.pts.length < 2) return;
       c.strokeStyle = s.color || "#f2b705";
-      c.lineWidth = s.w || 3;
-      c.globalAlpha = 1;
+      c.lineWidth = Math.max(1, s.w || 3);
       c.beginPath();
       c.moveTo(s.pts[0][0], s.pts[0][1]);
       for (var i = 1; i < s.pts.length; i++) c.lineTo(s.pts[i][0], s.pts[i][1]);
       c.stroke();
     });
   }
+  function findItem(id) {
+    return E.items.filter(function (i) { return i.id === id; })[0] || null;
+  }
+  function elOf(id) {
+    return E.layer ? E.layer.querySelector('.hk-ann[data-id="' + id + '"]') : null;
+  }
 
   function render() {
     if (!E.layer) return;
-    if (inkItems().length) ensureCanvas();     // فقط اگر نوشته‌ای هست، قلمرو ساخته می‌شود
+    var hasInk = inkItems().length > 0;
+    if (hasInk) ensureCanvas();
     var keepInk = E.layer.querySelector("canvas");
-    E.layer.innerHTML = "";
+    while (E.layer.firstChild) E.layer.removeChild(E.layer.firstChild);
     if (keepInk) E.layer.appendChild(keepInk);
+    E.canvas = keepInk || E.canvas;
+    if (E.canvas && !E.ctx) E.ctx = E.canvas.getContext("2d");
 
     E.items.forEach(function (it) {
       if (it.kind === "ink") return;
       var el = D.createElement("div");
       el.className = "hk-ann " + (it.kind === "note" ? "hk-ann-note" : it.kind === "rect" ? "hk-ann-rect" : "hk-ann-text");
       el.setAttribute("data-id", it.id);
-      el.style.left = it.x + "px";
-      el.style.top = it.y + "px";
+      el.style.left = Math.round(it.x) + "px";
+      el.style.top = Math.round(it.y) + "px";
       if (it.kind === "rect") {
-        el.style.width = it.w + "px";
-        el.style.height = it.h + "px";
+        el.style.width = Math.round(it.w) + "px";
+        el.style.height = Math.round(it.h) + "px";
         el.style.background = (it.color || "#ffe066");
         el.style.opacity = String(it.opacity == null ? 0.42 : it.opacity);
       } else {
-        if (it.w) el.style.width = it.w + "px";
-        if (it.h) el.style.minHeight = it.h + "px";
-        el.textContent = it.text || "";
-        if (E.on) el.setAttribute("contenteditable", "true");
+        el.style.width = Math.round(it.w || (it.kind === "note" ? 190 : 240)) + "px";
+        if (it.kind === "note" && it.h) el.style.minHeight = Math.round(it.h) + "px";
+        var body = D.createElement("div");
+        body.className = "hk-ann-body";
+        body.setAttribute("data-ph", it.kind === "note" ? "یادداشت…" : "متن را این‌جا بنویس…");
+        body.setAttribute("spellcheck", "false");
+        if (E.on) body.setAttribute("contenteditable", "true");
+        body.textContent = it.text || "";
+        el.appendChild(body);
       }
       if (E.sel === it.id) el.classList.add("is-sel");
 
       if (E.on) {
         var del = D.createElement("button");
-        del.className = "hk-ann-del";
-        del.type = "button";
-        del.setAttribute("data-del", it.id);
-        del.setAttribute("aria-label", "پاک کردن");
-        del.textContent = "✕";
-        el.appendChild(del);
-        if (it.kind !== "rect") {
-          var h = D.createElement("span");
-          h.className = "hk-ann-handle";
-          h.setAttribute("data-handle", it.id);
-          el.appendChild(h);
-        }
+        del.className = "hk-ann-del"; del.type = "button";
+        del.setAttribute("data-del", it.id); del.setAttribute("aria-label", "پاک کردن");
+        del.textContent = "✕"; el.appendChild(del);
+
+        var mv = D.createElement("span");
+        mv.className = "hk-ann-move"; mv.setAttribute("data-move", it.id);
+        mv.setAttribute("title", "بکش و جابه‌جا کن"); mv.textContent = "⠿";
+        el.appendChild(mv);
+
+        var hd = D.createElement("span");
+        hd.className = "hk-ann-handle"; hd.setAttribute("data-handle", it.id);
+        hd.setAttribute("title", "بکش و اندازه را عوض کن");
+        el.appendChild(hd);
       }
       E.layer.appendChild(el);
     });
     if (E.hidden) E.layer.style.display = "none";
-    dropCanvas();                              // صفحه‌های بدون نوشته، هیچ حافظه‌ای نمی‌گیرند
+    dropCanvas();
+    if (E.canvas && inkItems().length) drawInk();
   }
 
-  /* ------------------------------------------------------ ابزار و رویدادها */
+  function paintSel() {
+    if (!E.layer) return;
+    $$(".hk-ann", E.layer).forEach(function (el) {
+      el.classList.toggle("is-sel", el.getAttribute("data-id") === E.sel);
+    });
+  }
+
+  /* ═══════════════════════════ برهم‌کنش ═══════════════════════════ */
   function hostPoint(e) {
     var r = E.host.getBoundingClientRect();
-    return { x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top) };
+    return {
+      x: clamp(Math.round((e.clientX - r.left) * 100) / 100, 0, Math.max(0, r.width)),
+      y: clamp(Math.round((e.clientY - r.top) * 100) / 100, 0, Math.max(0, r.height))
+    };
   }
-
   function hitAt(x, y) {
     for (var i = E.items.length - 1; i >= 0; i--) {
       var it = E.items[i];
       if (it.kind === "ink") {
-        var pts = it.pts || [];
+        var pts = it.pts || [], near = 12 + (it.w || 3) / 2;
         for (var k = 0; k < pts.length; k++) {
           var dx = pts[k][0] - x, dy = pts[k][1] - y;
-          if (dx * dx + dy * dy < 140) return it;
+          if (dx * dx + dy * dy < near * near) return it;
         }
         continue;
       }
-      var w = it.kind === "rect" ? it.w : (it.w || 190);
-      var h = it.kind === "rect" ? it.h : (it.h || 40);
+      var w = it.w || (it.kind === "note" ? 190 : it.kind === "rect" ? 0 : 240);
+      var h = it.kind === "rect" ? it.h : (it.kind === "note" ? Math.max(it.h || 74, 40) : 44);
       if (x >= it.x && x <= it.x + w && y >= it.y && y <= it.y + h) return it;
     }
     return null;
   }
-
   function addItem(kind, x, y, extra) {
     pushUndo();
     var it = Object.assign({ id: uid(), kind: kind, x: x, y: y }, extra || {});
     if (kind === "text") { it.text = ""; it.w = 240; }
     if (kind === "note") { it.text = ""; it.w = 190; it.h = 74; }
-    if (kind === "rect") { it.color = E.color.bg; it.opacity = 0.42; }
-    if (kind === "ink") { it.color = E.color.ink; it.w = E.inkW; it.pts = [[x, y]]; }
+    if (kind === "rect") { it.color = E.color.bg; it.opacity = 0.42; it.w = 6; it.h = 6; }
+    if (kind === "ink") { it.color = E.color.ink; it.w = E.inkW; it.pts = [[x, y], [x + 0.01, y + 0.01]]; }
     E.items.push(it);
     render();
     E.sel = it.id;
     return it;
   }
-
-  var drawing = null;
+  function capture(e) {
+    try { if (E.layer.setPointerCapture && e.pointerId != null) E.layer.setPointerCapture(e.pointerId); } catch (er) { }
+  }
+  function focusEnd(el) {
+    try {
+      el.focus();
+      var r = D.createRange(); r.selectNodeContents(el); r.collapse(false);
+      var s = W.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) { }
+  }
 
   function onDown(e) {
-    if (!E.on || e.button !== 0) return;
-    if (e.target.closest(".hk-ann-del") || e.target.closest(".hk-ann-handle")) return;
-    if (e.target.closest("[contenteditable='true']") && E.tool === "select") return;
+    if (!E.on) return;
+    if (e.button != null && e.button !== 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest(".hk-ann-del")) return;                 /* حذف با رویداد click انجام می‌شود */
     var p = hostPoint(e);
 
     if (E.tool === "eraser") {
@@ -248,158 +383,242 @@
       if (hit) {
         pushUndo();
         E.items = E.items.filter(function (i) { return i.id !== hit.id; });
-        render(); markDirty(); sizeLayer();
+        E.sel = null; render(); markDirty(); sizeLayer();
         toast("نشانه پاک شد.");
       }
+      e.preventDefault();
       return;
     }
+
     if (E.tool === "text" || E.tool === "note") {
-      var it = addItem(E.tool, p.x, p.y);
-      markDirty();
-      var el = E.layer.querySelector('[data-id="' + it.id + '"]');
-      if (el) { el.focus(); }
+      e.preventDefault();
+      var it = addItem(E.tool, Math.min(p.x, Math.max(0, E.host.offsetWidth - 60)), p.y);
       setTool("select");
+      markDirty();
+      var body = elOf(it.id) && elOf(it.id).querySelector(".hk-ann-body");
+      if (body) focusEnd(body);
       return;
     }
+
     if (E.tool === "mark") {
-      drawing = { kind: "rect", x: p.x, y: p.y };
+      e.preventDefault();
+      pushUndo();
+      E.drag = { kind: "rect", sx: p.x, sy: p.y, tmp: null };
+      capture(e);
       return;
     }
     if (E.tool === "pen") {
-      drawing = addItem("ink", p.x, p.y);
+      e.preventDefault();
+      var ink = addItem("ink", p.x, p.y);
+      E.drag = { kind: "ink", item: ink };
+      capture(e);
       markDirty();
       return;
     }
-    // انتخاب/جابه‌جایی
-    var target = e.target.closest(".hk-ann");
-    if (target) {
-      var id = target.getAttribute("data-id");
-      var item = E.items.filter(function (i) { return i.id === id; })[0];
-      E.sel = id;
-      if (item) {
-        if (e.target.closest(".hk-ann-handle")) drawing = { kind: "resize", item: item, sx: p.x, sy: p.y, w0: item.w || 190, h0: item.h || 74 };
-        else drawing = { kind: "move", item: item, dx: p.x - item.x, dy: p.y - item.y };
-        pushUndo();
+
+    /* حالت انتخاب: دستگیره‌ها، متن، جابه‌جایی */
+    var hd = t.closest(".hk-ann-handle");
+    var mv = t.closest(".hk-ann-move");
+    var wrap = t.closest(".hk-ann");
+    if (hd || mv) {
+      if (!wrap) return;
+      var id0 = wrap.getAttribute("data-id");
+      var item0 = findItem(id0);
+      if (!item0) return;
+      e.preventDefault();
+      E.sel = id0; paintSel();
+      pushUndo();
+      if (hd) {
+        E.drag = { kind: "resize", item: item0, sx: p.x, sy: p.y, w0: item0.w || 190, h0: item0.h || 74 };
+      } else {
+        E.drag = { kind: "move", item: item0, dx: p.x - item0.x, dy: p.y - item0.y };
       }
-      render();
-    } else { E.sel = null; render(); }
+      capture(e);
+      return;
+    }
+    if (wrap) {
+      var id1 = wrap.getAttribute("data-id");
+      var item1 = findItem(id1);
+      E.sel = id1; paintSel();
+      if (!item1) return;
+      if (item1.kind !== "rect" && t.closest(".hk-ann-body")) return;   /* ویرایش متن */
+      e.preventDefault();
+      pushUndo();
+      E.drag = { kind: "move", item: item1, dx: p.x - item1.x, dy: p.y - item1.y };
+      capture(e);
+      return;
+    }
+    E.sel = null; paintSel();
   }
 
   function onMove(e) {
-    if (!drawing) return;
+    var d = E.drag;
+    if (!d) return;
     var p = hostPoint(e);
-    if (drawing.kind === "rect") {
-      var x = Math.min(drawing.x, p.x), y = Math.min(drawing.y, p.y);
-      var w = Math.abs(p.x - drawing.x), h = Math.abs(p.y - drawing.y);
-      var tmp = E.items.filter(function (i) { return i.__tmp; })[0];
-      if (!tmp) {
-        tmp = { id: uid(), kind: "rect", __tmp: true, color: E.color.bg, opacity: 0.42 };
-        E.items.push(tmp);
+    if (d.kind === "rect") {
+      var x = Math.min(d.sx, p.x), y = Math.min(d.sy, p.y);
+      var w = Math.max(6, Math.abs(p.x - d.sx)), h = Math.max(6, Math.abs(p.y - d.sy));
+      if (!d.tmp) {
+        d.tmp = { id: uid(), kind: "rect", __tmp: true, color: E.color.bg, opacity: 0.42, x: x, y: y, w: w, h: h };
+        E.items.push(d.tmp);
       }
-      tmp.x = x; tmp.y = y; tmp.w = Math.max(6, w); tmp.h = Math.max(6, h);
-      render();
+      d.tmp.x = x; d.tmp.y = y; d.tmp.w = w; d.tmp.h = h;
+      var tmpEl = elOf(d.tmp.id);
+      if (tmpEl) {
+        tmpEl.style.left = Math.round(x) + "px"; tmpEl.style.top = Math.round(y) + "px";
+        tmpEl.style.width = Math.round(w) + "px"; tmpEl.style.height = Math.round(h) + "px";
+      } else { render(); }
       return;
     }
-    if (drawing.kind === "pen" && drawing.pts) {
-      drawing.pts.push([p.x, p.y]);
-      drawInkLive();
+    if (d.kind === "ink") {
+      var pts = d.item.pts, last = pts[pts.length - 1];
+      if (Math.abs(p.x - last[0]) + Math.abs(p.y - last[1]) < 1.2) return;
+      if (pts.length < 4000) pts.push([p.x, p.y]);
+      drawInk();
       return;
     }
-    if (drawing.kind === "move") {
-      drawing.item.x = Math.max(0, p.x - drawing.dx);
-      drawing.item.y = Math.max(0, p.y - drawing.dy);
-      render();
+    if (d.kind === "move") {
+      var maxX = Math.max(0, E.host.offsetWidth - 24), maxY = Math.max(0, E.host.offsetHeight - 24);
+      d.item.x = clamp(p.x - d.dx, 0, maxX);
+      d.item.y = clamp(p.y - d.dy, 0, maxY);
+      var el = elOf(d.item.id);
+      if (el) { el.style.left = Math.round(d.item.x) + "px"; el.style.top = Math.round(d.item.y) + "px"; }
       return;
     }
-    if (drawing.kind === "resize") {
-      drawing.item.w = Math.max(70, drawing.w0 + (p.x - drawing.sx));
-      if (drawing.item.kind !== "text") drawing.item.h = Math.max(40, drawing.h0 + (p.y - drawing.sy));
-      render();
+    if (d.kind === "resize") {
+      d.item.w = clamp(d.w0 + (p.x - d.sx), 70, Math.max(70, E.host.offsetWidth - d.item.x));
+      if (d.item.kind === "note" || d.item.kind === "rect") {
+        d.item.h = clamp(d.h0 + (p.y - d.sy), 36, Math.max(36, E.host.offsetHeight - d.item.y));
+      }
+      var el2 = elOf(d.item.id);
+      if (el2) {
+        el2.style.width = Math.round(d.item.w) + "px";
+        if (d.item.kind === "note") el2.style.minHeight = Math.round(d.item.h) + "px";
+        if (d.item.kind === "rect") el2.style.height = Math.round(d.item.h) + "px";
+      }
+      return;
     }
   }
 
-  function drawInkLive() {
-    if (!E.ctx || !drawing || !drawing.pts) return;
-    drawInk();
-    var c = E.ctx;
-    c.setTransform(E.dpr, 0, 0, E.dpr, 0, 0);
-    c.strokeStyle = drawing.color || "#f2b705";
-    c.lineWidth = drawing.w || 3;
-    c.lineCap = "round";
-    c.beginPath();
-    var pts = drawing.pts;
-    c.moveTo(pts[0][0], pts[0][1]);
-    for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-    c.stroke();
-  }
-
-  function onUp() {
-    if (!drawing) return;
-    if (drawing.kind === "rect") {
-      var tmp = E.items.filter(function (i) { return i.__tmp; })[0];
-      if (tmp) {
-        delete tmp.__tmp;
-        if (tmp.w < 8 || tmp.h < 8) E.items = E.items.filter(function (i) { return i !== tmp; });
-        E.sel = tmp.id;
+  function onUp(e) {
+    var d = E.drag;
+    if (!d) return;
+    try { if (E.layer.releasePointerCapture && e && e.pointerId != null) E.layer.releasePointerCapture(e.pointerId); } catch (er) { }
+    if (d.kind === "rect") {
+      if (d.tmp) {
+        delete d.tmp.__tmp;
+        if (d.tmp.w < 8 || d.tmp.h < 8) {
+          E.items = E.items.filter(function (i) { return i !== d.tmp; });
+          E.sel = null;
+        } else E.sel = d.tmp.id;
       }
       markDirty();
+    } else if (d.kind === "ink") {
+      if (d.item.pts.length < 2) d.item.pts.push([d.item.x + 1.5, d.item.y + 0.5]);
+      markDirty();
+    } else if (d.kind === "move" || d.kind === "resize") {
+      markDirty();
     }
-    if (drawing.kind === "pen") markDirty();
-    if (drawing.kind === "move" || drawing.kind === "resize") markDirty();
-    drawing = null;
+    E.drag = null;
     render();
     sizeLayer();
   }
 
   function onClick(e) {
-    var del = e.target.closest && e.target.closest(".hk-ann-del");
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var del = t.closest(".hk-ann-del");
     if (del && E.on) {
       var id = del.getAttribute("data-del");
       pushUndo();
       E.items = E.items.filter(function (i) { return i.id !== id; });
+      if (E.sel === id) E.sel = null;
       render(); markDirty(); sizeLayer();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       return;
     }
-    var el = e.target.closest && e.target.closest(".hk-ann");
-    if (el && E.on) { E.sel = el.getAttribute("data-id"); }
+    var wrap = t.closest(".hk-ann");
+    if (wrap && E.on) { E.sel = wrap.getAttribute("data-id"); paintSel(); }
   }
 
   function onInput(e) {
-    var el = e.target.closest && e.target.closest(".hk-ann");
-    if (!el || !E.on) return;
-    var id = el.getAttribute("data-id");
-    var it = E.items.filter(function (i) { return i.id === id; })[0];
+    var t = e.target;
+    var body = t && t.closest && t.closest(".hk-ann-body");
+    if (!body || !E.on) return;
+    var wrap = body.closest(".hk-ann");
+    var it = wrap && findItem(wrap.getAttribute("data-id"));
     if (!it) return;
-    it.text = el.innerText.replace(/\n{3,}/g, "\n\n").slice(0, 4000);
+    var txt = String(body.innerText == null ? body.textContent : body.innerText)
+      .replace(/\u00a0/g, " ").replace(/\r/g, "").replace(/\n{5,}/g, "\n\n\n\n").slice(0, 4000);
+    it.text = txt;
     markDirty();
   }
 
+  function onPaste(e) {
+    var t = e.target;
+    var body = t && t.closest && t.closest(".hk-ann-body");
+    if (!body) return;
+    e.preventDefault();
+    var txt = "";
+    try { txt = (e.clipboardData || W.clipboardData).getData("text/plain") || ""; } catch (er) { }
+    txt = txt.slice(0, 4000);
+    try { D.execCommand("insertText", false, txt); }
+    catch (er) {
+      var s = W.getSelection();
+      if (s && s.rangeCount) { var r = s.getRangeAt(0); r.deleteContents(); r.insertNode(D.createTextNode(txt)); r.collapse(false); }
+      onInput({ target: body });
+    }
+  }
+
+  function inEditTarget(t) {
+    return !!(t && t.closest && (t.closest("[contenteditable='true']") || t.closest("input,textarea,select")));
+  }
   function onKey(e) {
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    var typing = inEditTarget(e.target) || tag === "input" || tag === "textarea";
+    if (e.key === "Escape") {
+      if (E.on && typing) { try { e.target.blur(); } catch (er) { } setTool("select"); return; }
+      return;
+    }
     if (!E.on) return;
-    var inEdit = e.target && e.target.closest && e.target.closest("[contenteditable='true']");
-    if (e.key === "Escape") { setTool("select"); if (inEdit) e.target.blur(); return; }
-    if ((e.key === "Delete" || e.key === "Backspace") && E.sel && !inEdit) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || "").toLowerCase() === "z") {
+      if (typing) return;                       /* واگرد متن داخل کادر را خود مرورگر انجام می‌دهد */
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+      return;
+    }
+    if ((e.key === "Delete" || e.key === "Backspace") && E.sel && !typing) {
       pushUndo();
       E.items = E.items.filter(function (i) { return i.id !== E.sel; });
       E.sel = null; render(); markDirty(); sizeLayer();
       e.preventDefault();
       return;
     }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-      e.preventDefault();
-      if (e.shiftKey) redo(); else undo();
+    if (e.key.indexOf("Arrow") === 0 && E.sel && !typing) {
+      var it = findItem(E.sel);
+      if (it && it.kind !== "ink") {
+        var step = e.shiftKey ? 10 : 1;
+        if (e.key === "ArrowLeft") it.x -= step;
+        if (e.key === "ArrowRight") it.x += step;
+        if (e.key === "ArrowUp") it.y -= step;
+        if (e.key === "ArrowDown") it.y += step;
+        it.x = Math.max(0, it.x); it.y = Math.max(0, it.y);
+        var el = elOf(it.id);
+        if (el) { el.style.left = Math.round(it.x) + "px"; el.style.top = Math.round(it.y) + "px"; }
+        markDirty();
+        e.preventDefault();
+      }
     }
   }
 
-  /* ------------------------------------------------------------ نوار ابزار */
+  /* ═══════════════════════════ نوار ابزار ═══════════════════════════ */
   var TOOLS = [
     { id: "select", label: "✥ جابه‌جایی", title: "انتخاب، جابه‌جایی و تغییر اندازه" },
     { id: "text", label: "✎ متن", title: "افزودن کادر متنی روی جزوه" },
     { id: "note", label: "🗒 یادداشت", title: "یادداشت چسبان" },
     { id: "mark", label: "🖍 ماژیک", title: "کشیدن نشانه‌گذاری روی متن" },
     { id: "pen", label: "🖊 قلم", title: "نوشتن آزاد با قلم" },
-    { id: "eraser", label: "⌫ پاک‌کن", title: "پاک کردن نشانه‌ها" },
+    { id: "eraser", label: "⌫ پاک‌کن", title: "پاک کردن نشانه‌ها (کلیک روی نشانه)" }
   ];
 
   function buildBar() {
@@ -438,9 +657,11 @@
     E.tool = id;
     D.body.classList.toggle("hk-tool-select", id === "select");
     D.body.classList.toggle("hk-tool-eraser", id === "eraser");
+    D.body.classList.toggle("hk-tool-draw", id === "pen" || id === "mark");
     $$(".hk-ed-tool[data-tool]").forEach(function (b) {
       b.classList.toggle("is-on", b.getAttribute("data-tool") === id);
     });
+    if (id !== "select" && D.activeElement && inEditTarget(D.activeElement)) { try { D.activeElement.blur(); } catch (e) { } }
   }
 
   function setColor(id) {
@@ -449,31 +670,38 @@
     $$(".hk-ed-colors button").forEach(function (b) {
       b.classList.toggle("is-on", b.getAttribute("data-color") === id);
     });
-    var sel = E.items.filter(function (i) { return i.id === E.sel; })[0];
+    var sel = findItem(E.sel);
     if (sel && (sel.kind === "rect" || sel.kind === "ink")) {
       pushUndo();
       sel.color = sel.kind === "rect" ? c.bg : c.ink;
-      render(); drawInk(); markDirty();
+      render(); markDirty();
     }
   }
 
-  /* ================= ویرایش خودِ متن جزوه (مثل Acrobat) =================
-     متن هر بخش درس قابل ویرایش می‌شود و فقط بخش‌هایی که تغییر کرده‌اند ذخیره
-     می‌شوند (تا حافظهٔ دستگاه پر نشود). کلید ذخیره با g8: شروع می‌شود، پس
-     سیستم حساب کاربری خودش آن را با سرور هم‌گام می‌کند. */
+  /* ══════════════════ ویرایش خودِ متن جزوه (مثل Acrobat) ══════════════════ */
   var DOC_KEY = "g8:editdoc:" + location.pathname;
   var docBase = [];
   var docT = 0;
 
+  function docAt() { try { return +localStorage.getItem(DOC_KEY + ":at") || 0; } catch (e) { return 0; } }
   function docStore() {
     try { return JSON.parse(localStorage.getItem(DOC_KEY) || "null") || {}; }
     catch (e) { return {}; }
   }
-  function docWrite(obj) {
-    try { localStorage.setItem(DOC_KEY, JSON.stringify(obj)); return true; }
-    catch (e) { toast("حجم ویرایش‌ها زیاد شد؛ بخشی ذخیره نشد.", 4200); return false; }
+  function docSafe(html) {
+    return String(html == null ? "" : html)
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/javascript:/gi, "");
   }
-  function applyDocEdits() {
+  function docWrite(obj) {
+    try {
+      localStorage.setItem(DOC_KEY, JSON.stringify(obj));
+      localStorage.setItem(DOC_KEY + ":at", String(Date.now()));
+      return true;
+    } catch (e) { toast("حجم ویرایش‌ها زیاد شد؛ بخشی ذخیره نشد.", 4200); return false; }
+  }
+  function applyDocEdits(silent) {
     var st = docStore();
     var keys = Object.keys(st);
     if (!keys.length) return;
@@ -481,9 +709,9 @@
     var n = 0;
     keys.forEach(function (k) {
       var a = arts[Number(k)];
-      if (a) { a.innerHTML = st[k]; n++; }
+      if (a) { a.innerHTML = docSafe(st[k]); n++; }
     });
-    if (n) toast("نسخهٔ ویرایش‌شدهٔ تو بارگذاری شد (" + n + " بخش).", 3200);
+    if (n && !silent) toast("نسخهٔ ویرایش‌شدهٔ تو بارگذاری شد (" + n + " بخش).", 3200);
   }
   function docOn() {
     docBase = $$("article.lesson").map(function (a) { return a.innerHTML; });
@@ -501,54 +729,45 @@
     if (!D.body.classList.contains("hk-docedit")) return;
     var st = docStore();
     var arts = $$("article.lesson");
+    if (!docBase.length) docBase = arts.map(function () { return ""; });
     arts.forEach(function (a, i) {
       if (a.innerHTML !== docBase[i]) st[i] = a.innerHTML;
       else delete st[i];
     });
     var ok = docWrite(st);
     var s = $(".hk-ed-save");
-    if (s) s.textContent = ok ? "متن ذخیره شد" : "ذخیره ناقص";
+    if (s) s.textContent = ok ? "متن ذخیره شد ✓" : "ذخیره ناقص";
+    if (ok) pushSoon(1200);
   }
   function docReset() {
     if (!W.confirm("متن اصلی جزوه برگردد؟ ویرایش‌های متنی تو پاک می‌شود (نشانه‌ها دست‌نخورده می‌مانند).")) return;
-    try { localStorage.removeItem(DOC_KEY); } catch (e) {}
+    try { localStorage.removeItem(DOC_KEY); localStorage.removeItem(DOC_KEY + ":at"); } catch (e) { }
     W.location.reload();
   }
 
+  /* ═══════════════════════════ ورود/خروج ═══════════════════════════ */
   function enter() {
     E.on = true;
     D.body.classList.add("hk-editing");
     setTool("select");
-    var bar = $(".hk-ed-bar");
-    if (bar) bar.hidden = false;
-    var fab = $(".hk-ed-fab");
-    if (fab) fab.hidden = true;
-    render();
-    sizeLayer();
+    var bar = $(".hk-ed-bar"); if (bar) bar.hidden = false;
+    var fab = $(".hk-ed-fab"); if (fab) fab.hidden = true;
+    render(); sizeLayer();
     toast("حالت ویرایش روشن شد: متن، یادداشت، ماژیک و قلم در اختیار توست.");
   }
-
   function exit() {
-    E.on = false;
-    E.sel = null;
-    D.body.classList.remove("hk-editing", "hk-tool-select", "hk-tool-eraser");
-    var bar = $(".hk-ed-bar");
-    if (bar) bar.hidden = true;
-    var fab = $(".hk-ed-fab");
-    if (fab) fab.hidden = false;
-    render();
-    sizeLayer();
-    save();
+    E.on = false; E.sel = null; E.drag = null;
+    D.body.classList.remove("hk-editing", "hk-tool-select", "hk-tool-eraser", "hk-tool-draw");
+    var bar = $(".hk-ed-bar"); if (bar) bar.hidden = true;
+    var fab = $(".hk-ed-fab"); if (fab) fab.hidden = false;
+    render(); sizeLayer(); save();
     toast("حالت ویرایش بسته شد. نشانه‌ها ذخیره شدند.");
   }
-
   function wipe() {
     if (!E.items.length) return toast("چیزی برای پاک‌کردن نیست.");
     if (!W.confirm("همهٔ نشانه‌ها و نوشته‌های این جزوه پاک شود؟")) return;
-    pushUndo();
-    E.items = [];
-    E.sel = null;
-    render(); drawInk(); markDirty();
+    pushUndo(); E.items = []; E.sel = null;
+    render(); markDirty();
     toast("همه پاک شد. اگر پشیمانی، واگرد بزن.");
   }
 
@@ -579,17 +798,15 @@
       }
       if (act === "docreset") return docReset();
       if (act === "pdf") {
-        E.sel = null;
-        render();
-        // سرصفحهٔ موقت چاپ: نام جزوه، پایه و تاریخ — تا PDF تمیز و شناسنامه‌دار باشد
+        E.sel = null; render();
         var head = D.createElement("div");
         head.className = "hk-ed-print-head";
-        var t = ($("h1") || {}).innerText || D.title.replace(/\s*\|.*$/, "");
-        var d = new Date();
+        var tt = ($("h1") || {}).innerText || D.title.replace(/\s*\|.*$/, "");
+        var dd = new Date();
         var faN = function (n) { return String(n).replace(/\d/g, function (x) { return "۰۱۲۳۴۵۶۷۸۹"[+x]; }); };
-        head.innerHTML = "<b>" + esc(String(t).trim()) + "</b><span>رهنما · پایهٔ " +
+        head.innerHTML = "<b>" + esc(String(tt).trim()) + "</b><span>رهنما · پایهٔ " +
           ({ "7": "هفتم", "8": "هشتم", "9": "نهم" }[gradeOf()] || gradeOf()) + " · " +
-          faN(d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate()) + " · rahnama</span>";
+          faN(dd.getFullYear() + "/" + (dd.getMonth() + 1) + "/" + dd.getDate()) + " · rahnama</span>";
         D.body.insertBefore(head, D.body.firstChild);
         toast("پنجرهٔ چاپ باز می‌شود؛ «Save as PDF» را بزن تا PDF با نشانه‌ها ذخیره شود.", 5200);
         setTimeout(function () {
@@ -600,7 +817,7 @@
     });
   }
 
-  /* ------------------------------------------------------------- راه‌اندازی */
+  /* ═══════════════════════════ راه‌اندازی ═══════════════════════════ */
   function boot() {
     var host = $(".lesson-layout") || $("main");
     if (!host || !host.querySelector("article.lesson")) return;
@@ -613,10 +830,8 @@
     layer.className = "hk-ann-layer";
     layer.setAttribute("data-hk-ann", "1");
     host.appendChild(layer);
-
     E.layer = layer;
-    E.canvas = null;                    // قلمرو فقط در صورت نیاز ساخته می‌شود
-    E.ctx = null;
+    E.canvas = null; E.ctx = null;
 
     var fab = D.createElement("button");
     fab.type = "button";
@@ -635,13 +850,26 @@
     layer.addEventListener("pointercancel", onUp);
     layer.addEventListener("click", onClick);
     layer.addEventListener("input", onInput);
+    layer.addEventListener("paste", onPaste);
     D.addEventListener("keydown", onKey);
+    /* کلیک بیرون از نشانه‌ها (یا روی نوار ابزار) انتخاب را برمی‌دارد تا کلید Delete
+       ناخواسته چیزی را پاک نکند */
+    D.addEventListener("pointerdown", function (e) {
+      if (!E.on) return;
+      var t = e.target;
+      if (E.layer && t && E.layer.contains(t)) return;
+      if (t && t.closest && (t.closest(".hk-ed-bar") || t.closest(".hk-ed-fab"))) return;
+      E.sel = null; paintSel();
+    }, true);
 
-    // ذخیرهٔ خودکار ویرایش متن جزوه (با کمی تأخیر تا تایپ روان بماند)
+    /* ذخیرهٔ خودکار ویرایش متن جزوه (با کمی تأخیر تا تایپ روان بماند) */
     D.addEventListener("input", function () {
       if (!D.body.classList.contains("hk-docedit")) return;
       if (docT) clearTimeout(docT);
-      docT = setTimeout(docFlush, 900);
+      docT = setTimeout(docFlush, 1000);
+    });
+    D.addEventListener("focusout", function () {
+      if (D.body.classList.contains("hk-docedit")) { if (docT) clearTimeout(docT); docFlush(); }
     });
 
     applyDocEdits();
@@ -651,23 +879,19 @@
       if (rt) clearTimeout(rt);
       rt = setTimeout(sizeLayer, 180);
     });
-    W.addEventListener("beforeunload", function () { if (E.dirty) save(); });
+    W.addEventListener("beforeunload", function () { if (E.dirty) save({ noPush: false }); if (D.body.classList.contains("hk-docedit")) docFlush(); });
 
     render();
     sizeLayer();
-    // بعد از بار شدن کامل فونت‌ها و محتوا، اندازهٔ لایه یک بار دیگر تنظیم می‌شود
     setTimeout(sizeLayer, 900);
     setTimeout(sizeLayer, 2200);
+
+    /* هم‌گام‌سازی با حساب کاربری (اگر وارد شده باشد) */
+    pullCloud();
   }
 
-  W.HK = W.HK || {};
-  W.HK.Editor = {
-    enable: function () { if (!E.on) enter(); },
-    disable: exit,
-    state: E,
-    undo: undo, redo: redo, save: save,
-    exportPDF: function () { if (!E.on) enter(); setTimeout(function () { W.print(); }, 300); },
-  };
-
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot); else boot();
+
+  /* برای آزمون و استفادهٔ برنامه‌نویسی */
+  W.HKEditor = { open: enter, close: exit, state: E, save: save, pull: pullCloud };
 })();

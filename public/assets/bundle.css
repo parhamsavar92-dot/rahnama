@@ -9750,3 +9750,42 @@ html[data-theme="dark"] table,
 html[data-theme="dark"] th,
 html[data-theme="dark"] td { border-color: var(--border); }
 html[data-theme="dark"] .hk-tick { filter: none; }
+
+
+/* ==========================================================================
+   نسخهٔ ۱۱ ویرایشگر جزوه — ساختار تازهٔ نشانه‌ها (متن در .hk-ann-body،
+   دستگیرهٔ جابه‌جایی ⠿ و تغییر اندازه در گوشه) + سازگاری با لمس
+   ========================================================================== */
+.hk-ann-layer > .hk-ann { pointer-events: none; }
+body.hk-editing .hk-ann-layer > .hk-ann { pointer-events: auto; }
+body.hk-editing.hk-tool-draw .hk-ann-layer { touch-action: none; }
+.hk-ann { cursor: move; }
+.hk-ann-rect { cursor: move; }
+.hk-ann-body {
+  outline: none; min-height: 1.7em; white-space: pre-wrap; overflow-wrap: anywhere;
+  word-break: break-word; cursor: text; -webkit-user-select: text; user-select: text;
+}
+.hk-ann-body:empty::before { content: attr(data-ph); color: #94a3b8; pointer-events: none; }
+body:not(.hk-editing) .hk-ann-body { cursor: default; }
+.hk-ann-move {
+  position: absolute; top: -12px; inset-inline-start: -12px; width: 22px; height: 22px;
+  border-radius: 7px; display: none; place-items: center; cursor: grab;
+  background: var(--surface, #fff); color: var(--brand, #4f46e5);
+  border: 1px solid var(--border, #d8dcef); box-shadow: 0 3px 10px rgba(20, 22, 45, .18);
+  font-size: .78rem; line-height: 1; touch-action: none; user-select: none; z-index: 2;
+}
+.hk-ann-handle { display: none; touch-action: none; z-index: 2; }
+.hk-ann-del { display: none; z-index: 2; }
+body.hk-editing .hk-ann:hover .hk-ann-move,
+body.hk-editing .hk-ann.is-sel .hk-ann-move,
+body.hk-editing .hk-ann:hover .hk-ann-handle,
+body.hk-editing .hk-ann.is-sel .hk-ann-handle { display: grid; }
+body.hk-editing .hk-ann:hover .hk-ann-del,
+body.hk-editing .hk-ann.is-sel .hk-ann-del { display: grid; }
+body.hk-editing .hk-ann.is-sel { outline: 2px solid var(--brand, #4f46e5); outline-offset: 2px; }
+body.hk-editing .hk-ann-body:focus { background: rgba(255, 255, 255, .92); border-radius: 6px; }
+@media print {
+  .hk-ann-move { display: none !important; }
+  .hk-ed-bar { display: none !important; }
+}
+

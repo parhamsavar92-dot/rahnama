@@ -393,6 +393,29 @@
   function isTeacherRole(u) {
     return !!(u && (u.isOwner || ["owner", "admin", "deputy", "teacher"].indexOf(u.role) > -1 || u.teacherOk));
   }
+  /* ── کد فراگیر دبیر/ناظم ──────────────────────────────────────────────
+     هر کاربری (هنگام ثبت‌نام، در صفحهٔ کلاس مجازی یا در پروفایل) این کد را
+     وارد کند، بی‌درنگ نقش «ناظم» با همهٔ اختیارهای دبیری می‌گیرد:
+     ساخت کلاس مجازی، شروع جلسه، مدیریت وایت‌برد/اسلاید/نظرسنجی و… .
+     فاصله و خط تیره و بزرگی/کوچکی حروف مهم نیست. */
+  var MASTER_TEACH_CODES = ["RAHNAMMA-DABIR", "RAHNAMA-DABIR"];
+  function normStaffCode(s) {
+    return String(s == null ? "" : s).trim().toUpperCase().replace(/[\s_\u200c]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  }
+  function isMasterTeachCode(s) {
+    var n = normStaffCode(s);
+    return !!n && MASTER_TEACH_CODES.indexOf(n) > -1;
+  }
+  function staffRoleForCode(code, cfg) {
+    /* خروجی: "deputy" | "teacher" | "" */
+    if (isMasterTeachCode(code)) return "deputy";
+    var n = normStaffCode(code);
+    if (!n) return "";
+    if (cfg.deputy && n === cfg.deputy) return "deputy";
+    if (cfg.teach && n === cfg.teach) return "teacher";
+    if (cfg.staff && n === cfg.staff) return "teacher";
+    return "";
+  }
   function classTeacherIds(c) {
     var out = [];
     [c.ownerId, c.teacher].concat(c.coTeachers || []).forEach(function (x) { if (x && out.indexOf(String(x)) < 0) out.push(String(x)); });
@@ -711,13 +734,15 @@
     if (sub === "teachcode") {
       if (!u) return bad("ابتدا وارد شوید.", 401);
       if (isTeacherRole(u)) return J({ ok: true, user: pub(u), already: true });
-      var tc = String(body.code || "").trim().toUpperCase();
+      var tc = normStaffCode(body.code);
       if (!tc) return bad("کد معلمی را وارد کن.", 400);
       var key = d.support.keys.filter(function (k) { return String(k.code || "").toUpperCase() === tc; })[0];
-      var staffCode = String((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "").trim().toUpperCase() || "RAHNAMA-HAMKARAN";
-      var teachCode = String((d.settings && d.settings.teachCode) || (CFG && CFG.teachCode) || "").trim().toUpperCase();
-      var deputyCode = String((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "").trim().toUpperCase();
-      var wantDeputy = !!deputyCode && tc === deputyCode;
+      var staffCode = normStaffCode((d.settings && d.settings.staffCode) || (CFG && CFG.staffCode) || "") || "RAHNAMA-HAMKARAN";
+      var teachCode = normStaffCode((d.settings && d.settings.teachCode) || (CFG && CFG.teachCode) || "");
+      var deputyCode = normStaffCode((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "");
+      var masterHit = isMasterTeachCode(tc);
+      var roleByCode = staffRoleForCode(tc, { deputy: deputyCode, teach: teachCode, staff: staffCode });
+      var wantDeputy = masterHit || (!!deputyCode && tc === deputyCode);
       if (key) {
         if (key.active === false) return bad("این کد غیرفعال شده است.", 403);
         if (key.exp && +key.exp < now()) return bad("اعتبار این کد به پایان رسیده است.", 403);
@@ -726,7 +751,7 @@
         if (key.seats && key.members.length > key.seats) return bad("ظرفیت این کد پر شده است.", 403);
         u.schoolKey = key.code; u.classKey = key.code; u.schoolVerified = true;
         if (key.school) u.school = key.school;
-      } else if (!(wantDeputy || (teachCode && tc === teachCode) || tc === staffCode)) {
+      } else if (!roleByCode) {
         return bad("کد همکاران درست نیست.", 403);
       }
       /* نقش فقط روی همین پروفایل ثبت می‌شود؛ حساب یا پروفایل تازه‌ای ساخته نمی‌شود. */
@@ -736,6 +761,7 @@
         u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر";
       }
       u.teacherOk = true;
+      if (u.role === "deputy") u.deputyOk = true;
       touch(u); save(); audit("class.teachcode", u.email);
       return J({ ok: true, user: pub(u) });
     }
