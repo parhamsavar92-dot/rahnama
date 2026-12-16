@@ -501,6 +501,26 @@
     report((r && (r.message || String(r))) || "promise rejection", { stack: r && r.stack });
   });
 
+  /* ------------------------------------------------------------ API عمومی (نسخهٔ ۹.۴.۳) */
+  W.OS = {
+    getPrefs: prefs,
+    setPrefs: function (patch) {
+      var p = Object.assign({}, prefs(), patch || {});
+      applyPrefs(p);
+      api("/api/os/prefs", { method: "POST", body: JSON.stringify(p) }).catch(function () { });
+      return p;
+    },
+    resetPrefs: function () {
+      var p = Object.assign({}, PREF_DEF);
+      applyPrefs(p);
+      api("/api/os/prefs", { method: "POST", body: JSON.stringify(p) }).catch(function () { });
+      return p;
+    },
+    loadNotes: loadNotes,
+    openNotes: openNotes,
+    notes: function () { return { items: S.notes.items.slice(), unread: S.notes.unread }; }
+  };
+
   /* ------------------------------------------------------------ نصب */
   function boot() {
     applyPrefs(prefs(), false);

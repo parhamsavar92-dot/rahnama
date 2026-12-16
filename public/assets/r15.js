@@ -254,7 +254,13 @@
   W.rhnTheme = {
     open: open,
     close: close,
-    set: function (accent) { S.accent = accent; paint(); save(); sync(); },
-    mode: function (m) { S.mode = m; paint(); save(); sync(); }
+    set: function (accent) { if (!PALETTES.some(function (p) { return p.id === accent; })) return; S.accent = accent; paint(); save(); sync(); },
+    mode: function (m) { S.mode = m === "dark" ? "dark" : "light"; paint(); save(); sync(); },
+    density: function (v) { if (["comfortable", "compact"].indexOf(v) < 0) return; S.density = v; paint(); save(); sync(); },
+    radius: function (v) { if (["sharp", "round", "soft"].indexOf(v) < 0) return; S.radius = v; paint(); save(); sync(); },
+    fs: function (v) { v = String(v); if (["0.94", "1", "1.08"].indexOf(v) < 0) return; S.fs = v; paint(); save(); sync(); },
+    reset: function () { S = { accent: "ocean", mode: "light", density: "comfortable", radius: "round", fs: "1" }; paint(); save(); sync(); },
+    state: function () { return { accent: S.accent, mode: S.mode, density: S.density, radius: S.radius, fs: String(S.fs) }; },
+    palettes: PALETTES
   };
 })();
