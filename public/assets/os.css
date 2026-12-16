@@ -329,5 +329,31 @@ html[data-theme="dark"] .os-chip { background: #1c2038; border-color: #2a3050; c
 }
 html[data-theme="dark"] .os-head-bell { background: #12151c; border-color: #252b37; color: #c9cfdb; }
 
+/* ── دکمهٔ پنل کنار پروفایل (نسخهٔ ۹.۴.۲) ────────────────────────────
+   پیش‌تر این دکمه کلاس .hk-account داشت و دقیقاً مثل یک پروفایل دوم دیده
+   می‌شد. حالا یک دکمهٔ باریک و متمایز است. */
+.header-nav .hk-panel-link {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  padding: 4px 11px 4px 5px; border-radius: 999px; text-decoration: none;
+  border: 1px solid var(--border-strong, var(--border, #dfe3ee));
+  background: var(--surface, #fff); color: var(--text, #1f2430);
+  font-size: .76rem; font-weight: 800; line-height: 1; white-space: nowrap;
+  transition: border-color .18s, color .18s, transform .18s;
+}
+.header-nav .hk-panel-link:hover {
+  border-color: var(--brand, #5b5bf6); color: var(--brand, #5b5bf6); transform: translateY(-1px);
+}
+.header-nav .hk-panel-link .hk-gear {
+  width: 24px; height: 24px; border-radius: 9px; display: grid; place-items: center;
+  font-size: .82rem; color: #fff; background: linear-gradient(140deg, #1f2937, #111827);
+}
+html[data-theme="dark"] .header-nav .hk-panel-link {
+  background: #12151c; border-color: #262c3a; color: #d5dae6;
+}
+@media (max-width: 720px) {
+  .header-nav .hk-panel-link > span:last-child { display: none; }
+  .header-nav .hk-panel-link { padding: 4px; }
+}
+
 /* منوی «کتاب‌های هشتم» از نوار بالا حذف شد */
 .header-nav .mega-wrap { display: none !important; }

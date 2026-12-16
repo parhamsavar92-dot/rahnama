@@ -373,8 +373,13 @@
   function paintAvatar() {
     var nav = $(".header-nav");
     if (!nav) return;
-    var old = $(".hk-account", nav);
-    if (old) old.remove();
+    /* همهٔ چیپ‌های حساب و پنل پاک می‌شوند؛ پیش‌تر فقط اولین `.hk-account`
+       حذف می‌شد و چون چیپ «مدیریت» هم همان کلاس را داشت، با هر بار
+       تازه‌سازی سربرگ یک پروفایل تکراری به نوار بالا اضافه می‌شد. */
+    Array.prototype.forEach.call(
+      nav.querySelectorAll(".hk-account, .hk-admin-link, .hk-panel-link"),
+      function (x) { x.remove(); }
+    );
 
     var a = D.createElement("a");
     a.className = "hk-account";
@@ -418,9 +423,12 @@
 
     if (ME && (ME.role === "admin" || ME.isOwner || ME.role === "teacher" || ME.role === "deputy" || ME.adminTag)) {
       var adm = D.createElement("a");
-      adm.className = "hk-account hk-admin-link";
+      /* چیپ پنل، دیگر شکل و کلاس پروفایل را ندارد تا کنار پروفایل
+         فقط یک دکمهٔ کوچک و متمایز باشد، نه یک پروفایل دوم. */
+      adm.className = "hk-admin-link hk-panel-link";
       adm.href = U(ME && ME.isOwner ? "admin.html" : "admins.html");
-      adm.innerHTML = '<span class="hk-ava" style="background:linear-gradient(140deg,#111827,#374151);color:#fff">⚙</span><span>' +
+      adm.title = ME && ME.isOwner ? "پنل مالک" : "پنل ادمین";
+      adm.innerHTML = '<span class="hk-gear" aria-hidden="true">⚙</span><span>' +
         (ME && ME.isOwner ? "مدیریت" : "پنل ادمین") + "</span>";
       nav.insertBefore(adm, a);
     }
