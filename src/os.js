@@ -292,7 +292,18 @@ export async function handleOs(req, env, route, method, body, q) {
     const title = clean(body.title, 120);
     const text = clean(body.body, 800);
     if (!title) return E("عنوان اعلان لازم است.");
-    const aud = ["all", "students", "staff", "owner"].indexOf(String(body.audience)) > -1 ? String(body.audience) : "all";
+    let aud = ["all", "students", "staff", "owner"].indexOf(String(body.audience)) > -1 ? String(body.audience) : "all";
+    /* پیام مستقیم به یک کاربر مشخص: audience = "uid:<id>".
+       این پیام فقط در فهرست اعلان‌های همان کاربر دیده می‌شود. */
+    if (String(body.audience || "").indexOf("uid:") === 0) {
+      if (!(isOwner(me) || me.role === "admin")) return E("ارسال پیام مستقیم فقط با مالک یا مدیر است.", 403);
+      const tid = clean(String(body.audience).slice(4), 80);
+      if (!tid) return E("کاربر مقصد مشخص نیست.", 400);
+      let target = null;
+      try { target = await env.DB.prepare("SELECT json FROM users WHERE id = ?").bind(tid).first(); } catch (e) { }
+      if (!target) return E("کاربر مقصد پیدا نشد.", 404);
+      aud = "uid:" + tid;
+    }
     const n = {
       id: nid("nt"), t: nowMs(), title, body: text,
       level: ["info", "ok", "warn", "danger"].indexOf(String(body.level)) > -1 ? String(body.level) : "info",

@@ -328,6 +328,38 @@
     return b;
   }
 
+  /* ── زنگ اعلان کنار پروفایل در سربرگ ──────────────────────────────────
+     همان مرکز اعلان را باز می‌کند؛ شمارندهٔ خوانده‌نشده با data-os-bell-badge
+     به‌طور خودکار توسط paintBell تازه می‌شود. */
+  /* ── حذف منوی «کتاب‌های هشتم» از نوار بالا ─────────────────────────── */
+  function removeMegaMenu() {
+    var all = D.querySelectorAll(".header-nav .mega-wrap, header .mega-wrap");
+    for (var i = 0; i < all.length; i++) { try { all[i].remove(); } catch (e) { } }
+  }
+
+  function ensureHeaderBell() {
+    var nav = D.querySelector(".header-nav") || D.querySelector(".header-inner");
+    if (!nav) return;
+    var acc0 = nav.querySelector(".hk-account:not(.hk-admin-link)") || nav.querySelector(".hk-account");
+    var b = D.getElementById("os-head-bell");
+    if (b && b.parentNode === nav) {
+      if (acc0 && b.nextSibling !== acc0) nav.insertBefore(b, acc0);
+      return;
+    }
+    if (b && b.parentNode) { try { b.parentNode.removeChild(b); } catch (e) { } }
+    b = el("button", "os-head-bell");
+    b.id = "os-head-bell";
+    b.type = "button";
+    b.title = "اعلان‌ها";
+    b.setAttribute("aria-label", "اعلان‌ها");
+    b.innerHTML = BELL_SVG + '<span class="os-badge" data-os-bell-badge hidden>0</span>';
+    b.onclick = openNotes;
+    var acc = nav.querySelector(".hk-account:not(.hk-admin-link)") || nav.querySelector(".hk-account");
+    if (acc && acc.parentNode === nav) nav.insertBefore(b, acc);
+    else nav.appendChild(b);
+    try { paintBell(); } catch (e) { }
+  }
+
   function ensureDkButtons() {
     ["dk-rail", "dk-bar"].forEach(function (cls) {
       var host = D.querySelector("." + cls);
@@ -472,8 +504,11 @@
   /* ------------------------------------------------------------ نصب */
   function boot() {
     applyPrefs(prefs(), false);
-    ensureStatusSlot();
     buildDock();
+    ensureHeaderBell();
+    setInterval(ensureHeaderBell, 2500);
+    removeMegaMenu();
+    setInterval(removeMegaMenu, 1500);
     paintStatus();
     setInterval(ensureDkButtons, 2000);
     setTimeout(maybeGate, 350);
@@ -483,7 +518,8 @@
     W.addEventListener("online", function () { toast("اتصال برگشت", "ok"); probe(); });
     W.addEventListener("offline", function () { toast("اتصال قطع شد؛ تغییرها روی همین دستگاه می‌مانند", "warn", 5000); });
     loadNotes();
-    setInterval(loadNotes, 120000);
+    setInterval(loadNotes, 30000);
+    W.addEventListener("focus", function () { if (D.visibilityState !== "hidden") loadNotes(); });
     /* اعلان زنده: اگر لایهٔ live فعال است، به رویداد notify گوش بده */
     try {
       if (W.HK && W.HK.live && W.HK.live.on) {

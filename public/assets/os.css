@@ -310,3 +310,24 @@ html[data-theme="dark"] .os-chip { background: #1c2038; border-color: #2a3050; c
   .os-gate-card { padding: 22px 17px 16px; border-radius: 18px; }
   .os-gate-card h2 { font-size: 1.15rem; }
 }
+
+
+/* ── زنگ اعلان کنار پروفایل در سربرگ (نسخهٔ ۹.۴) ───────────────────── */
+.os-head-bell {
+  position: relative; display: inline-grid; place-items: center; flex: 0 0 40px;
+  width: 40px; height: 40px; padding: 0; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--border, #e5e7ef); background: var(--surface, #fff);
+  color: var(--text-soft, #475569); transition: .18s;
+}
+.os-head-bell:hover { border-color: var(--brand, #5b5bf6); color: var(--brand, #5b5bf6); background: var(--surface-2, #f5f8ff); }
+.os-head-bell svg { width: 20px; height: 20px; }
+.os-head-bell .os-badge {
+  position: absolute; top: -5px; inset-inline-end: -5px; min-width: 17px; height: 17px;
+  padding: 0 4px; border-radius: 99px; background: var(--err, #dc2626); color: #fff;
+  font-size: 10px; font-weight: 800; display: grid; place-items: center; line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface, #fff);
+}
+html[data-theme="dark"] .os-head-bell { background: #12151c; border-color: #252b37; color: #c9cfdb; }
+
+/* منوی «کتاب‌های هشتم» از نوار بالا حذف شد */
+.header-nav .mega-wrap { display: none !important; }

@@ -2865,6 +2865,8 @@
     panel.innerHTML = grid;
     wrap.appendChild(panel);
     nav.appendChild(wrap);
+    /* منوی «کتاب‌های هشتم» از نوار بالا حذف شده است. */
+    try { wrap.remove(); } catch (e) { }
 
     [["دستیار هوشمند", "ai.html"], ["داشبورد", "dashboard.html"], ["آزمون جامع", "exam.html"],
      ["فلش‌کارت", "flashcards.html"], ["درباره ما", "about.html"]].forEach(function (p) {

@@ -72,7 +72,7 @@
     + ".hk-back[data-mode=server] .d{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}"
     + ".hk-kbd{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--border,#e5e7ef);border-radius:8px;"
     + "padding:2px 6px;font:700 10.5px/1.5 ui-monospace,monospace;color:var(--muted,#6b7280);background:var(--surface-2,#f6f7fb);cursor:pointer}"
-    + "@media(max-width:760px){.hk-plus .hk-kbd{display:none}.hk-plus{gap:5px}.hk-seg a{min-width:26px;height:24px;padding:0 5px}}"
+    + "@media(max-width:760px){.hk-plus{gap:5px}.hk-seg a{min-width:26px;height:24px;padding:0 5px}}"
     /* پالت */
     + ".hk-cmdk{position:fixed;inset:0;z-index:10000;display:none;align-items:flex-start;justify-content:center;"
     + "padding:12vh 14px 24px;background:rgba(6,10,18,.55);backdrop-filter:blur(6px)}"
@@ -126,11 +126,15 @@
     chip.href = rootPath() + "server-status.html";
     chip.title = "وضعیت دادهٔ همگانی";
 
-    var kbd = el("button", "hk-kbd", "⌘K جست‌وجو");
+    var kbd = el("button", "hk-kbd hk-kbd-icon",
+      '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>');
     kbd.type = "button";
+    kbd.title = "جست‌وجو";
+    kbd.setAttribute("aria-label", "جست‌وجو");
+    kbd.style.cssText = "width:38px;height:38px;padding:0;display:inline-grid;place-items:center;border-radius:12px;flex:0 0 38px";
     kbd.addEventListener("click", function () { openPalette(); });
 
-    wrap.appendChild(chip);
+    /* نشان «زنده/محلی» (وضعیت سرور) از نوار بالا برداشته شد؛ فقط ذره‌بین جست‌وجو می‌ماند. */
     wrap.appendChild(kbd);
 
     /* پیش از دکمهٔ پوسته/حساب، اگر بود */

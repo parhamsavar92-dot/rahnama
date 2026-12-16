@@ -342,6 +342,7 @@
         "<td>" + fa(u.lessonsRead) + "</td><td>" + fa(u.exams) + "</td><td>" + fa(u.studyMinutes) + "</td>" +
         "<td>" + (u.lastLogin ? jdate(u.lastLogin) : "—") + "</td>" +
         '<td><div class="adm-row-actions">' +
+          (isOwnerMe ? '<button data-act="msg" data-id="' + u.id + '" title="ارسال پیام مستقیم به این کاربر">پیام</button>' : "") +
           '<button data-act="view" data-id="' + u.id + '">جزئیات</button>' +
           (canEdit ? '<button data-act="edit" data-id="' + u.id + '">ویرایش</button>' : "") +
           (isOwnerMe ? '<button data-act="tick" data-id="' + u.id + '">' + (u.verified ? "برداشتن تیک" : "تیک آبی") + "</button>" : "") +
@@ -595,12 +596,49 @@
     });
   }
 
+  function openMsg(id) {
+    var u = STATE.users.filter(function (x) { return x.id === id; })[0];
+    var m = $("#admMsgModal");
+    if (!m || !u) return;
+    $("#amId").value = id;
+    var nm = $("#amName"); if (nm) nm.textContent = u.name || "کاربر";
+    var tt = $("#amTitle"); if (tt) tt.value = "پیام از طرف مالک";
+    var tx = $("#amText"); if (tx) tx.value = "";
+    m.classList.add("open");
+    setTimeout(function () { if (tx) try { tx.focus(); } catch (e) { } }, 60);
+  }
+
   function boot() {
     $("#admSide").addEventListener("click", function (e) {
       var b = e.target.closest("[data-nav]");
       if (b) show(b.getAttribute("data-nav"));
     });
     $("#admMenu").addEventListener("click", function () { $("#admSide").classList.toggle("open"); });
+
+    /* پنجرهٔ پیام مستقیم به کاربر */
+    var msgModal = $("#admMsgModal");
+    if (msgModal) {
+      msgModal.addEventListener("click", function (e) {
+        if (e.target === msgModal || (e.target.closest && e.target.closest("[data-msg-close]"))) msgModal.classList.remove("open");
+      });
+    }
+    var amSend = $("#amSend");
+    if (amSend) amSend.addEventListener("click", function () {
+      var id = ($("#amId") || {}).value || "";
+      var title = (($("#amTitle") || {}).value || "").trim() || "پیام از طرف مالک";
+      var text = (($("#amText") || {}).value || "").trim();
+      if (!id) return;
+      if (!text) { toast("متن پیام را بنویس"); return; }
+      amSend.disabled = true;
+      api("POST", "/api/notify", { title: title, body: text, audience: "uid:" + id, level: "info" })
+        .then(function () {
+          toast("پیام ارسال شد؛ کاربر آن را کنار پروفایل خود می‌بیند");
+          var tx = $("#amText"); if (tx) tx.value = "";
+          if (msgModal) msgModal.classList.remove("open");
+        })
+        .catch(function (e) { toast(e.message); })
+        .then(function () { amSend.disabled = false; });
+    });
 
     // جدول کاربران
     $("#admTable").addEventListener("click", function (e) {
@@ -612,6 +650,7 @@
       if (!b) return;
       var id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
       if (act === "view") { openUserDetail(id); return; }
+      if (act === "msg") { openMsg(id); return; }
       if (act === "edit") openUser(id);
       if (act === "tick") {
         var row = STATE.users.filter(function (x) { return x.id === id; })[0];
