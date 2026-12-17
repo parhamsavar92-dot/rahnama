@@ -21,7 +21,7 @@ import { handleOs } from "./os.js";
    حالت بدون سرور (اپ اندروید / فایل محلی) هم یکسان رفتار شود. */
 const OWNER_DEFAULT = "parham.savar92@gmail.com";
 const OWNER_PASSWORD_DEFAULT = "Parham2273";
-const VERSION = "9.4.4";
+const VERSION = "9.5.0";
 const ITER = 100000;               // سقف PBKDF2 در Workers
 const SESSION_MS = 30 * 864e5;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -1942,6 +1942,136 @@ async function handleTranslate(env, body) {
   return json({ texts: out });
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   پیوست‌های دستیار: تصویر (تحلیل بینایی)، فایل متنی، و ساخت تصویر
+   ══════════════════════════════════════════════════════════════════════════ */
+const AI_VISION_CHAIN = ["@cf/meta/llama-3.2-11b-vision-instruct", "@cf/llava-hf/llava-1.5-7b-hf"];
+
+/* تصاویر پیوست‌شده به شکل data:image/...;base64,... — حداکثر ۳ تصویر */
+function aiImagesOf(body) {
+  const out = [];
+  const arr = Array.isArray(body && body.images) ? body.images : [];
+  for (const it of arr) {
+    if (out.length >= 3) break;
+    const s = String(it || "");
+    if (!/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) continue;
+    if (s.length > 9000000) continue;
+    out.push(s);
+  }
+  return out;
+}
+
+/* فایل‌های متنی پیوست — حداکثر ۴ فایل، هر کدام ۳۰ هزار نویسه، مجموع ۶۰ هزار */
+function aiFilesOf(body) {
+  const out = [];
+  const arr = Array.isArray(body && body.files) ? body.files : [];
+  let total = 0;
+  for (const f of arr) {
+    if (out.length >= 4 || total >= 60000) break;
+    if (!f) continue;
+    const name = String(f.name || "فایل").slice(0, 120);
+    let text = String(f.text || "");
+    if (!text.trim()) continue;
+    const room = Math.min(30000, 60000 - total);
+    if (text.length > room) text = text.slice(0, room);
+    total += text.length;
+    out.push({ name, text });
+  }
+  return out;
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+function bytesToB64(u8) {
+  let bin = "";
+  const CH = 0x8000;
+  for (let i = 0; i < u8.length; i += CH) {
+    bin += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + CH)));
+  }
+  return btoa(bin);
+}
+
+/* تحلیل تصویر با مدل بینایی Workers AI؛ خروجی: متن توصیف و پاسخ به پرسش */
+async function aiVision(env, images, question) {
+  if (!env.AI) throw new Error("no-vision-binding");
+  const prompt = "تو مدل بینایی دقیق دستیار آموزشی «رهنما» هستی. تصویر(های) پیوست‌شده را با دقت ببین و تحلیل کن. " +
+    "۱) هرچه می‌بینی توصیف کن: متن‌ها را عیناً و کامل بازنویسی کن، شکل‌ها و نمودارها را توضیح بده، شماره‌ها، گزینه‌ها و جدول‌ها را دقیق بنویس. " +
+    "۲) اگر تصویر صفحهٔ کتاب، جزوه، تمرین یا آزمون است، همهٔ سؤال‌ها و گزینه‌ها را بازنویسی کن و سپس اگر پرسش کاربر آمده به آن پاسخ بده. " +
+    "۳) اگر تصویر عکس واقعی یا شیء است، اجزای آن را نام ببر و کاربردش را بگو. " +
+    "۴) هرگز چیزی که در تصویر نیست نساز؛ اگر بخشی خوانا نیست صریح بگو خوانا نیست. " +
+    "پاسخ را فارسی و منظم بنویس.\n\nپرسش کاربر:\n" + String(question || "این تصویر را کامل تحلیل کن.").slice(0, 1500);
+  let lastErr = null;
+  for (const model of AI_VISION_CHAIN) {
+    try {
+      let txt = "";
+      if (model.indexOf("llava") > -1) {
+        const bytes = images.map((u) => b64ToBytes(u.slice(u.indexOf(",") + 1)));
+        const out = await env.AI.run(model, { image: bytes, prompt, max_tokens: 1400 });
+        txt = (out && (out.response || out.result || out.description)) || "";
+      } else {
+        const messages = [{
+          role: "user",
+          content: [{ type: "text", text: prompt }].concat(images.map((u) => ({ type: "image_url", image_url: { url: u } })))
+        }];
+        const out = await env.AI.run(model, { messages, max_tokens: 1400, temperature: 0.2 });
+        txt = (out && (out.response || out.result || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content))) || "";
+      }
+      txt = String(txt || "").trim();
+      if (txt) return txt;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("vision unavailable");
+}
+
+/* خروجی مدل‌های تصویرساز را به data URL تبدیل می‌کند */
+async function aiImageData(out) {
+  if (!out) return "";
+  let v = out;
+  if (typeof out === "object" && !(out instanceof ArrayBuffer) && typeof out.image === "string") v = out.image;
+  if (typeof v === "string") {
+    if (v.indexOf("data:image/") === 0) return v;
+    const b64 = v.replace(/\s+/g, "");
+    if (b64.length < 64) return "";
+    const mime = b64.indexOf("/9j/") === 0 ? "image/jpeg" : "image/png";
+    return "data:" + mime + ";base64," + b64;
+  }
+  try {
+    if (typeof Response !== "undefined" && v instanceof Response) v = await v.arrayBuffer();
+    else if (v && typeof v.getReader === "function") v = await new Response(v).arrayBuffer();
+    else if (v && v.buffer instanceof ArrayBuffer) v = new Uint8Array(v.buffer, v.byteOffset || 0, v.byteLength);
+  } catch (e) { return ""; }
+  if (v instanceof ArrayBuffer) v = new Uint8Array(v);
+  if (Array.isArray(v)) v = new Uint8Array(v);
+  if (v instanceof Uint8Array && v.length > 64) {
+    const mime = (v[0] === 0xff && v[1] === 0xd8) ? "image/jpeg" : "image/png";
+    return "data:" + mime + ";base64," + bytesToB64(v);
+  }
+  return "";
+}
+
+async function aiImage(env, prompt) {
+  const tries = [
+    { model: "@cf/black-forest-labs/flux-1-schnell", input: { prompt, steps: 4 } },
+    { model: "@cf/stabilityai/stable-diffusion-xl-base-1.0", input: { prompt } },
+    { model: "@cf/lykon/dreamshaper-8-lcm", input: { prompt } }
+  ];
+  let lastErr = null;
+  for (const t2 of tries) {
+    try {
+      const out = await env.AI.run(t2.model, t2.input);
+      const d = await aiImageData(out);
+      if (d) return { image: d, model: t2.model };
+      lastErr = new Error("empty image from " + t2.model);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("image unavailable");
+}
+
 async function handleAI(env, req, body, uid, store) {
   /* حالت تعمیر دستیار: تا وقتی AI_MAINTENANCE در .env برابر 0 نشود،
      هیچ درخواستی به موتور هوش مصنوعی نمی‌رسد. */
@@ -2014,6 +2144,21 @@ async function handleAI(env, req, body, uid, store) {
   if (!(await hit(env.DB, "aih:" + uid, aiHourly, 3600e3))) {
     return err("سقف تو " + aiHourly + " پرسش در ساعت است. یک ساعت دیگر دوباره امتحان کن.", 429);
   }
+
+  /* ── ساخت تصویر: POST /api/ai/image { prompt } ───────────────────────── */
+  if (/\/api\/ai\/image$/.test(reqPath) && req.method === "POST") {
+    const prompt = String(body.prompt || "").trim().slice(0, 1500);
+    if (!prompt) return err("برای ساخت تصویر، موضوع تصویر را بنویس.");
+    if (!env.AI) return err("سرویس تصویرسازی روی این سرور فعال نیست.", 503);
+    try {
+      const r = await aiImage(env, "تصویرسازی آموزشی برای دانش‌آموز، با کیفیت و روشن، بدون واترمارک و بدون نوشتهٔ اضافه. " + prompt);
+      await bumpAI(env, "workersai");
+      await aiQuotaBump(env, q.key, q.used);
+      return json({ ok: true, image: r.image, model: r.model, prompt });
+    } catch (e) {
+      return json({ error: "ساخت تصویر در این لحظه ممکن نشد. کمی بعد دوباره امتحان کن.", detail: String(e && e.message || e).slice(0, 160) }, { status: 502 });
+    }
+  }
   const msgs = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
   if (!msgs.length) return err("پیام خالی است.");
   const clean = msgs.map((m) => ({
@@ -2058,6 +2203,25 @@ async function handleAI(env, req, body, uid, store) {
   if (outLang === "en") SYS += "\n\nAlways answer in fluent, natural English, even if the question is written in Persian. Keep formulas and code unchanged.";
   else if (outLang === "ar") SYS += "\n\nAlways answer in clear Modern Standard Arabic, even if the question is written in Persian.";
   else if (outLang === "auto") SYS += "\n\nAnswer in the same language the user wrote in (Persian question → Persian answer, English question → English answer).";
+
+  /* ---- پیوست‌های کاربر: فایل متنی و تصویر ---- */
+  const FILES = aiFilesOf(body);
+  const IMGS = aiImagesOf(body);
+  if (FILES.length) {
+    SYS += "\n\n— فایل‌های پیوست کاربر (محتوای واقعی؛ این‌ها را کامل بخوان، خلاصه یا تحلیل کن و پاسخ را بر پایهٔ همین‌ها بده) —\n" +
+      FILES.map((f) => "«" + f.name + "»:\n" + f.text).join("\n\n");
+  }
+  if (IMGS.length) {
+    let vt = "";
+    try {
+      vt = await aiVision(env, IMGS, (lastUserMsg ? lastUserMsg.content : "") + (FILES.length ? "\n\nمتن فایل پیوست:\n" + FILES.map((f) => f.text).join("\n").slice(0, 3000) : ""));
+    } catch (e) { vt = ""; }
+    if (vt) {
+      SYS += "\n\n— تحلیل تصویر پیوست (نتیجهٔ مدل بینایی روی همین تصویرها؛ آن را مبنای پاسخ قرار بده، متن‌های خوانده‌شده را بازنویسی کن و چیزی که در تصویر نیست نساز) —\n" + vt;
+    } else {
+      SYS += "\n\n— کاربر تصویری پیوست کرده اما تحلیل خودکار تصویر در این لحظه ممکن نشد. صادقانه بگو تصویر را نتوانستی ببینی و از کاربر بخواه متن یا توضیح تصویر را بنویسد. —";
+    }
+  }
 
   /* ---- وصل‌کردن به منابع: سایت + جهان زنده ---- */
   const asked = conv.filter((m) => m.role === "user").map((m) => m.content).join(" ").slice(-1200);

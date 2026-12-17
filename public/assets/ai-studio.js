@@ -37,6 +37,7 @@
     abort: null,
     web: true,
     attach: null,
+    img: null,
     online: null,       /* true | false | null */
     aiReady: null,
     auth: null,
@@ -74,6 +75,66 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function nowISO() { return new Date().toISOString(); }
+
+  /* ---------- فایل، تصویر و دانلود ---------- */
+  var MAX_FILE_CHARS = 30000;
+  function extOf(lang) {
+    var m = { js: "js", javascript: "js", ts: "ts", jsx: "jsx", tsx: "tsx", html: "html", htm: "html", css: "css", json: "json", csv: "csv", md: "md", markdown: "md", py: "py", python: "py", java: "java", c: "c", cpp: "cpp", cs: "cs", php: "php", sql: "sql", sh: "sh", bash: "sh", xml: "xml", svg: "svg", yaml: "yml", yml: "yml", txt: "txt", text: "txt", diff: "diff", tex: "tex", latex: "tex" };
+    return m[String(lang || "").toLowerCase()] || "txt";
+  }
+  function downloadText(name, text, mime) {
+    try {
+      var blob = new Blob([String(text == null ? "" : text)], { type: (mime || "text/plain") + ";charset=utf-8" });
+      var a = D.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = String(name || "rahnama-file").replace(/[\\/:*?"<>|]/g, "-").slice(0, 80);
+      D.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { rej(new Error("image-load")); };
+      im.src = src;
+    });
+  }
+  function shrinkImg(im, max, q) {
+    var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    if (!w || !h) return "";
+    var r = Math.min(1, max / Math.max(w, h));
+    var c = D.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * r)); c.height = Math.max(1, Math.round(h * r));
+    var x = c.getContext("2d");
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0, c.width, c.height);
+    try { return c.toDataURL("image/jpeg", q); } catch (e) { return ""; }
+  }
+  function readImageFile(file, max, q) {
+    return new Promise(function (res, rej) {
+      var rd = new FileReader();
+      rd.onload = function () { loadImg(String(rd.result)).then(function (im) { res(shrinkImg(im, max, q)); }).catch(rej); };
+      rd.onerror = function () { rej(new Error("read")); };
+      rd.readAsDataURL(file);
+    });
+  }
+  function acceptImage(file) {
+    var nm = (file && file.name) || "تصویر";
+    readImageFile(file, 1400, 0.86).then(function (d) {
+      if (!d) throw new Error("empty-image");
+      S.img = { name: nm, data: d, thumb: "" };
+      renderAttach();
+      loadImg(d).then(function (im) {
+        var th = shrinkImg(im, 420, 0.6);
+        if (S.img && S.img.data === d && th) { S.img.thumb = th; renderAttach(); }
+      }).catch(function () { });
+    }).catch(function () {
+      if (W.HK && W.HK.toast) W.HK.toast("خواندن تصویر ناموفق بود؛ تصویر دیگری امتحان کن.", "bad");
+    });
+  }
+
   function load() {
     try {
       var a = JSON.parse(W.localStorage.getItem(LS_CHATS) || "[]");
@@ -82,12 +143,21 @@
     S.active = W.localStorage.getItem(LS_ACTIVE) || null;
   }
   function save() {
+    S.chats.sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
+    if (S.chats.length > MAX_CHATS) S.chats.length = MAX_CHATS;
     try {
-      S.chats.sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
-      if (S.chats.length > MAX_CHATS) S.chats.length = MAX_CHATS;
       W.localStorage.setItem(LS_CHATS, JSON.stringify(S.chats));
       if (S.active) W.localStorage.setItem(LS_ACTIVE, S.active);
+      return;
     } catch (e) { }
+    /* حافظه پر شد: ابتدا تصاویرِ گفتگوهای دیگر، سپس متن‌های بلند حذف می‌شوند */
+    try {
+      S.chats.forEach(function (c) {
+        if (c.id === S.active) return;
+        (c.messages || []).forEach(function (m) { delete m.image; delete m.img; delete m.thumb; });
+      });
+      W.localStorage.setItem(LS_CHATS, JSON.stringify(S.chats));
+    } catch (e2) { }
   }
   function chat() {
     return S.chats.filter(function (c) { return c.id === S.active; })[0] || null;
@@ -119,7 +189,8 @@
     var text = String(src || "").replace(/\r\n/g, "\n");
     var blocks = [];
     text = text.replace(/```([a-zA-Z0-9+#-]*)\n?([\s\S]*?)```/g, function (m, lang, code) {
-      blocks.push('<pre><button class="cp" type="button">کپی</button><code>' + esc(code.replace(/\n$/, "")) + "</code></pre>");
+      var lg = String(lang || "").toLowerCase();
+      blocks.push('<pre data-lang="' + esc(lg) + '"><button class="cp" type="button">کپی</button><button class="cdl" type="button" title="دانلود این کد به صورت فایل">دانلود ' + esc(lang ? extOf(lg) : "txt") + '</button><code>' + esc(code.replace(/\n$/, "")) + "</code></pre>");
       return "\n\u0000B" + (blocks.length - 1) + "\u0000\n";
     });
 
@@ -358,6 +429,7 @@
       '<button data-mact="deepen" data-i="' + idx + '" type="button" title="عمیق‌تر و کامل‌تر کن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="m8 14 4-4 4 4"/><path d="M5 5h14"/></svg>عمیق‌تر</button>' +
       '<button data-mact="continue" data-i="' + idx + '" type="button" title="ادامهٔ پاسخ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h12"/><path d="m13 8 4 4-4 4"/></svg>ادامه</button>' +
       '<button data-mact="cards" data-i="' + idx + '" type="button" title="از این پاسخ فلش‌کارت بساز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="9" rx="2"/><path d="M7 18h11a2 2 0 0 0 2-2V9"/></svg>فلش‌کارت</button>' +
+      '<button data-mact="dl" data-i="' + idx + '" type="button" title="دانلود این پاسخ به صورت فایل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>دانلود فایل</button>' +
       '<button data-mact="regen" data-i="' + idx + '" type="button" title="پاسخ تازه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>دوباره</button>' +
       "</div>";
   }
@@ -386,6 +458,8 @@
       var isUser = m.role === "user";
       return '<article class="msg ' + (isUser ? "user" : "bot") + '" data-i="' + i + '">' + avatar(m.role) +
         '<div class="msg-body"><div class="msg-who">' + (isUser ? "تو" : "لنسیج ای ای") + "</div>" +
+        (m.img ? '<figure class="msg-att"><img src="' + esc(m.img) + '" alt="تصویر پیوست کاربر" loading="lazy"></figure>' : "") +
+        (m.image ? '<figure class="msg-img"><img src="' + esc(m.image) + '" alt="تصویر ساخته‌شده" loading="lazy"><figcaption><a download="rahnama-image-' + (i + 1) + '.jpg" href="' + esc(m.image) + '">دانلود تصویر</a></figcaption></figure>' : "") +
         '<div class="msg-text md">' + md(m.content || "_(بدون متن)_") + "</div>" +
         (m.notice ? '<div class="notice" style="margin-top:8px">' + esc(m.notice) + "</div>" : "") +
         sourcesHtml(m.sources) + actsHtml(m.role, i) + "</div></article>";
@@ -447,6 +521,7 @@
     var m = { role: role, content: content };
     if (extra && extra.sources) m.sources = extra.sources;
     if (extra && extra.notice) m.notice = extra.notice;
+    if (extra && extra.img) m.img = extra.img;
     c.messages.push(m);
     c.updated = nowISO();
     if (!c.title && role === "user") {
@@ -483,20 +558,80 @@
     return wrap;
   }
 
+  /* ---------- ساخت تصویر ---------- */
+  function wantsImage(t) {
+    var s = String(t || "").trim();
+    if (!s) return false;
+    if (/^\/(عکس|تصویر|نقاشی|image|img)\s+/i.test(s)) return true;
+    if (/\b(draw|generate|create|make)\b[^.?!]{0,40}\b(image|picture|illustration|poster|drawing|photo)\b/i.test(s)) return true;
+    if (/(عکس|تصویر|نقاشی|طرح|پوستر|تصویرسازی|ایلوستریشن)[^.?!؟]{0,40}(بساز|بکش|تولید|درست کن|رندر|بسازم|بکشید)/.test(s)) return true;
+    return false;
+  }
+  function sendImage(prompt) {
+    var text = String(prompt || "").trim().replace(/^\/(عکس|تصویر|نقاشی|image|img)\s+/i, "");
+    if (!text) return;
+    addMsg("user", text, { title: text });
+    el.input.value = ""; autoGrow(); updateCount();
+    renderThread(); renderList(); scrollDown(true);
+
+    var shell = appendAssistantShell();
+    var textEl = $(".msg-text", shell);
+    if (textEl) textEl.innerHTML = '<div class="thinking"><i></i><i></i><i></i></div><div class="img-wait">در حال ساخت تصویر…</div>';
+    setBusy(true);
+    S.abort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+    fetch("/api/ai/image", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: text }),
+      signal: S.abort ? S.abort.signal : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) { return { res: res, j: j || {} }; });
+    }).then(function (r) {
+      if (!r.res.ok || !r.j.image) {
+        var msg = r.j.error || "ساخت تصویر انجام نشد.";
+        throw { friendly: msg };
+      }
+      var c2 = chat();
+      if (c2) {
+        c2.messages.push({ role: "assistant", content: "🎨 تصویر ساخته شد: «" + text + "»", image: r.j.image });
+        c2.updated = nowISO(); save();
+      }
+      setBusy(false); renderThread(); renderList(); scrollDown(true);
+    }).catch(function (e) {
+      if (e && e.name === "AbortError") { setBusy(false); renderThread(); return; }
+      var c2 = chat();
+      if (c2) {
+        c2.messages.push({ role: "assistant", content: "ساخت تصویر انجام نشد. " + ((e && (e.friendly || e.message)) || "") + "\n\nمی‌توانی همان موضوع را به‌صورت متن از من بخواهی تا توضیح کامل بدهم." });
+        c2.updated = nowISO(); save();
+      }
+      setBusy(false); renderThread(); renderList(); scrollDown(true);
+    });
+  }
+
   function send(forced) {
     if (S.busy) { stop(); return; }
     var text = (forced != null ? String(forced) : el.input.value).trim();
-    if (!text && !S.attach) return;
+    if (!text && !S.attach && !S.img) return;
     if (text.length > MAX_INPUT) text = text.slice(0, MAX_INPUT);
+    /* «یک عکس از ... بساز» → مسیر تصویرسازی */
+    if (!S.attach && !S.img && wantsImage(text)) { sendImage(text); return; }
 
-    var payloadText = text, attachName = "";
+    var payloadText = text, attachName = "", filesPayload = null, imgName = "", imgData = "", imgThumb = "";
     if (S.attach) {
       attachName = S.attach.name;
-      payloadText = (text ? text + "\n\n" : "") + "📎 فایل «" + S.attach.name + "»:\n\n" + S.attach.text;
-      S.attach = null; renderAttach();
+      filesPayload = [{ name: S.attach.name, text: S.attach.text }];
+      payloadText = (text ? text + "\n\n" : "") + "📎 فایل «" + S.attach.name + "» برای تحلیل پیوست شد. (" + fa(S.attach.text.length) + " نویسه)";
+      S.attach = null;
     }
+    if (S.img) {
+      imgName = S.img.name; imgData = S.img.data; imgThumb = S.img.thumb || "";
+      payloadText = (text || "این تصویر را تحلیل کن.") + "\n\n🖼 تصویر «" + imgName + "» برای تحلیل پیوست شد.";
+      S.img = null;
+    }
+    renderAttach();
 
-    addMsg("user", payloadText, { title: text || attachName });
+    addMsg("user", payloadText, { title: text || imgName || attachName, img: imgThumb || null });
     el.input.value = ""; autoGrow(); updateCount();
     renderThread(); renderList(); scrollDown(true);
 
@@ -520,6 +655,8 @@
       stream: true
     };
     if (el.model.value) body.provider = el.model.value;
+    if (filesPayload) body.files = filesPayload;
+    if (imgData) body.images = [imgData];
     /* گزینه‌های پنل دستیار (حالت، عمق، طول، قالب، لحن، سخت‌گیری، منبع) —
        ai-pro.js آن‌ها را نگه می‌دارد و سرور اعتبارسنجی می‌کند. */
     try {
@@ -729,9 +866,17 @@
     el.count.style.color = n > MAX_INPUT ? "#d92d20" : "";
   }
   function renderAttach() {
-    if (!S.attach) { el.attachBox.innerHTML = ""; return; }
-    el.attachBox.innerHTML = '<span class="attach-chip">📎 <span>' + esc(S.attach.name) + "</span>" +
-      '<button type="button" id="rmAttach" aria-label="حذف فایل">✕</button></span>';
+    var h = "";
+    if (S.attach) {
+      h += '<span class="attach-chip">📎 <span>' + esc(S.attach.name) + "</span>" +
+        '<button type="button" id="rmAttach" aria-label="حذف فایل">✕</button></span>';
+    }
+    if (S.img) {
+      h += '<span class="attach-chip attach-img">' + (S.img.thumb ? '<img src="' + esc(S.img.thumb) + '" alt="">' : "🖼") +
+        "<span>" + esc(S.img.name) + "</span>" +
+        '<button type="button" id="rmImg" aria-label="حذف تصویر">✕</button></span>';
+    }
+    el.attachBox.innerHTML = h;
   }
 
   /* ---------- وضعیت ---------- */
@@ -849,17 +994,37 @@
     $("#attachBtn").addEventListener("click", function () { $("#fileInput").click(); });
     $("#fileInput").addEventListener("change", function () {
       var f = this.files && this.files[0];
+      this.value = "";
       if (!f) return;
+      if (/^image\//i.test(f.type)) { acceptImage(f); return; }
       var rd = new FileReader();
       rd.onload = function () {
-        S.attach = { name: f.name, text: String(rd.result || "").slice(0, 12000) };
+        var txt = String(rd.result || "");
+        var cut = false;
+        if (txt.length > MAX_FILE_CHARS) { txt = txt.slice(0, MAX_FILE_CHARS); cut = true; }
+        S.attach = { name: f.name, text: txt };
         renderAttach();
+        if (cut) { if (W.HK && W.HK.toast) W.HK.toast("فایل بزرگ بود؛ " + fa(MAX_FILE_CHARS) + " نویسهٔ اول خوانده شد."); }
       };
+      rd.onerror = function () { if (W.HK && W.HK.toast) W.HK.toast("خواندن فایل ناموفق بود."); };
       rd.readAsText(f);
-      this.value = "";
+    });
+    /* چسباندن تصویر از کلیپ‌بورد (Ctrl+V) */
+    el.input.addEventListener("paste", function (e) {
+      var items = (e.clipboardData && e.clipboardData.items) || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+          var f = items[i].getAsFile();
+          if (!f) continue;
+          e.preventDefault();
+          acceptImage(f);
+          break;
+        }
+      }
     });
     el.attachBox.addEventListener("click", function (e) {
       if (e.target.id === "rmAttach") { S.attach = null; renderAttach(); }
+      if (e.target.id === "rmImg") { S.img = null; renderAttach(); }
     });
 
     /* ورودی صوتی */
@@ -887,6 +1052,14 @@
         copyText(code ? code.textContent : "", cp);
         return;
       }
+      var dlc = e.target.closest(".cdl");
+      if (dlc) {
+        var pre = dlc.closest("pre");
+        var ccode = pre ? pre.querySelector("code") : null;
+        var lg = pre ? (pre.getAttribute("data-lang") || "") : "";
+        downloadText("rahnama-code." + extOf(lg), ccode ? ccode.textContent : "", "text/plain");
+        return;
+      }
       var b = e.target.closest("[data-mact]");
       if (!b) return;
       var i = +b.getAttribute("data-i");
@@ -894,6 +1067,7 @@
       if (!m) return;
       var act = b.getAttribute("data-mact");
       if (act === "copy") copyText(m.content, b);
+      else if (act === "dl") { var cc = chat(); downloadText(((cc && cc.title) || "rahnama") + ".md", m.content || "", "text/markdown"); }
       else if (act === "speak") speak(m.content, b);
       else if (act === "edit") editMsg(i);
       else if (act === "regen") regen(i);
@@ -936,6 +1110,8 @@
       return S.web;
     },
     speak: speak,
+    image: sendImage,
+    attachImage: acceptImage,
     copy: copyText,
     exportChat: exportChat
   };

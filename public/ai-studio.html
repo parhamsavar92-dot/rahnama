@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/icons/favicon.png">
 <link rel="stylesheet" href="assets/fonts.css?v=15">
 <link rel="stylesheet" href="assets/r15.css?v=25">
- <link rel="stylesheet" href="assets/ai-studio.css?v=24">
+ <link rel="stylesheet" href="assets/ai-studio.css?v=25">
  <link rel="stylesheet" href="assets/ai-pro.css?v=26.2">
 <script src="assets/site-look.js" defer></script>
   <link rel="stylesheet" href="assets/os.css?v=8.0">
@@ -231,14 +231,15 @@
   <button type="button" data-p="یک برنامهٔ مطالعهٔ ۷ روزه (روزی ۴۵ دقیقه) برای این درس بده که مرور فاصله‌دار داشته باشد: ">برنامهٔ مطالعه</button>
   <button type="button" data-p="این تمرین را قدم‌به‌قدم حل کن، هر مرحله را توضیح بده و اشتباه‌های رایج را بگو: ">حل تمرین</button>
   <button type="button" data-p="متن زیر را ترجمه کن و نقش دستوری کلمه‌ها را مشخص کن: ">ترجمه و اعراب</button>
+<button type="button" data-p="یک تصویر آموزشی و جذاب دربارهٔ چرخهٔ آب در طبیعت بساز">🎨 ساخت تصویر</button>
 </div>
 
     <div class="composer-wrap">
       <div class="composer" id="composer">
         <div id="attachBox"></div>
-        <textarea id="input" rows="1" placeholder="پیامت را بنویس…  (Enter برای ارسال، Shift+Enter خط تازه)" aria-label="متن پیام"></textarea>
+        <textarea id="input" rows="1" placeholder="پیامت را بنویس یا فایل و تصویر بده…  (Enter برای ارسال، Shift+Enter خط تازه)" aria-label="متن پیام"></textarea>
         <div class="c-row">
-          <button class="c-btn" id="attachBtn" title="افزودن فایل متنی" aria-label="افزودن فایل متنی">
+          <button class="c-btn" id="attachBtn" title="افزودن فایل یا تصویر" aria-label="افزودن فایل یا تصویر">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.6 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg>
           </button>
           <button class="c-btn" id="micBtn" title="ورودی صوتی" aria-label="ورودی صوتی">
@@ -262,9 +263,9 @@
   </div>
 </div>
 
-<input type="file" id="fileInput" accept=".txt,.md,.csv,.json,text/plain" hidden>
+<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.csv,.json,.js,.css,.html,.xml,.py,.yml,.yaml,.log,.srt,text/*" hidden>
 <script src="assets/r15.js?v=26" defer></script>
-<script src="assets/ai-studio.js?v=26.2" defer></script>
+<script src="assets/ai-studio.js?v=27.0" defer></script>
 <script src="assets/ai-pro.js?v=26.2" defer></script>
   <script src="assets/os.js?v=8.0" defer></script>
 <script>
