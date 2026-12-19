@@ -136,7 +136,7 @@
     var n;
     while ((n = w.nextNode())) {
       var raw = n.nodeValue || "";
-      var core = raw.trim();
+      var core = raw.replace(/\s+/g, " ").trim();
       if (core.length < 2) continue;
       var p = n.parentElement;
       if (!p) continue;
@@ -245,7 +245,7 @@
 
   function applyOne(b2, j, i) {
     var tr = j.texts[i] || "";
-    if (!tr) return;
+    if (!tr || tr === b2.core) return;      /* ترجمه‌نشده: نه ذخیره، نه اعمال */
     cache(b2.key, tr);
     try {
       if (b2.type === "n") { if (b2.n.nodeValue && b2.n.nodeValue.trim() === b2.core) { pushTr(b2.n, b2.raw, tr); if (done) done.add(b2.n); } }
@@ -384,10 +384,29 @@
 
   function boot() {
     if (D.title) origTitle = D.title;
+    loadDict();
     apply();
     ensureBtn();
     [300, 900, 2000].forEach(function (ms) { setTimeout(ensureBtn, ms); });
     startObserver();
+  }
+
+  /* واژه‌نامهٔ آمادهٔ رابط (assets/ui-en.json): پرتکرارترین عبارت‌های سایت را
+     بدون هیچ درخواست شبکه‌ای و حتی وقتی سرویس ترجمه در دسترس نیست انگلیسی می‌کند. */
+  var dictLoaded = false;
+  function loadDict() {
+    if (dictLoaded) return;
+    dictLoaded = true;
+    try {
+      fetch("assets/ui-en.json", { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j) return;
+        Object.keys(j).forEach(function (k) { if (!T[k]) T[k] = j[k]; });
+        if (lang() === "en") {
+          /* متن‌های تازه‌یافته را با واژه‌نامه ترجمه کن */
+          collectNodes(); collectAttrs();
+        }
+      }).catch(function () { });
+    } catch (e) { }
   }
 
   W.rhnLang = { get: lang, set: setLang, cycle: cycle, apply: apply, translate: function () { translatePage(lang()); } };

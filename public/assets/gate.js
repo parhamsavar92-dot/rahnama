@@ -134,8 +134,9 @@
          نکرده باشد، داده‌های سایت با پایهٔ ثبت‌نامش باز می‌شود. */
       try {
         var g = String((me.user && me.user.grade) || "");
-        if ((g === "7" || g === "8" || g === "9") && !localStorage.getItem("hk:grade")) {
+        if (g === "7" || g === "8" || g === "9") {
           localStorage.setItem("hk:grade", g);
+          localStorage.setItem("g8:grade", g);
         }
       } catch (e) { }
       allow(); return;

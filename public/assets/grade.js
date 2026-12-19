@@ -33,7 +33,12 @@
     var q = new URLSearchParams(location.search).get("g");
     var body = document.body.getAttribute("data-grade");
     var saved = LS ? LS.get("g8:grade", null) : null;
-    var g = q || body || saved || "8";
+    /* پایهٔ کاربر (که در ثبت‌نام/ورود انتخاب کرده) بر پایهٔ ثابتِ صفحه مقدم است؛
+       پیش‌تر data-grade همیشه «۸» بود و هر کس هفتم/نهم ثبت‌نام می‌کرد باز
+       سایت را پایهٔ هشتم می‌دید. پوشهٔ g7/g9 و ?g= همچنان بر همه مقدم‌اند. */
+    var mFold = /\/(g[79])\//.exec(location.pathname || "");
+    var fold = mFold ? mFold[1].slice(1) : null;
+    var g = q || fold || saved || body || "8";
     if (["7", "8", "9"].indexOf(g) === -1) g = "8";
     if (LS) LS.set("g8:grade", g);
     return g;

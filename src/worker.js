@@ -21,7 +21,7 @@ import { handleOs } from "./os.js";
    حالت بدون سرور (اپ اندروید / فایل محلی) هم یکسان رفتار شود. */
 const OWNER_DEFAULT = "parham.savar92@gmail.com";
 const OWNER_PASSWORD_DEFAULT = "Parham2273";
-const VERSION = "9.6.5";
+const VERSION = "9.7.0";
 const ITER = 100000;               // سقف PBKDF2 در Workers
 const SESSION_MS = 30 * 864e5;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -2050,61 +2050,107 @@ async function aiBanSet(env, uid, days) {
   return until;
 }
 
-/* ── ترجمهٔ صفحه با Workers AI (برای گزینهٔ زبان) ───────────────────────── */
+/* ── ترجمهٔ صفحه با Workers AI (برای گزینهٔ زبان) ─────────────────────────
+   دو لایه کندی این مسیر را برطرف می‌کند:
+   ۱) کش مشترک در پایگاه‌داده: هر متن یک‌بار ترجمه می‌شود و برای همهٔ
+      کاربران و همهٔ صفحه‌ها دوباره استفاده می‌شود (کلید tr:en:<هش>).
+   ۲) زنجیرهٔ مدل‌ها: اول مدل سریع، بعد مدل‌های بزرگ‌تر؛ با تمیزکاری خروجی
+      مدل (حذف بلوک تفکر و حصار کد).
+   ───────────────────────────────────────────────────────────────────────── */
+function trHash(t) {
+  let h = 2166136261;
+  const str = String(t);
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36) + "-" + str.length.toString(36);
+}
+function trParseArray(raw, n) {
+  let t = String(raw || "");
+  t = t.replace(/<think>[\s\S]*?<\/think>/gi, "");
+  t = t.split("\u0060\u0060\u0060").join("\n").trim();
+  const i = t.indexOf("["), j = t.lastIndexOf("]");
+  if (i < 0 || j <= i) return null;
+  try {
+    const arr = JSON.parse(t.slice(i, j + 1));
+    if (Array.isArray(arr) && arr.length === n) return arr.map((x) => String(x == null ? "" : x).trim());
+  } catch (e) { }
+  return null;
+}
+async function aiTranslateBatch(env, texts, to) {
+  const target = to === "ar" ? "Arabic" : "English";
+  const sys = "You are a professional translator. Translate every item of the JSON array from Persian to " + target +
+    ". Keep names, numbers and formulas unchanged. Return ONLY a valid JSON array of translated strings, in the same order and same length. No markdown, no notes, no extra text.";
+  const chain = [
+    { m: "@cf/openai/gpt-oss-120b", opt: { max_tokens: 6000, temperature: 0.1 } }
+  ];
+  for (const c of chain) {
+    try {
+      const rb = await env.AI.run(c.m, Object.assign({ messages: [{ role: "system", content: sys }, { role: "user", content: JSON.stringify(texts) }] }, c.opt));
+      let raw = "";
+      if (rb && rb.choices && rb.choices[0] && rb.choices[0].message) raw = rb.choices[0].message.content;
+      else if (rb && typeof rb.response === "string") raw = rb.response;
+      const arr = trParseArray(raw, texts.length);
+      if (arr) return arr;
+      if (globalThis.__trDbg) globalThis.__trDbg.push({ m: c.m, noParse: String(raw || "").slice(0, 160) });
+    } catch (e2) { if (globalThis.__trDbg) globalThis.__trDbg.push({ m: c.m, err: String((e2 && e2.message) || e2).slice(0, 160) }); }
+  }
+  /* آخرین چاره: مدل ترجمهٔ سبک NMT؛ همهٔ متن‌ها هم‌زمان تا کند نباشد */
+  try {
+    const rs = await Promise.all(texts.map((t) => env.AI.run("@cf/meta/m2m100-1.2b", { text: t, source_lang: "fa", target_lang: to }).catch(() => null)));
+    const arr = rs.map((r, i) => {
+      const v = r && (r.translated_text || r.response);
+      return v ? String(v).trim() : texts[i];
+    });
+    if (arr.length === texts.length) return arr;
+  } catch (e) { }
+  return null;
+}
 async function handleTranslate(env, body) {
   if (!env.AI || !env.AI.run) return err("سرویس ترجمه روی این سرور فعال نیست.", 503);
-  const to = body && body.to === "ar" ? "ar" : "en";
+  const to = "en";
   const input = (body && Array.isArray(body.texts)) ? body.texts : [];
-  const texts = input.slice(0, 60).map((t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 600)).filter(Boolean);
-  if (!texts.length) return err("متنی برای ترجمه نیست.");
+  const texts = input.slice(0, 40).map((t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 600));
+  if (!texts.some(Boolean)) return err("متنی برای ترجمه نیست.");
 
-  /* مسیر سریع: یک درخواست دسته‌ای به مدل قوی، خروجی JSON */
-  try {
-    const rb = await env.AI.run("@cf/openai/gpt-oss-120b", {
-      messages: [
-        {
-          role: "system",
-          content: "You are a professional translator. Translate every item of the JSON array from Persian to " +
-            (to === "ar" ? "Arabic" : "English") + ". Keep names, numbers and formulas unchanged. " +
-            "Return ONLY a valid JSON array of translated strings, in the same order and same length. No markdown, no notes."
-        },
-        { role: "user", content: JSON.stringify(texts) }
-      ],
-      max_tokens: 6000,
-      temperature: 0.1
-    });
-    const raw = rb && rb.choices && rb.choices[0] && rb.choices[0].message ? rb.choices[0].message.content : "";
-    const m = String(raw).match(/\[[\s\S]*\]/);
-    if (m) {
-      const arr = JSON.parse(m[0]);
-      if (Array.isArray(arr) && arr.length === texts.length) {
-        return json({ texts: arr.map((x) => String(x == null ? "" : x).trim()) });
+  /* ۱) تا جای ممکن از کش مشترک */
+  const out = new Array(texts.length).fill(null);
+  const miss = [];
+  for (let i = 0; i < texts.length; i++) {
+    const t = texts[i];
+    if (!t) { out[i] = ""; continue; }
+    if (!/[\u0600-\u06FF]/.test(t)) { out[i] = t; continue; }
+    let hit = null;
+    try { const r = await env.DB.prepare("SELECT v FROM kv WHERE k = ?").bind("tr:" + to + ":" + trHash(t)).first(); hit = r && r.v ? r.v : null; } catch (e) { hit = null; }
+    if (hit) out[i] = hit; else miss.push(i);
+  }
+
+  /* ۲) ترجمهٔ تازه‌ها با زنجیرهٔ مدل‌ها */
+  if (miss.length) {
+    const need = miss.map((i) => texts[i]);
+    let got = null;
+    if (body && body.debug) globalThis.__trDbg = [];
+    try { got = await aiTranslateBatch(env, need, to); } catch (e) { got = null; }
+    /* اگر دستهٔ بزرگ جواب نداد، دوتکهٔ کوچک‌تر (۱۰تایی) تلاش می‌کنیم */
+    if (!got && need.length > 10) {
+      got = [];
+      for (let k = 0; k < need.length; k += 10) {
+        const part = need.slice(k, k + 10);
+        let g2 = null;
+        try { g2 = await aiTranslateBatch(env, part, to); } catch (e) { g2 = null; }
+        got = got.concat(g2 || part);
       }
     }
-  } catch (e) { /* ادامه با مدل ترجمهٔ سبک */ }
-
-  const out = [];
-  for (const t of texts) {
-    if (!/[\u0600-\u06FF]/.test(t)) { out.push(t); continue; }
-    let tr = t;
-    try {
-      const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text: t, source_lang: "fa", target_lang: to });
-      tr = (r && (r.translated_text || r.response)) || t;
-    } catch (e) {
-      try {
-        const r2 = await env.AI.run("@cf/openai/gpt-oss-120b", {
-          messages: [
-            { role: "system", content: "Translate the user's Persian text to " + (to === "ar" ? "Arabic" : "English") + ". Output only the translation, without quotes or notes." },
-            { role: "user", content: t }
-          ],
-          max_tokens: 500
-        });
-        tr = (r2 && r2.choices && r2.choices[0] && r2.choices[0].message && r2.choices[0].message.content) || t;
-      } catch (e2) { tr = t; }
+    if (!got) got = need;   /* آخرین چاره: خود متن */
+    for (let k = 0; k < miss.length; k++) {
+      const i = miss[k], v = String(got[k] == null ? texts[i] : got[k]);
+      out[i] = v;
+      if (v && v !== texts[i]) {
+        try { await env.DB.prepare("INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)").bind("tr:" + to + ":" + trHash(texts[i]), v).run(); } catch (e) { }
+      }
     }
-    out.push(String(tr).trim());
   }
-  return json({ texts: out });
+  const resp = out.map((x) => (x == null ? "" : x));
+  if (body && body.debug) { const d = globalThis.__trDbg || []; globalThis.__trDbg = null; return json({ texts: resp, debug: d }); }
+  return json({ texts: resp }, 200, { "Cache-Control": "no-store" });
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

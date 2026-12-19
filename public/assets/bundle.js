@@ -3266,8 +3266,14 @@
   function resolveGrade() {
     var q = new URLSearchParams(location.search).get("g");
     var body = document.body.getAttribute("data-grade");
-    var saved = LS ? LS.get("g8:grade", null) : null;
-    var g = q || body || saved || "8";
+    var saved0 = LS ? LS.get("g8:grade", null) : null;
+    var saved = saved0 == null ? "" : String(saved0);
+    /* پایهٔ کاربر (که در ثبت‌نام/ورود انتخاب کرده) بر پایهٔ ثابتِ صفحه مقدم است؛
+       پیش‌تر data-grade همیشه «۸» بود و هر کس هفتم/نهم ثبت‌نام می‌کرد باز
+       سایت را پایهٔ هشتم می‌دید. پوشهٔ g7/g9 و ?g= همچنان بر همه مقدم‌اند. */
+    var mFold = /\/(g[79])\//.exec(location.pathname || "");
+    var fold = mFold ? mFold[1].slice(1) : null;
+    var g = q || fold || saved || body || "8";
     if (["7", "8", "9"].indexOf(g) === -1) g = "8";
     if (LS) LS.set("g8:grade", g);
     return g;
@@ -7723,12 +7729,12 @@
       setMe: function (u) { ME = u; paintAvatar(); },
       login: function (email, password) {
         return api("POST", "/api/auth/login", { email: email, password: password }).then(function (r) {
-          ME = r.user; paintAvatar(); sync(true); return r.user;
+          ME = r.user; (function(g){try{g=String(g&&g.grade||"");if(g==="7"||g==="8"||g==="9"){localStorage.setItem("hk:grade",g);localStorage.setItem("g8:grade",g)}}catch(e){}})(r.user); paintAvatar(); sync(true); return r.user;
         });
       },
       register: function (payload) {
         return api("POST", "/api/auth/register", payload).then(function (r) {
-          ME = r.user; paintAvatar(); sync(true); return r.user;
+          ME = r.user; (function(g){try{g=String(g&&g.grade||"");if(g==="7"||g==="8"||g==="9"){localStorage.setItem("hk:grade",g);localStorage.setItem("g8:grade",g)}}catch(e){}})(r.user); paintAvatar(); sync(true); return r.user;
         });
       },
       logout: function () {

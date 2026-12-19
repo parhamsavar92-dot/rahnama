@@ -15,6 +15,16 @@
   function toast(m, ms) { W.HK && W.HK.toast ? W.HK.toast(m, ms) : null; }
 
   var ME = null;
+  /* پایهٔ حساب کاربر (۷/۸/۹) را برای همهٔ صفحه‌های سایت به خاطر بسپار */
+  function keepGrade(u) {
+    try {
+      var g = String((u && u.grade) || "");
+      if (g === "7" || g === "8" || g === "9") {
+        localStorage.setItem("hk:grade", g);
+        localStorage.setItem("g8:grade", g);
+      }
+    } catch (e) { }
+  }
   var LAST_SYNC = 0;
 
   /* =============== حساب محلی برای حالت آنلاین و اپ اندروید ===============
@@ -621,6 +631,7 @@
     // وضعیت ورود
     api("GET", "/api/auth/me").then(function (r) {
       ME = r.user;
+      keepGrade(ME);
       paintAvatar();
       // حساب محلی (حالت آنلاین) چیزی برای همگام‌سازی با سرور ندارد
       if (ME && !OFFLINE && !ME.local) {
@@ -638,19 +649,19 @@
       api: api,
       me: function () { return ME; },
       setMe: function (u) {
-        ME = u; paintAvatar();
+        ME = u; keepGrade(u); paintAvatar();
         /* اعلان تغییر هویت: هر بخشی که نام/عکس کاربر را نشان می‌دهد
            بدون رفرش تازه می‌شود (رفع باگ «پروفایل همه‌جا دیده نمی‌شود»). */
         W.dispatchEvent(new CustomEvent("hk:auth", { detail: ME }));
       },
       login: function (email, password) {
         return api("POST", "/api/auth/login", { email: email, password: password }).then(function (r) {
-          ME = r.user; paintAvatar(); sync(true); return r.user;
+          ME = r.user; keepGrade(r.user); paintAvatar(); sync(true); return r.user;
         });
       },
       register: function (payload) {
         return api("POST", "/api/auth/register", payload).then(function (r) {
-          ME = r.user; paintAvatar(); sync(true); return r.user;
+          ME = r.user; keepGrade(r.user); paintAvatar(); sync(true); return r.user;
         }); 
       },
       logout: function () {

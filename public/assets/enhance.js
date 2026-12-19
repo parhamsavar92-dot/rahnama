@@ -404,9 +404,11 @@
       var h = a.getAttribute("href") || "";
       if (/\.html$/.test(h) && h.indexOf("://") === -1) urls.push(a.href);
     });
-    navigator.serviceWorker.controller.postMessage({ type: "PRECACHE_ALL", urls: urls });
+    /* v9: Service Worker خودش فهرست کامل صفحات، اسکریپت‌ها، CSS و داده‌های پایه
+       را دارد؛ دیگر فقط ۱۶ لینکِ همان صفحه ذخیره نمی‌شود. */
+    navigator.serviceWorker.controller.postMessage({ type: "precache-all" });
     btn.classList.add("on");
-    toast("همهٔ ۱۶ صفحه برای مطالعهٔ آفلاین ذخیره شد");
+    toast("همهٔ بخش‌های آفلاین در حال ذخیره‌شدن هستند…");
   }
 
   function netBadge() {

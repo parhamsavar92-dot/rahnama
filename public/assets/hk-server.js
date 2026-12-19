@@ -2982,6 +2982,8 @@
     if (realP) return realP;
     var SS = null; try { SS = W.sessionStorage; } catch (e0) { SS = null; }
     if (!origFetch || (W.location && W.location.protocol === "file:")) return (realP = Promise.resolve(false));
+    /* بدون اینترنت: بی‌معطلی سرور محلیِ مرورگر جواب بدهد (نه ۵ ثانیه انتظار) */
+    try { if (W.navigator && W.navigator.onLine === false) return (realP = Promise.resolve(false)); } catch (e1) { }
     /* هاست بدون سرور واقعی: تا ۲۰ ثانیه دوباره پرس‌وجو نکن؛ پس از آن
        دوباره امتحان می‌شود (سرور ممکن است کمی دیر بالا آمده باشد). */
     if (SS && SS.getItem("hk:real") === "0") {
@@ -3022,7 +3024,8 @@
         "align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;border-radius:14px;" +
         "font:600 13px/1.7 var(--font, system-ui);color:#3b2a00;background:#ffe6a7;" +
         "border:1px solid #f0c04b;box-shadow:0 8px 30px rgba(0,0,0,.12)";
-      b.innerHTML = '<span>⚠️ حالت محلی: این نسخه به سرور مشترک وصل نیست؛ هر تغییری فقط روی همین مرورگر ذخیره می‌شود و «همگانی» نیست.</span>' +
+      var isOff = false; try { isOff = (W.navigator && W.navigator.onLine === false); } catch (e0) { }
+      b.innerHTML = '<span>' + (isOff ? "حالت آفلاین: اینترنت قطع است، ولی همه‌چیز روی همین دستگاه کار می‌کند؛ می‌توانی وارد شوی و از بخش‌های آفلاین استفاده کنی." : "⚠️ حالت محلی: این نسخه به سرور مشترک وصل نیست؛ هر تغییری فقط روی همین مرورگر ذخیره می‌شود و «همگانی» نیست.") + '</span>' +
         '<a href="' + "/server-status.html" + '" style="color:#5a3d00;text-decoration:underline;font-weight:800">' +
         (API_BASE ? "بررسی اتصال بک‌اند" : "راه‌اندازی سرور مشترک") + '</a>' +
         '<button type="button" style="margin-inline-start:6px;border:0;background:rgba(0,0,0,.08);color:#3b2a00;border-radius:8px;padding:3px 9px;cursor:pointer">بستن</button>';
@@ -3071,16 +3074,26 @@
       abs.searchParams.forEach(function (v, k) { q[k] = v; });
     } catch (e) {}
     if (path.indexOf("/api/") === 0 && path !== "/api/__status") {
+      var methodL = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
+      var bodyL = {};
+      try { if (init && init.body) bodyL = JSON.parse(init.body); } catch (e2) { bodyL = {}; }
+      /* پاسخ سرور محلی؛ و اگر سرور واقعی بود ولی شبکه قطع بود، همین‌جا محلی جواب می‌دهیم
+         تا سایت بدون اینترنت هم «وارد شدن» و پنل‌ها را داشته باشد. */
+      function local() {
+        REAL = false;
+        try { var SS2 = W.sessionStorage; if (SS2) SS2.setItem("hk:real", "0"); } catch (e3) { }
+        return handle(path, methodL, bodyL, q);
+      }
+      var offlineNow = false;
+      try { offlineNow = (W.navigator && W.navigator.onLine === false); } catch (e4) { }
+      if (offlineNow) return local();
       return probe().then(function (real) {
         if (real) {
           var opt = init ? Object.assign({}, init) : {};
           if (API_BASE && (!opt.credentials || opt.credentials === "same-origin")) opt.credentials = "include";
-          return origFetch(apiUrl(input), opt);
+          return origFetch(apiUrl(input), opt).catch(function () { realP = null; return local(); });
         }
-        var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
-        var body = {};
-        try { if (init && init.body) body = JSON.parse(init.body); } catch (e2) { body = {}; }
-        return handle(path, method, body, q);
+        return local();
       });
     }
     return origFetch ? origFetch(input, init) : Promise.reject(new Error("fetch"));
