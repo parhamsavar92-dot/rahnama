@@ -21,7 +21,7 @@ import { handleOs } from "./os.js";
    حالت بدون سرور (اپ اندروید / فایل محلی) هم یکسان رفتار شود. */
 const OWNER_DEFAULT = "parham.savar92@gmail.com";
 const OWNER_PASSWORD_DEFAULT = "Parham2273";
-const VERSION = "9.6.2";
+const VERSION = "9.6.4";
 const ITER = 100000;               // سقف PBKDF2 در Workers
 const SESSION_MS = 30 * 864e5;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -3166,7 +3166,7 @@ async function apiInner(req, env, url) {
      بدون سقف نرخ هر کسی می‌توانست با فراخوانی پشت‌سرهم، سهم هوش مصنوعی
      سایت را بسوزاند. سقف بر اساس آی‌پی مشتری است، نه توکن ورود. */
   if (route === "translate" && method === "POST") {
-    if (!(await hit(env.DB, "trl:" + clientIp(req), 40, 36e5))) return err("درخواست ترجمهٔ این ساعت زیاد شد؛ کمی بعد تلاش کن.", 429);
+    if (!(await hit(env.DB, "trl:" + clientIp(req), 900, 36e5))) return err("درخواست ترجمهٔ این ساعت زیاد شد؛ کمی بعد تلاش کن.", 429);
     return handleTranslate(env, body);
   }
   if (seg[0] === "ai") return handleAI(env, req, body, uid, ctx);

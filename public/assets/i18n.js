@@ -204,76 +204,99 @@
     t.__tm = setTimeout(function () { t.classList.remove("on"); }, 3200);
   }
 
-  /* ترجمهٔ عناوین پرتکرار (فوری) و سپس بقیهٔ متن‌های صفحه از سرویس */
+  /* ══════════════════════════════════════════════════════════════════
+     صف ترجمه: هر متنی که تازه پیدا شود به صف می‌رود و دسته‌دسته (۶۰تایی)
+     به /api/translate فرستاده می‌شود. تغییرهای DOM صف را عوض نمی‌کنند و
+     پاسخ‌های در راه را باطل نمی‌کنند (پیش‌تر هر تغییر کوچک در صفحه،
+     ترجمهٔ در جریان را دور می‌ریخت و هیچ‌وقت اعمال نمی‌شد).
+     ══════════════════════════════════════════════════════════════════ */
+  var queue = [];
+  var queued = typeof WeakSet === "function" ? new WeakSet() : null;
+  var pumping = false;
+  var gen = 0;                    /* با هر تغییر زبان +۱ می‌شود */
+  var retries = 0;
+
+  function enqueue(nav, attrs, title, titleKey, needTitle) {
+    nav.forEach(function (it) {
+      var key = hash(it.core);
+      var hit = cached(key);
+      if (hit) { pushTr(it.n, it.raw, hit); if (done) done.add(it.n); return; }
+      if (queued && queued.has(it.n)) return;
+      if (queued) queued.add(it.n);
+      queue.push({ type: "n", n: it.n, raw: it.raw, core: it.core, key: key });
+    });
+    attrs.forEach(function (at) {
+      var key = hash(at.core);
+      var hit = cached(key);
+      if (hit) { setAttrTr(at.el, at.attr, at.core, hit); return; }
+      if (!at.el.__rhnQ) at.el.__rhnQ = {};
+      if (at.el.__rhnQ[at.attr + ":" + at.core]) return;
+      at.el.__rhnQ[at.attr + ":" + at.core] = 1;
+      queue.push({ type: "a", el: at.el, attr: at.attr, core: at.core, key: key });
+    });
+    if (needTitle) {
+      if (!D.__rhnTQ) { D.__rhnTQ = true; queue.push({ type: "t", core: title, key: titleKey }); }
+    }
+  }
+
+  var inflight = 0;
+  var MAXPAR = 4;                 /* چند درخواست هم‌زمان؛ هر دسته ~۲۰ متن است */
+  var BATCH = 20;
+
+  function applyOne(b2, j, i) {
+    var tr = j.texts[i] || "";
+    if (!tr) return;
+    cache(b2.key, tr);
+    try {
+      if (b2.type === "n") { if (b2.n.nodeValue && b2.n.nodeValue.trim() === b2.core) { pushTr(b2.n, b2.raw, tr); if (done) done.add(b2.n); } }
+      else if (b2.type === "a") { if (b2.el.getAttribute(b2.attr) && b2.el.getAttribute(b2.attr).trim() === b2.core) setAttrTr(b2.el, b2.attr, b2.core, tr); }
+      else if (b2.type === "t") { D.title = tr; }
+    } catch (e) { }
+  }
+
+  function pump() {
+    if (lang() !== "en") { queue = []; return; }
+    while (inflight < MAXPAR && queue.length) {
+      var myGen = gen;
+      var batch = queue.splice(0, BATCH);
+      inflight++;
+      (function (batch, myGen) {
+        fetch("/api/translate", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texts: batch.map(function (b2) { return b2.core; }), to: "en" })
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          inflight--;
+          if (myGen !== gen) return;
+          if (!j || !Array.isArray(j.texts)) {
+            retries++;
+            if (retries < 6) { queue = batch.concat(queue); setTimeout(pump, 1500 * Math.min(retries, 4)); }
+            return;
+          }
+          retries = 0;
+          batch.forEach(function (b2, i) { applyOne(b2, j, i); });
+          setTimeout(pump, 20);
+        }).catch(function () {
+          inflight--;
+          if (myGen !== gen) return;
+          retries++;
+          if (retries < 6) { queue = batch.concat(queue); setTimeout(pump, 1500 * Math.min(retries, 4)); }
+        });
+      })(batch, myGen);
+    }
+  }
+
   function translatePage(id) {
     if (id !== "en") return;
     var nav = collectNodes();
     var attrs = collectAttrs();
-
-    /* آنچه در حافظه هست فوری اعمال می‌شود */
-    var todo = [];
-    nav.forEach(function (it) {
-      var hit = cached(hash(it.core));
-      if (hit) { pushTr(it.n, it.raw, hit); if (done) done.add(it.n); }
-      else todo.push({ type: "n", it: it, key: hash(it.core) });
-    });
-    var todoA = [];
-    attrs.forEach(function (at) {
-      var hit = cached(hash(at.core));
-      if (hit) { setAttrTr(at.el, at.attr, at.core, hit); }
-      else todoA.push({ type: "a", it: at, key: hash(at.core) });
-    });
-    var title = D.title;
+    var title = D.title || "";
     var titleHasFa = hasFa(title);
     var titleKey = titleHasFa ? hash("T:" + title) : "";
-    var needTitle = titleHasFa && !cached(titleKey);
-    var titleCached = titleHasFa ? cached(titleKey) : "";
-    if (titleHasFa && titleCached) D.title = titleCached;
-
-    var items = todo.concat(todoA);
-    if (!items.length && !needTitle) return;
-
-    var token = ++trSeq;
-    var idx = 0;
-
-    function finish() {
-      if (token !== trSeq) return;
-      var left = items.length - idx;
-      if (left > 0 || needTitle) {
-        /* هنوز در حال ترجمه */
-      }
-    }
-    function next() {
-      if (token !== trSeq) return;
-      if (idx >= items.length && !needTitle) return;
-      var batch = items.slice(idx, idx + 60);
-      var texts = batch.map(function (b) { return b.it.core; });
-      var withTitle = false;
-      if (needTitle && batch.length < 60) { texts.push(title); withTitle = true; }
-      idx += batch.length;
-      if (withTitle) needTitle = false;
-      fetch("/api/translate", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ texts: texts, to: "en" })
-      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (token !== trSeq) return;
-        if (!j || !Array.isArray(j.texts)) { setTimeout(next, 400); return; }
-        batch.forEach(function (b, i) {
-          var tr = j.texts[i] || b.it.core;
-          cache(b.key, tr);
-          if (b.type === "n") {
-            /* فقط اگر گره هنوز در صفحه است و متنش همان است */
-            try { if (b.it.n.nodeValue && b.it.n.nodeValue.trim() === b.it.core) { pushTr(b.it.n, b.it.raw, tr); if (done) done.add(b.it.n); } } catch (e) { }
-          } else {
-            try { if (b.it.el.getAttribute(b.it.attr) && b.it.el.getAttribute(b.it.attr).trim() === b.it.core) { setAttrTr(b.it.el, b.it.attr, b.it.core, tr); } } catch (e) { }
-          }
-        });
-        if (withTitle && j.texts[batch.length]) { D.title = j.texts[batch.length]; cache(titleKey, j.texts[batch.length]); }
-        next();
-      }).catch(function () { if (token === trSeq) setTimeout(next, 900); });
-    }
-    next();
+    var titleHit = titleHasFa ? cached(titleKey) : "";
+    if (titleHit) { D.title = titleHit; titleHasFa = false; }
+    enqueue(nav, attrs, title, titleKey, titleHasFa && !cached(titleKey));
+    pump();
   }
 
   /* وقتی اسکریپت‌های سایت محتوای تازه می‌سازند، همان هم انگلیسی شود */
@@ -307,7 +330,9 @@
     attrNodes = [];
     if (done) done = new WeakSet();
     originals = new WeakMap();
-    trSeq++;
+    queue = []; if (queued) queued = new WeakSet(); pumping = false; inflight = 0; retries = 0;
+    gen++; trSeq++; D.__rhnTQ = false;
+    try { document.querySelectorAll('[data-tr-placeholder],[data-tr-aria-label],[data-tr-title],[data-tr-alt]').forEach(function (el) { el.removeAttribute('data-tr-placeholder'); el.removeAttribute('data-tr-aria-label'); el.removeAttribute('data-tr-title'); el.removeAttribute('data-tr-alt'); }); } catch (e) { }
 
     var btn = D.getElementById("rhnLang");
     if (btn) {
