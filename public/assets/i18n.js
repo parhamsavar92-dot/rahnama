@@ -1,7 +1,11 @@
 /* ============================================================================
-   i18n.js — گزینهٔ تغییر زبان سایت رهنما
-   رابط کاربری (منو، دکمه‌ها، استودیوی هوش) را به فارسی/انگلیسی/عربی می‌برد.
-   درس‌ها و جزوه‌ها فارسی می‌مانند؛ زبان پاسخ دستیار هم با همین گزینه عوض می‌شود.
+   i18n.js — زبان سایت رهنما: فارسی / English
+   ----------------------------------------------------------------------------
+   با انتخاب English تمام متن‌های دیده‌شدهٔ سایت (منو، دکمه‌ها، متن صفحه‌ها،
+   عنوان‌ها، متن راهنما و جانشین‌ها) انگلیسی می‌شوند — نه فقط چند عبارت ثابت.
+   ترجمه یک‌بار از سرویس /api/translate گرفته و در همان دستگاه ذخیره می‌شود؛
+   محتوای تازه‌ای که بعداً (با اسکریپت‌ها) به صفحه اضافه شود هم ترجمه می‌شود.
+   زبان عربی حذف شده است.
    ========================================================================== */
 (function () {
   "use strict";
@@ -12,306 +16,178 @@
   var KEY = "rhn:lang";
   var LANGS = [
     { id: "fa", short: "فا", name: "فارسی", dir: "rtl" },
-    { id: "en", short: "EN", name: "English", dir: "ltr" },
-    { id: "ar", short: "ع", name: "العربية", dir: "rtl" }
+    { id: "en", short: "EN", name: "English", dir: "ltr" }
   ];
 
-  /* متن‌های ثابت رابط — کلید = متن فارسی فعلی */
+  /* عبارت‌های پرتکرار رابط؛ ترجمهٔ فوری و بدون نیاز به اینترنت.
+     کلید = متن فارسی، مقدار = انگلیسی. */
   var T = {
-    "خانه": ["Home", "الرئيسية"],
-    "لنسیج ای ای": ["Lensij AI", "لنجيج ذكاء"],
-    "کتاب‌ها": ["Books", "الكتب"],
-    "امتحان": ["Exam", "الامتحان"],
-    "جزوه‌ها": ["Notes", "الملخصات"],
-    "ابزارها": ["Tools", "الأدوات"],
-    "آفلاین": ["Offline", "دون اتصال"],
-    "برنامه مطالعه": ["Study plan", "خطة الدراسة"],
-    "بیشتر": ["More", "المزيد"],
-    "ورود": ["Sign in", "تسجيل الدخول"],
-    "پنل من": ["My panel", "لوحتي"],
-    "کلاس مجازی": ["Virtual class", "الصف الافتراضي"],
-    "جست‌وجو": ["Search", "بحث"],
-    "دستیار هوشمند": ["AI assistant", "المساعد الذكي"],
-    "شروع از ریاضی": ["Start with math", "ابدأ بالرياضيات"],
-    "ورود به جزوه‌ها": ["Open the notes", "افتح الملخصات"],
-    "بانک نمونه‌سؤال و مرور شب امتحان": ["Question bank & exam-night review", "بنك الأسئلة ومراجعة ليلة الامتحان"],
-    "پرسش از دستیار هوشمند": ["Ask the AI assistant", "اسأل المساعد الذكي"],
-    "کلاس مجازی": ["Virtual class", "الصف الافتراضي"],
-    "کامل آنلاین": ["Fully online", "متصل بالكامل"],
-    "حالت شب": ["Night mode", "الوضع الليلي"],
-    "تنظیمات": ["Settings", "الإعدادات"],
-    "چاپ": ["Print", "طباعة"],
-    "بالا": ["Top", "أعلى"],
-
-    /* استودیوی هوش */
-    "گفتگوی تازه": ["New chat", "محادثة جديدة"],
-    "چطور می‌توانم کمکت کنم؟": ["How can I help you?", "كيف يمكنني مساعدتك؟"],
-    "درست، تمرین، خلاصه، برنامه یا پژوهش — بپرس و پاسخ گام‌به‌گام بگیر.": ["Homework, practice, summaries, planning or research — ask and get a step-by-step answer.", "الواجب، التدريب، الملخصات، التخطيط أو البحث — اسأل واحصل على إجابة خطوة بخطوة."],
-    "توضیح قدم‌به‌قدم درس": ["Explain a lesson step by step", "اشرح درساً خطوة بخطوة"],
-    "یک مفهوم سخت را ساده و مرحله‌ای یاد بگیر": ["Learn a hard concept simply, step by step", "تعلّم مفهوماً صعباً ببساطة وخطوة بخطوة"],
-    "ساخت آزمون و تمرین": ["Build a quiz and practice", "أنشئ اختباراً وتدريباً"],
-    "از هر متن، سؤال استاندارد با پاسخ بساز": ["Turn any text into standard questions with answers", "حوّل أي نص إلى أسئلة قياسية مع الإجابات"],
-    "خلاصه و جمع‌بندی": ["Summary and key points", "الملخص والنقاط الأساسية"],
-    "نکته‌های کلیدی برای مرور شب امتحان": ["Key points for exam-night review", "النقاط الأساسية لمراجعة ليلة الامتحان"],
-    "برنامهٔ مطالعه": ["Study plan", "خطة الدراسة"],
-    "برنامهٔ هفتگی متناسب با وقت و هدف تو": ["A weekly plan that fits your time and goal", "خطة أسبوعية تناسب وقتك وهدفك"],
-    "فرمول‌ها با مثال": ["Formulas with examples", "الصيغ مع أمثلة"],
-    "فرمول، کاربرد و حل نمونه در یک پاسخ": ["Formula, use and a worked example in one answer", "الصيغة والاستخدام ومثال محلول في إجابة واحدة"],
-    "زبان و ترجمه": ["Language and translation", "اللغة والترجمة"],
-    "ترجمهٔ دقیق، تحلیل گرامر و تمرین": ["Accurate translation, grammar analysis and practice", "ترجمة دقيقة وتحليل نحوي وتدريب"],
-    "منابع از ۵۳۰ درس": ["Sources from 530 lessons", "مصادر من 530 درساً"],
-    "جست‌وجوی زندهٔ وب": ["Live web search", "بحث حي على الويب"],
-    "پاسخ ساختارمند": ["Structured answer", "إجابة منظمة"],
-    "حل گام‌به‌گام": ["Step-by-step solution", "حل خطوة بخطوة"],
-    "خلاصه و آزمون": ["Summary and quiz", "ملخص واختبار"],
-    "پیامت را بنویس… (Enter برای ارسال، Shift+Enter خط تازه)": ["Write your message… (Enter to send, Shift+Enter for a new line)", "اكتب رسالتك… (Enter للإرسال، Shift+Enter لسطر جديد)"],
-    "لنسیج ای ای ممکن است اشتباه کند؛ منابع را بررسی کن.": ["Lensij AI can make mistakes — check the sources.", "قد يخطئ لنجيج ذكاء — تحقق من المصادر."],
-    "مهمان": ["Guest", "زائر"],
-    "بازگشت به سایت": ["Back to the site", "العودة إلى الموقع"],
-    "گفتگوها": ["Chats", "المحادثات"],
-    "جست‌وجو در گفتگوها…": ["Search chats…", "ابحث في المحادثات…"],
-    "امروز": ["Today", "اليوم"],
-    "دیروز": ["Yesterday", "أمس"],
-    "۷ روز گذشته": ["Last 7 days", "آخر 7 أيام"],
-    "قدیمی‌تر": ["Older", "أقدم"],
-    "منابع وب + دانش سایت": ["Web + site knowledge", "الويب + معرفة الموقع"],
-    "آنلاین": ["Online", "متصل"],
-    "در حال اتصال…": ["Connecting…", "جارٍ الاتصال…"],
-    "ارسال": ["Send", "إرسال"],
-    "توقف": ["Stop", "إيقاف"],
-    "کپی": ["Copy", "نسخ"],
-    "تکرار": ["Retry", "إعادة"],
-    "ویرایش": ["Edit", "تعديل"],
-    "خواندن": ["Read aloud", "قراءة"],
-    "خروجی": ["Export", "تصدير"],
-    "پایهٔ هشتم": ["Grade 8", "الصف الثامن"]
+    "خانه": "Home",
+    "لنسیج ای ای": "Rahnama AI",
+    "کتاب‌ها": "Books",
+    "امتحان": "Exam",
+    "جزوه‌ها": "Notes",
+    "ابزارها": "Tools",
+    "آفلاین": "Offline",
+    "برنامه مطالعه": "Study plan",
+    "بیشتر": "More",
+    "ورود": "Sign in",
+    "پنل من": "My panel",
+    "کلاس مجازی": "Virtual class",
+    "جست‌وجو": "Search",
+    "دستیار هوشمند": "AI assistant",
+    "شروع از ریاضی": "Start with math",
+    "ورود به جزوه‌ها": "Open the notes",
+    "بانک نمونه‌سؤال و مرور شب امتحان": "Question bank & exam-night review",
+    "پرسش از دستیار هوشمند": "Ask the AI assistant",
+    "کامل آنلاین": "Fully online",
+    "حالت شب": "Night mode",
+    "تنظیمات": "Settings",
+    "چاپ": "Print",
+    "بالا": "Top",
+    "گفتگوی تازه": "New chat",
+    "چطور می‌توانم کمکت کنم؟": "How can I help you?",
+    "درست، تمرین، خلاصه، برنامه یا پژوهش — بپرس و پاسخ گام‌به‌گام بگیر.": "Homework, practice, summaries, planning or research — ask and get a step-by-step answer.",
+    "توضیح قدم‌به‌قدم درس": "Explain a lesson step by step",
+    "یک مفهوم سخت را ساده و مرحله‌ای یاد بگیر": "Learn a hard concept simply, step by step",
+    "ساخت آزمون و تمرین": "Build a quiz and practice",
+    "از هر متن، سؤال استاندارد با پاسخ بساز": "Turn any text into standard questions with answers",
+    "خلاصه و جمع‌بندی": "Summary and key points",
+    "نکته‌های کلیدی برای مرور شب امتحان": "Key points for exam-night review",
+    "برنامهٔ مطالعه": "Study plan",
+    "برنامهٔ هفتگی متناسب با وقت و هدف تو": "A weekly plan that fits your time and goal",
+    "فرمول‌ها با مثال": "Formulas with examples",
+    "فرمول، کاربرد و حل نمونه در یک پاسخ": "Formula, use and a worked example in one answer",
+    "زبان و ترجمه": "Language and translation",
+    "ترجمهٔ دقیق، تحلیل گرامر و تمرین": "Accurate translation, grammar analysis and practice",
+    "منابع از ۵۳۰ درس": "Sources from 530 lessons",
+    "جست‌وجوی زندهٔ وب": "Live web search",
+    "پاسخ ساختارمند": "Structured answer",
+    "حل گام‌به‌گام": "Step-by-step solution",
+    "خلاصه و آزمون": "Summary and quiz",
+    "لنسیج ای ای ممکن است اشتباه کند؛ منابع را بررسی کن.": "Rahnama AI can make mistakes — check the sources.",
+    "مهمان": "Guest",
+    "بازگشت به سایت": "Back to the site",
+    "گفتگوها": "Chats",
+    "جست‌وجو در گفتگوها…": "Search chats…",
+    "امروز": "Today",
+    "دیروز": "Yesterday",
+    "۷ روز گذشته": "Last 7 days",
+    "قدیمی‌تر": "Older",
+    "منابع وب + دانش سایت": "Web + site knowledge",
+    "آنلاین": "Online",
+    "در حال اتصال…": "Connecting…",
+    "ارسال": "Send",
+    "توقف": "Stop",
+    "کپی": "Copy",
+    "تکرار": "Retry",
+    "ویرایش": "Edit",
+    "خواندن": "Read aloud",
+    "خروجی": "Export",
+    "پایهٔ هشتم": "Grade 8"
   };
 
-  /* نگاشت مسیر لینک‌ها — مستقل از متن، برای همهٔ صفحه‌ها */
   var HREF = {
-    "index.html": ["Home", "الرئيسية"],
-    "jozve.html": ["Notes", "الملخصات"],
-    "exam.html": ["Exams", "الامتحانات"],
-    "bank.html": ["Question bank", "بنك الأسئلة"],
-    "tools.html": ["Tools", "الأدوات"],
-    "ai-studio.html": ["AI lab", "مختبر الذكاء"],
-    "ai-studio.html": ["Lensij AI", "لنجيج ذكاء"],
-    "ai.html": ["Lensij AI", "لنجيج ذكاء"],
-    "study-plan.html": ["Study plan", "خطة الدراسة"],
-    "offline.html": ["Offline", "دون اتصال"],
-    "profile.html": ["Profile", "الملف"],
-    "panel.html": ["My panel", "لوحتي"],
-    "login.html": ["Sign in", "تسجيل الدخول"],
-    "about.html": ["About", "حول"],
-    "contact.html": ["Contact", "اتصال"],
-    "donate.html": ["Support", "الدعم"],
-    "privacy.html": ["Privacy", "الخصوصية"]
+    "index.html": "Home",
+    "jozve.html": "Notes",
+    "exam.html": "Exams",
+    "bank.html": "Question bank",
+    "tools.html": "Tools",
+    "ai-studio.html": "Rahnama AI",
+    "ai.html": "Rahnama AI",
+    "study-plan.html": "Study plan",
+    "offline.html": "Offline",
+    "profile.html": "Profile",
+    "panel.html": "My panel",
+    "login.html": "Sign in",
+    "about.html": "About",
+    "contact.html": "Contact",
+    "donate.html": "Support",
+    "privacy.html": "Privacy"
   };
 
   var originals = new WeakMap();
-  var pageNodes = [];
+  var attrNodes = [];        /* عناصری که ویژگی‌هایشان ترجمه شده */
+  var pageNodes = [];        /* گره‌های تغییرداده‌شده برای بازگردانی */
+  var done = typeof WeakSet === "function" ? new WeakSet() : null;
   var trSeq = 0;
-  var SKIP = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, SVG: 1, NOSCRIPT: 1 };
+  var SKIP_TAG = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1, NOSCRIPT: 1, SVG: 1, CANVAS: 1, IFRAME: 1 };
+  var SKIP_SEL = ".notranslate, [translate='no'], .msg-text, .chat-item, .md, .sug, .sb, #rhnToast";
+  var ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  var MAX_NODES = 1600;
 
-  function hash(s) {
-    var x = 5381;
-    for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0;
-    return (x >>> 0).toString(36);
-  }
+  function hash(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
+  function cached(key) { try { return localStorage.getItem("rhn:tr:en:" + key) || ""; } catch (e) { return ""; } }
+  function cache(key, val) { try { localStorage.setItem("rhn:tr:en:" + key, val); } catch (e) { } }
+  function hasFa(s) { return /[\u0600-\u06FF]/.test(s) && (s.match(/[\u0600-\u06FF]/g) || []).length >= 2; }
+
+  function lang() { try { return localStorage.getItem(KEY) === "en" ? "en" : "fa"; } catch (e) { return "fa"; } }
+  function langObj(id) { return id === "en" ? LANGS[1] : LANGS[0]; }
+
   function revertPage() {
     pageNodes.forEach(function (o) { try { o.n.nodeValue = o.orig; } catch (e) { } });
     pageNodes = [];
   }
+
+  /* همهٔ گره‌های متنی قابل ترجمه در کل صفحه (به‌جز متن‌های کد و ویرایشگرها) */
   function collectNodes() {
-    var roots = [
-      document.querySelector("main"),
-      document.querySelector(".site-header"),
-      document.querySelector(".site-footer"),
-      document.querySelector(".topbar")
-    ].filter(Boolean);
-    if (!roots.length) roots = [document.body];
-    var out = [], seen = new Set();
-    roots.forEach(function (root) {
-      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-      var n;
-      while ((n = walker.nextNode())) {
-        if (seen.has(n)) continue;
-        var p = n.parentElement;
-        if (!p || SKIP[p.tagName]) continue;
-        if (p.closest("[data-rhn-i18n], .notranslate, .msg-text, .chat-item, .sug, .sb, .md")) continue;
-        var raw = n.nodeValue || "";
-        var core = raw.trim();
-        if (core.length < 4 || core.length > 500) continue;
-        if (!/[\u0600-\u06FF]/.test(core)) continue;
-        if ((core.match(/[\u0600-\u06FF]/g) || []).length < 3) continue;
-        out.push(n); seen.add(n);
-        if (out.length >= 140) break;
+    var out = [];
+    var w = D.createTreeWalker(D.body || H, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var raw = n.nodeValue || "";
+      var core = raw.trim();
+      if (core.length < 2) continue;
+      var p = n.parentElement;
+      if (!p) continue;
+      if (SKIP_TAG[p.tagName]) continue;
+      if (p.closest && p.closest(SKIP_SEL)) continue;
+      if (done && done.has(n)) continue;
+      if (!hasFa(core)) continue;
+      if (T[core]) {
+        pushTr(n, raw, T[core]);
+        if (done) done.add(n);
+        continue;
       }
-    });
+      out.push({ n: n, raw: raw, core: core });
+      if (out.length >= MAX_NODES) break;
+    }
     return out;
   }
-  function cached(lang, key) {
-    try { return localStorage.getItem("rhn:tr:" + lang + ":" + key) || ""; } catch (e) { return ""; }
-  }
-  function cache(lang, key, val) {
-    try { localStorage.setItem("rhn:tr:" + lang + ":" + key, val); } catch (e) { }
-  }
-  function translatePage(lang) {
-    if (lang === "fa") return;
-    var nodes = collectNodes();
-    if (!nodes.length) return;
-    var token = ++trSeq;
-    var todo = [];
-    nodes.forEach(function (n) {
-      var raw = n.nodeValue || "";
-      var m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
-      if (!m) return;
-      var core = m[2];
-      if (!core) return;
-      var hit = cached(lang, hash(core));
-      if (hit) {
-        pageNodes.push({ n: n, orig: raw });
-        n.nodeValue = m[1] + hit + m[3];
-      } else {
-        todo.push({ n: n, pre: m[1], post: m[3], core: core, key: hash(core) });
-      }
-    });
-    if (!todo.length) return;
 
-    var index = 0;
-    var failed = 0;
-    toast(lang === "en" ? "Translating the page…" : "جارٍ ترجمة الصفحة…");
-    function next() {
-      if (token !== trSeq) return;
-      if (index >= todo.length) {
-        if (failed && !pageNodes.length) toast(lang === "en" ? "Auto-translation is unavailable right now." : "الترجمة التلقائية غير متاحة الآن.");
-        return;
+  /* عناصری که جانشین/عنوان/برچسب فارسی دارند */
+  function collectAttrs() {
+    var out = [];
+    var all = D.querySelectorAll("[placeholder], [aria-label], [title], [alt]");
+    for (var i = 0; i < all.length && out.length < 400; i++) {
+      var el = all[i];
+      if (el.closest && el.closest(SKIP_SEL)) continue;
+      for (var k = 0; k < ATTRS.length; k++) {
+        var a = ATTRS[k], v = el.getAttribute(a);
+        if (!v) continue;
+        var core = v.replace(/\s+/g, " ").trim();
+        if (!hasFa(core) || core.length < 2) continue;
+        if (el.getAttribute("data-tr-" + a) === core) continue;
+        if (T[core]) { setAttrTr(el, a, core, T[core]); continue; }
+        out.push({ el: el, attr: a, core: core });
       }
-      var batch = todo.slice(index, index + 40);
-      index += batch.length;
-      fetch("/api/translate", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ texts: batch.map(function (b) { return b.core; }), to: lang })
-      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (token !== trSeq) return;
-        if (!j || !Array.isArray(j.texts)) { failed++; return next(); }
-        batch.forEach(function (b, i) {
-          var tr = j.texts[i] || b.core;
-          pageNodes.push({ n: b.n, orig: b.pre + b.core + b.post });
-          b.n.nodeValue = b.pre + tr + b.post;
-          cache(lang, b.key, tr);
-        });
-        next();
-      }).catch(function () { failed++; next(); });
     }
-    next();
+    return out;
   }
-  var ORIG_TITLE = D.title;
-  var TITLE_MAP = {
-    "index.html": ["Rahnama — Complete guides for grades 7, 8 & 9", "رهنما — ملخصات كاملة للصفوف 7 و8 و9"],
-    "ai-studio.html": ["Lensij AI — your all-in-one assistant", "لنجيج ذكاء — مساعدك الشامل"],
-    "jozve.html": ["Notes and lesson guides", "الملخصات وأدلة الدروس"]
-  };
-
-  function lang() {
-    try { return localStorage.getItem(KEY) || "fa"; } catch (e) { return "fa"; }
-  }
-  function langObj(id) {
-    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === id) return LANGS[i];
-    return LANGS[0];
-  }
-  function pick(id) { return id === "en" ? 0 : id === "ar" ? 1 : -1; }
-
-  function setText(el, value) {
-    if (!el) return;
-    if (!originals.has(el)) originals.set(el, { text: el.textContent, ph: el.getAttribute("placeholder") });
-    el.textContent = value;
-  }
-  function setPh(el, value) {
-    if (!el) return;
-    if (!originals.has(el)) originals.set(el, { text: el.textContent, ph: el.getAttribute("placeholder") });
-    el.setAttribute("placeholder", value);
+  function setAttrTr(el, a, from, to) {
+    if (attrNodes.indexOf(el) < 0) attrNodes.push(el);
+    if (!originals.has(el)) originals.set(el, {});
+    var o = originals.get(el);
+    if (o["a:" + a] == null) o["a:" + a] = el.getAttribute(a);
+    el.setAttribute(a, to);
+    el.setAttribute("data-tr-" + a, from);
   }
 
-  function apply() {
-    var id = lang(), L = langObj(id), idx = pick(id);
-    H.lang = id;
-    H.dir = L.dir;
-    H.setAttribute("data-rhn-lang", id);
-    revertPage();
-    try { document.body.classList.toggle("rhn-ltr", id === "en"); } catch (e) { }
-
-    /* ۱) بازگردانی متن‌های قبلی */
-    document.querySelectorAll("[data-rhn-i18n]").forEach(function (el) {
-      var o = originals.get(el);
-      if (o) {
-        if (o.text != null) el.textContent = o.text;
-        if (o.ph != null) el.setAttribute("placeholder", o.ph);
-      }
-      el.removeAttribute("data-rhn-i18n");
-      originals.delete(el);
-    });
-
-    var btn = D.getElementById("rhnLang");
-    if (btn) {
-      btn.textContent = L.short;
-      var al = id === "en" ? "Change language" : id === "ar" ? "تغيير اللغة" : "تغيير زبان";
-      btn.setAttribute("aria-label", al); btn.title = al;
-    }
-    if (idx === -1) { document.title = ORIG_TITLE; return; }
-
-    var scope = document.querySelectorAll(
-      ".header-nav a, .site-footer a, .site-footer h4, .site-footer p, .header-inner .brand span, " +
-      ".new-chat, .sb-sec, .sb-search input, .sb-links a, .tb-title, .welcome h1, .w-sub, .sug b, .sug p, " +
-      ".cap, .w-caps span, .w-card b, .w-card span:not(.w-ico), .foot-note, .sb-user b, .btn, .tb-chip, .pn-quick a"
-    );
-
-    scope.forEach(function (el) {
-      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-        var ph = (el.getAttribute("placeholder") || "").replace(/\s+/g, " ").trim();
-        if (T[ph]) {
-          el.setAttribute("data-rhn-i18n", "1");
-          setPh(el, T[ph][idx]);
-        }
-        return;
-      }
-      /* عناصری که آیکون یا ساختار داخلی دارند دست‌نخورده می‌مانند */
-      if (el.children && el.children.length) return;
-      var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!raw) return;
-      if (T[raw]) {
-        el.setAttribute("data-rhn-i18n", "1");
-        setText(el, T[raw][idx]);
-        return;
-      }
-      if (el.tagName === "A" && el.getAttribute("href")) {
-        var file = el.getAttribute("href").split("?")[0].split("#")[0].split("/").pop();
-        if (HREF[file]) {
-          el.setAttribute("data-rhn-i18n", "1");
-          setText(el, HREF[file][idx]);
-        }
-      }
-    });
-
-    /* ۲) عنوان صفحه‌های اصلی */
-    var titleMap = {
-      "index.html": ["Rahnama — Complete guides for grades 7, 8 & 9", "رهنما — ملخصات كاملة للصفوف 7 و8 و9"],
-      "ai-studio.html": ["Lensij AI — your all-in-one assistant", "لنجيج ذكاء — مساعدك الشامل"],
-      "jozve.html": ["Notes and lesson guides", "الملخصات وأدلة الدروس"]
-    };
-    var f = location.pathname.split("/").pop() || "index.html";
-    if (titleMap[f]) document.title = titleMap[f][idx];
-
-    translatePage(id);
-
-    var btn = D.getElementById("rhnLang");
-    if (btn) {
-      btn.textContent = L.short;
-      btn.setAttribute("aria-label", id === "en" ? "Change language" : id === "ar" ? "تغيير اللغة" : "تغییر زبان");
-      btn.title = btn.getAttribute("aria-label");
-    }
+  function pushTr(n, raw, val) {
+    var m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    var pre = m ? m[1] : "", post = m ? m[3] : "";
+    pageNodes.push({ n: n, orig: raw });
+    n.nodeValue = pre + val + post;
   }
 
   function toast(msg) {
@@ -328,22 +204,137 @@
     t.__tm = setTimeout(function () { t.classList.remove("on"); }, 3200);
   }
 
-  function setLang(id, quiet) {
-    try { localStorage.setItem(KEY, id); } catch (e) { }
-    apply();
-    if (!quiet) {
-      var msg = id === "en" ? "Interface language: English. Lessons stay in Persian."
-        : id === "ar" ? "لغة الواجهة: العربية. الدروس تبقى بالفارسية."
-          : "زبان سایت فارسی شد.";
-      toast(msg);
+  /* ترجمهٔ عناوین پرتکرار (فوری) و سپس بقیهٔ متن‌های صفحه از سرویس */
+  function translatePage(id) {
+    if (id !== "en") return;
+    var nav = collectNodes();
+    var attrs = collectAttrs();
+
+    /* آنچه در حافظه هست فوری اعمال می‌شود */
+    var todo = [];
+    nav.forEach(function (it) {
+      var hit = cached(hash(it.core));
+      if (hit) { pushTr(it.n, it.raw, hit); if (done) done.add(it.n); }
+      else todo.push({ type: "n", it: it, key: hash(it.core) });
+    });
+    var todoA = [];
+    attrs.forEach(function (at) {
+      var hit = cached(hash(at.core));
+      if (hit) { setAttrTr(at.el, at.attr, at.core, hit); }
+      else todoA.push({ type: "a", it: at, key: hash(at.core) });
+    });
+    var title = D.title;
+    var titleHasFa = hasFa(title);
+    var titleKey = titleHasFa ? hash("T:" + title) : "";
+    var needTitle = titleHasFa && !cached(titleKey);
+    var titleCached = titleHasFa ? cached(titleKey) : "";
+    if (titleHasFa && titleCached) D.title = titleCached;
+
+    var items = todo.concat(todoA);
+    if (!items.length && !needTitle) return;
+
+    var token = ++trSeq;
+    var idx = 0;
+
+    function finish() {
+      if (token !== trSeq) return;
+      var left = items.length - idx;
+      if (left > 0 || needTitle) {
+        /* هنوز در حال ترجمه */
+      }
     }
+    function next() {
+      if (token !== trSeq) return;
+      if (idx >= items.length && !needTitle) return;
+      var batch = items.slice(idx, idx + 60);
+      var texts = batch.map(function (b) { return b.it.core; });
+      var withTitle = false;
+      if (needTitle && batch.length < 60) { texts.push(title); withTitle = true; }
+      idx += batch.length;
+      if (withTitle) needTitle = false;
+      fetch("/api/translate", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texts: texts, to: "en" })
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (token !== trSeq) return;
+        if (!j || !Array.isArray(j.texts)) { setTimeout(next, 400); return; }
+        batch.forEach(function (b, i) {
+          var tr = j.texts[i] || b.it.core;
+          cache(b.key, tr);
+          if (b.type === "n") {
+            /* فقط اگر گره هنوز در صفحه است و متنش همان است */
+            try { if (b.it.n.nodeValue && b.it.n.nodeValue.trim() === b.it.core) { pushTr(b.it.n, b.it.raw, tr); if (done) done.add(b.it.n); } } catch (e) { }
+          } else {
+            try { if (b.it.el.getAttribute(b.it.attr) && b.it.el.getAttribute(b.it.attr).trim() === b.it.core) { setAttrTr(b.it.el, b.it.attr, b.it.core, tr); } } catch (e) { }
+          }
+        });
+        if (withTitle && j.texts[batch.length]) { D.title = j.texts[batch.length]; cache(titleKey, j.texts[batch.length]); }
+        next();
+      }).catch(function () { if (token === trSeq) setTimeout(next, 900); });
+    }
+    next();
+  }
+
+  /* وقتی اسکریپت‌های سایت محتوای تازه می‌سازند، همان هم انگلیسی شود */
+  var mo = null;
+  function startObserver() {
+    if (mo || !W.MutationObserver) return;
+    var timer = null;
+    mo = new MutationObserver(function () {
+      if (lang() !== "en") return;
+      clearTimeout(timer);
+      timer = setTimeout(function () { translatePage("en"); }, 450);
+    });
+    try { mo.observe(D.body || H, { childList: true, subtree: true }); } catch (e) { }
+  }
+
+  function apply() {
+    var id = lang(), L = langObj(id);
+    H.lang = id;
+    H.dir = L.dir;
+    H.setAttribute("data-rhn-lang", id);
+    try { D.body.classList.toggle("rhn-ltr", id === "en"); } catch (e) { }
+    try { D.body.classList.toggle("rhn-en", id === "en"); } catch (e) { }
+
+    /* بازگردانی تغییرهای قبلی */
+    pageNodes.forEach(function (o) { try { o.n.nodeValue = o.orig; } catch (e) { } });
+    pageNodes = [];
+    attrNodes.forEach(function (el) {
+      var o = originals.get(el);
+      if (o) { ATTRS.forEach(function (a) { if (o["a:" + a] != null) el.setAttribute(a, o["a:" + a]); el.removeAttribute("data-tr-" + a); }); }
+    });
+    attrNodes = [];
+    if (done) done = new WeakSet();
+    originals = new WeakMap();
+    trSeq++;
+
+    var btn = D.getElementById("rhnLang");
+    if (btn) {
+      btn.textContent = L.short;
+      var al = id === "en" ? "Switch to Persian" : "Switch to English";
+      btn.setAttribute("aria-label", al); btn.title = al;
+    }
+
+    if (id !== "en") { if (origTitle != null) D.title = origTitle; document.dispatchEvent(new CustomEvent("rhn:lang", { detail: { lang: id } })); return; }
+
+    /* ۱) همان لحظه: عبارت‌های پرتکرار + همهٔ متن‌های ذخیره‌شده */
+    collectNodes(); collectAttrs();
+    /* ۲) بقیه از سرویس، دسته‌دسته */
+    translatePage("en");
     document.dispatchEvent(new CustomEvent("rhn:lang", { detail: { lang: id } }));
   }
 
-  function cycle() {
-    var order = ["fa", "en", "ar"], i = order.indexOf(lang());
-    setLang(order[(i + 1) % order.length]);
+  var origTitle = null;
+
+  function setLang(id, quiet) {
+    id = id === "en" ? "en" : "fa";
+    try { localStorage.setItem(KEY, id); } catch (e) { }
+    apply();
+    if (!quiet) toast(id === "en" ? "The whole site is now in English." : "زبان سایت فارسی شد.");
   }
+
+  function cycle() { setLang(lang() === "en" ? "fa" : "en"); }
 
   function ensureBtn() {
     var existing = D.getElementById("rhnLang");
@@ -367,12 +358,14 @@
   }
 
   function boot() {
+    if (D.title) origTitle = D.title;
     apply();
     ensureBtn();
     [300, 900, 2000].forEach(function (ms) { setTimeout(ensureBtn, ms); });
+    startObserver();
   }
 
-  W.rhnLang = { get: lang, set: setLang, cycle: cycle, apply: apply };
+  W.rhnLang = { get: lang, set: setLang, cycle: cycle, apply: apply, translate: function () { translatePage(lang()); } };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

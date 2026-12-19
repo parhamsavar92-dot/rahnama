@@ -212,7 +212,7 @@
     var base = me ? me.src.split("?")[0].replace(/r15\.js$/, "") : "assets/";
     var s = D.createElement("script");
     s.id = "rhnI18nScript";
-    s.src = base + "i18n.js?v=5";
+    s.src = base + "i18n.js?v=6";
     s.defer = true;
     D.head.appendChild(s);
   }
