@@ -254,71 +254,24 @@
     <h3 style="margin:0 0 12px" id="exFormTitle">ایجاد آزمون جدید</h3>
     <input type="hidden" id="exId">
 
-    <div class="grid-2" style="gap:10px">
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">عنوان آزمون *</span>
-        <input id="exTitle" class="os-input" placeholder="مثلاً: آزمون میان‌ترم ریاضی هشتم" style="width:100%"></label>
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">نوع برگزاری</span>
-        <select id="exType" class="os-input" style="width:100%">
-          <option value="quiz">آنلاین — سوالات در سایت</option>
-          <option value="pdf">فایل PDF — پاسخ روی دفتر</option>
-          <option value="hybrid">ترکیبی — PDF + سوالات آنلاین</option>
-        </select></label>
-    </div>
-
-    <div class="grid-3" style="gap:10px">
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">درس</span>
-        <input id="exSubject" class="os-input" placeholder="ریاضی" style="width:100%"></label>
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">پایه</span>
-        <select id="exGrade" class="os-input" style="width:100%">
-          <option value="">همهٔ پایه‌ها</option>
-          <option value="7">هفتم</option><option value="8" selected>هشتم</option><option value="9">نهم</option>
-        </select></label>
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">مدت آزمون (دقیقه)</span>
-        <input id="exDuration" class="os-input" type="number" min="0" max="600" value="30" style="width:100%"></label>
-    </div>
+    <label class="hk-field"><span style="font-size:12px;font-weight:800">نام آزمون *</span>
+      <input id="exTitle" class="os-input" placeholder="مثلاً: آزمون میان‌ترم ریاضی هشتم" style="width:100%"></label>
 
     <div class="grid-2" style="gap:10px">
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">شروع *</span>
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">تاریخ شروع *</span>
         <input id="exStart" class="os-input" type="datetime-local" style="width:100%"></label>
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">پایان *</span>
+      <label class="hk-field"><span style="font-size:12px;font-weight:800">تاریخ پایان *</span>
         <input id="exEnd" class="os-input" type="datetime-local" style="width:100%"></label>
     </div>
 
-    <label class="hk-field"><span style="font-size:12px;font-weight:800">توضیح کوتاه</span>
-      <input id="exDesc" class="os-input" placeholder="مثلاً: فصل ۱ تا ۴ — بدون ماشین‌حساب" style="width:100%"></label>
+    <label class="hk-field"><span style="font-size:12px;font-weight:800">برگهٔ آزمون (PDF) *</span>
+      <input id="exPdf" class="os-input" type="file" accept="application/pdf,.pdf" style="width:100%">
+      <small id="exPdfNote" style="font-size:11px;color:var(--muted)">فایل PDF تا ۲۰ مگابایت — دانش‌آموز همین برگه را در صفحهٔ آزمون می‌بیند</small></label>
 
-    <label class="hk-field"><span style="font-size:12px;font-weight:800">راهنمای شرکت‌کنندگان</span>
-      <textarea id="exInstructions" class="os-input" rows="2" style="width:100%;resize:vertical" placeholder="نکات مهم پیش از شروع آزمون…"></textarea></label>
-
-    <div class="grid-2" style="gap:10px">
-      <label class="hk-field"><span style="font-size:12px;font-weight:800">برگهٔ آزمون (PDF)</span>
-        <input id="exPdf" class="os-input" type="file" accept="application/pdf" style="width:100%">
-        <small id="exPdfNote" style="font-size:11px;color:var(--muted)">حداکثر ۸۰۰ کیلوبایت</small></label>
-      <div class="hk-field"><span style="font-size:12px;font-weight:800">تنظیمات پیشرفته</span>
-        <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
-          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exShuffle"> ترتیب سوالات تصادفی شود</label>
-          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exShowResults" checked> نمایش نمره به دانش‌آموز</label>
-          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="exAllowLate"> اجازهٔ ارسال با تأخیر (۱۰ دقیقه)</label>
-          <div style="display:flex;gap:6px;align-items:center">نمرهٔ قبولی:
-            <input id="exPass" class="os-input" type="number" min="0" max="20" value="10" style="width:64px">
-            <span style="color:var(--muted)">از ۲۰</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- سازندهٔ سوالات -->
-    <div style="border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;background:var(--surface-2)">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-        <b style="font-size:13px">🧩 سوالات آزمون <span id="exQCount" style="color:var(--muted);font-weight:600"></span></b>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="os-btn os-btn-ghost" type="button" id="exAddMcq">＋ چندگزینه‌ای</button>
-          <button class="os-btn os-btn-ghost" type="button" id="exAddTf">＋ صحیح/غلط</button>
-          <button class="os-btn os-btn-ghost" type="button" id="exAddShort">＋ تشریحی</button>
-        </div>
-      </div>
-      <div id="exQList"></div>
-      <p id="exQEmpty" style="font-size:12px;color:var(--muted);margin:6px 0 0">هنوز سوالی اضافه نشده است. برای آزمون آنلاین حداقل یک سوال لازم است.</p>
-    </div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.9;margin:6px 0 0">
+      آزمون فقط با برگهٔ PDF برگزار می‌شود؛ دانش‌آموز پاسخ‌نامهٔ خود را (PDF تا ۲۰ مگابایت) از بالای صفحهٔ آزمون بارگذاری می‌کند.
+      پاسخ‌نامه‌ها و زمان شروع و پایان هر دانش‌آموز در جدول «نتایج» همین صفحه، با نام خودش، برای دانلود می‌آید.
+    </p>
 
     <div class="adm-actions" style="margin-top:14px">
       <button class="os-btn os-btn-primary" id="exSave">💾 ذخیرهٔ آزمون</button>
@@ -1111,7 +1064,7 @@
 <script src="assets/owner-admins.js?v=2.0" defer></script>
 <script src="assets/owner-coowners.js?v=1.0" defer></script>
 <script src="assets/admin-coowners.js?v=9.0" defer></script>
-<script src="assets/admin-exams.js?v=1.1" defer></script>
+<script src="assets/admin-exams.js?v=1.2" defer></script>
 <script src="assets/admin-modules.js?v=1.0" defer></script>
 </body>
 </html>

@@ -218,14 +218,8 @@
     $("#exFormTitle").textContent = ex ? "ویرایش آزمون: " + ex.title : "ایجاد آزمون جدید";
     $("#exId").value = ex ? ex.id : "";
     $("#exTitle").value = ex ? ex.title : "";
-    $("#exType").value = ex ? (ex.examType || "pdf") : "pdf";
-    $("#exSubject").value = ex ? (ex.subject || "") : "";
-    $("#exGrade").value = ex ? (ex.grade || "") : "8";
-    $("#exDuration").value = ex ? (ex.duration || 0) : 30;
-    $("#exStart").value = ex ? toLocalInput(ex.startAt) : toLocalInput(Date.now() + 3600000);
-    $("#exEnd").value = ex ? toLocalInput(ex.endAt) : toLocalInput(Date.now() + 5400000);
-    $("#exDesc").value = ex ? (ex.desc || "") : "";
-    $("#exInstructions").value = ex ? (ex.instructions || "") : "";
+    if ($("#exStart")) $("#exStart").value = ex ? toLocalInput(ex.startAt) : toLocalInput(Date.now() + 3600000);
+    if ($("#exEnd")) $("#exEnd").value = ex ? toLocalInput(ex.endAt) : toLocalInput(Date.now() + 5400000);
     if ($("#exShuffle")) $("#exShuffle").checked = !!(ex && ex.shuffle);
     if ($("#exShowResults")) $("#exShowResults").checked = !ex || ex.showResults !== false;
     if ($("#exAllowLate")) $("#exAllowLate").checked = !!(ex && ex.allowLate);
@@ -247,7 +241,7 @@
   function save() {
     var title = ($("#exTitle").value || "").trim();
     if (title.length < 2) { msg("عنوان آزمون را بنویس."); return; }
-    var type = $("#exType").value || "pdf";
+    var type = "pdf";
     // در آزمون‌های بر پایه PDF و مشخصات، نیازی به ثبت سوالات تشریحی نیست
     var sAt = $("#exStart").value, eAt = $("#exEnd").value;
     if (!sAt || !eAt) { msg("زمان شروع و پایان را مشخص کن."); return; }
@@ -258,21 +252,21 @@
     var payload = {
       id: $("#exId").value || "",
       title: title,
-      desc: $("#exDesc").value,
-      instructions: $("#exInstructions").value,
+      desc: "",
+      instructions: "",
       examType: type,
-      subject: $("#exSubject").value,
-      grade: $("#exGrade").value,
-      duration: +$("#exDuration").value || 0,
+      subject: "",
+      grade: "",
+      duration: 0,
       startAt: new Date(sAt).toISOString(),
       endAt: new Date(eAt).toISOString(),
-      shuffle: $("#exShuffle").checked,
-      showResults: $("#exShowResults").checked,
-      allowLate: $("#exAllowLate").checked,
-      passScore: +$("#exPass").value || 10,
+      shuffle: false,
+      showResults: false,
+      allowLate: true,
+      passScore: 10,
       negativeMark: 0,
       maxAttempts: 1,
-      questions: S.questions
+      questions: []
     };
     if (S.pdf) { payload.pdf = S.pdf; payload.pdfName = S.pdfName; }
     if (payload.pdfFileId === undefined && S.editedPdfFileId) { payload.examFileId = S.editedPdfFileId; payload.pdfName = S.editedPdfName || ""; }
