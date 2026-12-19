@@ -2337,6 +2337,27 @@ async function handleAI(env, req, body, uid, store) {
   }
 
   /* ── ساخت تصویر: POST /api/ai/image { prompt } ───────────────────────── */
+  /* ── عیب‌یابی مدل «رهنما» (فقط مالک): وضعیت اتصال به API گروق و فهرست مدل‌ها ── */
+  if (/\/api\/ai\/diag$/.test(reqPath) && isOwner) {
+    const out = { groqKey: !!aiGroqKey(env), models: null, chat: null };
+    const gk = aiGroqKey(env);
+    if (gk) {
+      try {
+        const r = await fetch(GROQ_API + "/models", { headers: { "Authorization": "Bearer " + gk } });
+        out.models = { status: r.status };
+        if (r.ok) { const j = await r.json(); out.models.ids = (j.data || []).map((x) => x.id); }
+        else out.models.body = (await r.text()).slice(0, 200);
+      } catch (e) { out.models = { err: String((e && e.message) || e).slice(0, 200) }; }
+      try {
+        const r2 = await fetch(GROQ_API + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + gk }, body: JSON.stringify({ model: GROQ_CHAIN_TEXT[0], messages: [{ role: "user", content: "بگو سلام" }], max_tokens: 8 }) });
+        out.chat = { status: r2.status };
+        if (!r2.ok) out.chat.body = (await r2.text()).slice(0, 220);
+        else { const j2 = await r2.json(); out.chat.text = String((j2.choices && j2.choices[0] && j2.choices[0].message && j2.choices[0].message.content) || "").slice(0, 60); }
+      } catch (e) { out.chat = { err: String((e && e.message) || e).slice(0, 200) }; }
+    }
+    return json(out, 200, { "Cache-Control": "no-store" });
+  }
+
   if (/\/api\/ai\/image$/.test(reqPath) && req.method === "POST") {
     const prompt = String(body.prompt || "").trim().slice(0, 1500);
     if (!prompt) return err("برای ساخت تصویر، موضوع تصویر را بنویس.");

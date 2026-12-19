@@ -470,3 +470,39 @@ html[data-theme="dark"] .notice.warn { background: rgba(251, 191, 36, .08); colo
 .img-wait { font-size: .8rem; color: var(--muted); margin-top: 6px; }
 .md pre .cdl { position: absolute; top: 8px; right: 58px; font-size: .68rem; color: #cbd5e1; background: rgba(255, 255, 255, .1); border-radius: 7px; padding: 3px 9px; font-family: inherit; cursor: pointer; border: 0; }
 .md pre .cdl:hover { background: rgba(255, 255, 255, .2); }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   پوستهٔ گرم رهنما — الهام‌گرفته از ظاهر مینیمال و کاغذیِ دستیار کلود
+   (پس‌زمینهٔ کرم، دکمهٔ لاله‌ای، گوشه‌های نرم، سایدبار شنی)
+   ═══════════════════════════════════════════════════════════════════ */
+body[data-page="ai-studio"] {
+  --bg: #faf9f5; --surface: #ffffff; --surface-2: #f0eee6; --surface-3: #e9e6da;
+  --text: #1f1e1d; --muted: #6e6b63; --border: #e6e2d6; --border-strong: #d6d2c4;
+  --brand: #c96442; --brand-2: #b5532f; --brand-ink: #ffffff;
+  background: #faf9f5 !important; color: #1f1e1d;
+}
+body[data-page="ai-studio"] .sb { background: #f0eee6; border-inline-end-color: #e3dfd2; }
+body[data-page="ai-studio"] .sb-logo b, body[data-page="ai-studio"] .brand-text b { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.2px; }
+body[data-page="ai-studio"] .new-chat { border-radius: 999px; background: #1f1e1d; color: #fff; border-color: #1f1e1d; }
+body[data-page="ai-studio"] .new-chat:hover { background: #2b2926; border-color: #2b2926; color: #fff; }
+body[data-page="ai-studio"] .chat-item.on { background: #e6e1d3; }
+body[data-page="ai-studio"] .composer { border-radius: 26px; border-color: #ddd8c9; background: #ffffff; box-shadow: 0 10px 30px -24px rgba(60,50,30,.45); }
+body[data-page="ai-studio"] .composer:focus-within { border-color: #c96442; box-shadow: 0 0 0 3px rgba(201,100,66,.12); }
+body[data-page="ai-studio"] .send { background: #c96442; border-radius: 999px; }
+body[data-page="ai-studio"] .send:hover { background: #b5532f; }
+body[data-page="ai-studio"] .c-btn { border-radius: 999px; }
+body[data-page="ai-studio"] .c-btn.on { color: #c96442; border-color: #e6c3b3; background: #fbf1ec; }
+body[data-page="ai-studio"] .c-note { color: #8a867b; }
+body[data-page="ai-studio"] .msg.user .bub { background: #f0eee6; border-color: #e6e2d6; border-radius: 22px; }
+body[data-page="ai-studio"] .msg.bot .av { background: #c96442; }
+body[data-page="ai-studio"] .msg.user .av { background: #1f1e1d; }
+body[data-page="ai-studio"] .ai-quick button { border-radius: 999px; background: #fff; border-color: #e2ddcf; color: #44413b; }
+body[data-page="ai-studio"] .ai-quick button:hover { border-color: #c96442; color: #c96442; }
+body[data-page="ai-studio"] .sel { border-radius: 999px; background: #fff; border-color: #e2ddcf; }
+body[data-page="ai-studio"] .w-card { border-radius: 18px; border-color: #e6e2d6; }
+body[data-page="ai-studio"] .tb-chip { border-radius: 999px; }
+body[data-page="ai-studio"] .sb-me, body[data-page="ai-studio"] .sb-user { border-radius: 16px; }
+@media (prefers-color-scheme: dark) {
+  body[data-page="ai-studio"][data-theme="dark"] { --bg:#1f1e1c; --surface:#262522; --surface-2:#2b2a26; --text:#f2efe6; --muted:#a8a397; --border:#3a3833; --border-strong:#4a473f; }
+}

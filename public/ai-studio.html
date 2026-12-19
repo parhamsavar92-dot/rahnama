@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/icons/favicon.png">
 <link rel="stylesheet" href="assets/fonts.css?v=15">
 <link rel="stylesheet" href="assets/r15.css?v=25">
- <link rel="stylesheet" href="assets/ai-studio.css?v=25">
+ <link rel="stylesheet" href="assets/ai-studio.css?v=26">
  <link rel="stylesheet" href="assets/ai-pro.css?v=26.2">
 <script src="assets/site-look.js" defer></script>
   <link rel="stylesheet" href="assets/os.css?v=8.0">
@@ -121,11 +121,7 @@
       <span class="tb-chip" id="netChip"><span class="dot"></span><span id="netTxt">در حال بررسی…</span></span>
 
       <select class="sel" id="modelSel" aria-label="موتور پاسخ" title="موتور پاسخ">
-        <option value="">خودکار (قوی‌ترین)</option>
-        <option value="anthropic">Anthropic</option>
-        <option value="openai">OpenAI / سازگار</option>
-        <option value="gemini">Google Gemini</option>
-        <option value="workersai">Workers AI</option>
+        <option value="rahnama">رهنما — مدل یکپارچه</option>
       </select>
 
       <select class="sel" id="gradeSel" aria-label="پایهٔ تحصیلی" title="پایهٔ تحصیلی">
@@ -245,6 +241,9 @@
           <button class="c-btn" id="micBtn" title="ورودی صوتی" aria-label="ورودی صوتی">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </button>
+          <button class="c-btn" id="thinkBtn" title="تفکر عمیق: پیش از پاسخ، مرحله‌به‌مرحله استدلال می‌کند" aria-label="تفکر عمیق" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 0-4 4 3.5 3.5 0 0 0-2 6.3A3.5 3.5 0 0 0 9 20a4 4 0 0 0 7 0 3.5 3.5 0 0 0 3-6.7A3.5 3.5 0 0 0 16 7a4 4 0 0 0-4-4z"/><path d="M12 8v8M9 12h6"/></svg>
+          </button>
           <button class="c-btn on" id="webBtn" title="استفاده از منابع زندهٔ وب" aria-label="منابع زندهٔ وب" aria-pressed="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
           </button>
@@ -265,7 +264,7 @@
 
 <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.csv,.json,.js,.css,.html,.xml,.py,.yml,.yaml,.log,.srt,text/*" hidden>
 <script src="assets/r15.js?v=26" defer></script>
-<script src="assets/ai-studio.js?v=27.0" defer></script>
+<script src="assets/ai-studio.js?v=28.0" defer></script>
 <script src="assets/ai-pro.js?v=26.2" defer></script>
   <script src="assets/os.js?v=8.0" defer></script>
 <script>

@@ -36,6 +36,7 @@
     busy: false,
     abort: null,
     web: true,
+    think: false,
     attach: null,
     img: null,
     online: null,       /* true | false | null */
@@ -655,6 +656,7 @@
       stream: true
     };
     if (el.model.value) body.provider = el.model.value;
+    if (S.think) body.thinking = true;
     if (filesPayload) body.files = filesPayload;
     if (imgData) body.images = [imgData];
     /* گزینه‌های پنل دستیار (حالت، عمق، طول، قالب، لحن، سخت‌گیری، منبع) —
@@ -894,10 +896,14 @@
           S.aiReady = true;
           var engines = ai.engines || [];
           if (engines.length) {
-            el.model.innerHTML = '<option value="">خودکار — ' + esc(engines[0].label) + "</option>" +
-              engines.map(function (e) {
-                return '<option value="' + esc(e.id) + '">' + esc(e.label) + " · " + esc(e.model) + "</option>";
-              }).join("");
+            if (engines.length === 1 && engines[0].id === "rahnama") {
+              el.model.innerHTML = '<option value="rahnama">رهنما — مدل یکپارچه</option>';
+            } else {
+              el.model.innerHTML = '<option value="">خودکار — ' + esc(engines[0].label) + "</option>" +
+                engines.map(function (e) {
+                  return '<option value="' + esc(e.id) + '">' + esc(e.label) + " · " + esc(e.model) + "</option>";
+                }).join("");
+            }
             setNet(true, "آنلاین · " + engines[0].label);
           } else {
             setNet(true, "آنلاین");
@@ -982,6 +988,12 @@
       el.input.setSelectionRange(el.input.value.length, el.input.value.length);
     });
 
+    var tb = $("#thinkBtn");
+    if (tb) tb.addEventListener("click", function () {
+      S.think = !S.think;
+      this.classList.toggle("on", S.think);
+      this.setAttribute("aria-pressed", S.think ? "true" : "false");
+    });
     $("#webBtn").addEventListener("click", function () {
       S.web = !S.web;
       this.classList.toggle("on", S.web);
