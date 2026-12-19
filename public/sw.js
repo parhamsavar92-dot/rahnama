@@ -11,7 +11,7 @@
    مانده بود و روی اینترنت کند، به‌جای شبکه از نهان سرو می‌شد. با بالا بردن
    نسخه، همهٔ حافظه‌های نهان قدیمی در «activate» پاک می‌شوند و دارایی‌های
    تازه (با ?v=21) از صفر گرفته می‌شوند. */
-const VERSION = "g9-v139";
+const VERSION = "g9-v140";
 const CORE = VERSION + "-core";
 const PAGES = VERSION + "-pages";
 const RUNTIME = VERSION + "-runtime";
@@ -53,7 +53,135 @@ const CORE_ASSETS = [
   "srs.html",
   "focus.html",
   "console.html",
-  "ai-studio.html"
+  "ai-studio.html",
+  "about.html",
+  "admin.html",
+  "ai.html",
+  "class-support.html",
+  "class.html",
+  "community.html",
+  "dashboard.html",
+  "download.html",
+  "exam-bank.html",
+  "exam-maker.html",
+  "exam.html",
+  "faq.html",
+  "flashcards.html",
+  "g7/ai.html",
+  "g7/dashboard.html",
+  "g7/exam.html",
+  "g7/flashcards.html",
+  "g7/index.html",
+  "g7/pages/arabic.html",
+  "g7/pages/art.html",
+  "g7/pages/english.html",
+  "g7/pages/farsi.html",
+  "g7/pages/math.html",
+  "g7/pages/negaresh.html",
+  "g7/pages/quran.html",
+  "g7/pages/religion.html",
+  "g7/pages/science.html",
+  "g7/pages/social.html",
+  "g7/pages/tech.html",
+  "g7/pages/thinking.html",
+  "g9/ai.html",
+  "g9/dashboard.html",
+  "g9/exam.html",
+  "g9/flashcards.html",
+  "g9/index.html",
+  "g9/pages/arabic.html",
+  "g9/pages/art.html",
+  "g9/pages/defa.html",
+  "g9/pages/english.html",
+  "g9/pages/farsi.html",
+  "g9/pages/math.html",
+  "g9/pages/negaresh.html",
+  "g9/pages/quran.html",
+  "g9/pages/religion.html",
+  "g9/pages/science.html",
+  "g9/pages/social.html",
+  "g9/pages/tech.html",
+  "jozve/7/arabic.html",
+  "jozve/7/art.html",
+  "jozve/7/english.html",
+  "jozve/7/farsi.html",
+  "jozve/7/math.html",
+  "jozve/7/negaresh.html",
+  "jozve/7/quran.html",
+  "jozve/7/religion.html",
+  "jozve/7/science.html",
+  "jozve/7/social.html",
+  "jozve/7/tech.html",
+  "jozve/7/thinking.html",
+  "jozve/8/arabic.html",
+  "jozve/8/art.html",
+  "jozve/8/english.html",
+  "jozve/8/farsi.html",
+  "jozve/8/math.html",
+  "jozve/8/negaresh.html",
+  "jozve/8/quran.html",
+  "jozve/8/religion.html",
+  "jozve/8/science.html",
+  "jozve/8/social.html",
+  "jozve/8/tech.html",
+  "jozve/8/thinking.html",
+  "jozve/9/arabic.html",
+  "jozve/9/art.html",
+  "jozve/9/defa.html",
+  "jozve/9/english.html",
+  "jozve/9/farsi.html",
+  "jozve/9/math.html",
+  "jozve/9/negaresh.html",
+  "jozve/9/quran.html",
+  "jozve/9/religion.html",
+  "jozve/9/science.html",
+  "jozve/9/social.html",
+  "jozve/9/tech.html",
+  "jozve-share.html",
+  "jozve.html",
+  "lab-ai.html",
+  "lab-audio.html",
+  "lab-insight.html",
+  "lab-math.html",
+  "lab-plan.html",
+  "lab-stats.html",
+  "library.html",
+  "messenger.html",
+  "my-grades.html",
+  "options.html",
+  "owner.html",
+  "pages/arabic.html",
+  "pages/art.html",
+  "pages/english.html",
+  "pages/farsi.html",
+  "pages/math.html",
+  "pages/negaresh.html",
+  "pages/quran.html",
+  "pages/religion.html",
+  "pages/science.html",
+  "pages/social.html",
+  "pages/tech.html",
+  "pages/thinking.html",
+  "panel-admin.html",
+  "panel-exams.html",
+  "panel-manager.html",
+  "panel-mobasser.html",
+  "panel-teacher.html",
+  "panel.html",
+  "pdf-tools.html",
+  "privacy.html",
+  "profile.html",
+  "report-abuse.html",
+  "report.html",
+  "school-exams.html",
+  "server-status.html",
+  "settings.html",
+  "study-tools.html",
+  "terms.html",
+  "toolbox.html",
+  "tools.html",
+  "top-students.html",
+  "tweaker.html"
 ];
 
 /* فهرست کاملِ مطالعهٔ آفلاین. دیگر در «نصب» پیش‌بارگذاری نمی‌شود، چون ۳٫۷ مگابایت
@@ -515,6 +643,8 @@ self.addEventListener("activate", (e) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k)));
     await self.clients.claim();
+      /* پیش‌بارگذاری خودکار بستهٔ آفلاین: کاربر لازم نیست دکمه‌ای بزند */
+      try { await precacheFull(); } catch (e0) { }
     /* به همهٔ تب‌های باز خبر می‌دهیم که دارایی‌های سایت عوض شده‌اند.
        بدون این پیام، کاربری که صفحه‌اش باز است هنوز نسخهٔ کهنهٔ
        bundle.js (و پنل‌های برداشته‌شده‌ای که داخلش مانده) را اجرا می‌کند. */
@@ -718,6 +848,11 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("message", (e) => {
   const d = e.data || {};
+  if (d.type === "precache-all") {
+    e.waitUntil(precacheFull().then(() => {
+      if (e.source) e.source.postMessage({ type: "PRECACHE_DONE", count: FULL_ASSETS.length });
+    }).catch(() => { }));
+  }
   if (d.type === "PRECACHE_ALL" && Array.isArray(d.urls)) {
     e.waitUntil(
       caches.open(PAGES)
