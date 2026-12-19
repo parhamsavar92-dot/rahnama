@@ -327,9 +327,21 @@
       if (d.pts.length < 2) return;
       var xs = d.pts.map(function (q) { return q[0]; }), ys = d.pts.map(function (q) { return q[1]; });
       var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
-      put({
+      /* خط همان لحظه روی تخته می‌ماند و منتظر پاسخ سرور نمی‌شود؛ پیش‌تر خط موقت
+         پاک می‌شد و تا رسیدن پاسخ (یا اگر پاسخ نمی‌رسید هیچ‌وقت) ناپدید می‌ماند. */
+      var tmpStroke = {
+        id: "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         kind: "stroke", x: x0, y: y0, w: Math.max.apply(null, xs) - x0, h: Math.max.apply(null, ys) - y0,
         data: JSON.stringify(d.pts), color: d.color, size: d.size, z: Date.now() % 900
+      };
+      applyItem(tmpStroke);
+      put(tmpStroke).then(function (it) {
+        if (it) return;
+        setTimeout(function () {
+          put(tmpStroke).then(function (it2) {
+            if (!it2) { applyItem({ id: tmpStroke.id, deleted: true, kind: "stroke" }); say("bad", "خط ذخیره نشد؛ دوباره بکش."); }
+          });
+        }, 1200);
       });
       return;
     }

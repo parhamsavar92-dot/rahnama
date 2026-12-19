@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="assets/bundle.css?v=22.3">
+<link rel="stylesheet" href="assets/bundle.css?v=22.4">
 <link rel="stylesheet" href="assets/r15.css?v=25">
 <style>
   .sx { max-width: 980px; margin: 0 auto; padding: 18px 16px 60px; }
@@ -75,7 +75,41 @@
       });
     });
   };
-  var state = { exams: [], shots: {}, busy: false, me: null, activeQuiz: {} };
+  var state = { exams: [], shots: {}, pdfUp: {}, busy: false, me: null, activeQuiz: {} };
+
+  /* ── بارگذاری PDF قطعه‌قطعه (تا ۲۰ مگابایت) ─────────────────────────────
+     فایل به قطعه‌های ۵۰۰ هزارنویسه‌ای base64 شکسته می‌شود و هر قطعه جداگانه
+     فرستاده می‌شود تا سقف حجم درخواست سرور رد نشود. */
+  var UP_CHUNK = 500000;
+  function uploadPdf(file, kind, examId, onProg) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error("فایلی انتخاب نشده است."));
+      if (file.size > 20 * 1024 * 1024) return reject(new Error("حجم فایل بیش از ۲۰ مگابایت است."));
+      var isPdfName = /\.pdf$/i.test(file.name || "");
+      if (file.type && file.type !== "application/pdf" && !isPdfName) return reject(new Error("فقط فایل PDF پذیرفته می‌شود."));
+      var rd = new FileReader();
+      rd.onerror = function () { reject(new Error("خواندن فایل ممکن نشد.")); };
+      rd.onload = function () {
+        var durl = String(rd.result || "");
+        var b64 = durl.slice(durl.indexOf(",") + 1);
+        var total = Math.max(1, Math.ceil(b64.length / UP_CHUNK));
+        var id = (kind === "exam" ? "exf" : "ans") + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        var i = 0;
+        function next() {
+          if (i >= total) { resolve({ id: id, name: file.name, size: file.size }); return; }
+          var part = b64.slice(i * UP_CHUNK, (i + 1) * UP_CHUNK);
+          fetch("/api/schoolfile/put", {
+            method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: id, index: i, total: total, data: part, name: file.name, size: file.size, kind: kind, examId: examId || "" })
+          }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "بارگذاری قطعه ناموفق بود"); return j; }); })
+            .then(function () { i++; if (onProg) onProg(Math.round((i / total) * 100)); next(); })
+            .catch(reject);
+        }
+        next();
+      };
+      rd.readAsDataURL(file);
+    });
+  }
 
   function dt(ts) {
     if (!ts) return "—";
@@ -201,6 +235,19 @@
       '<p class="sx-meta">از ' + dt(ex.startAt) + " تا " + dt(ex.endAt) +
       (ex.desc ? " · " + esc(ex.desc) : "") + "</p>";
 
+    /* ── نوار «افزودن پاسخنامه» در بالای صفحهٔ آزمون ─────────────────────── */
+    var up = state.pdfUp && state.pdfUp[ex.id];
+    if (canSend) {
+      html += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border-radius:16px;border:1.5px dashed var(--accent,#6d5efc);background:linear-gradient(135deg,rgba(109,94,252,.08),rgba(109,94,252,.02))">' +
+        '<b style="font-size:.9rem">📄 پاسخنامهٔ من (PDF):</b>' +
+        '<label class="sx-btn" style="display:inline-block;cursor:pointer;padding:8px 16px">' +
+        (up && up.done ? "تغییر فایل پاسخنامه" : "افزودن پاسخنامه") +
+        '<input type="file" accept="application/pdf,.pdf" data-pdfpick="' + esc(ex.id) + '" style="display:none"></label>' +
+        '<span class="sx-meta" style="margin:0">' +
+        (up ? (up.done ? "✓ " + esc(up.name) + " — " + fa(Math.max(1, Math.round(up.size / 1024))) + " کیلوبایت آماده است" : "در حال بارگذاری " + fa(up.pct || 0) + "٪ …") : "فقط PDF، حداکثر ۲۰ مگابایت") +
+        "</span></div>";
+    }
+
     /* ── اطلاعات زمان و بارم ─────────────────────────────────────────── */
     if (ex.duration || ex.questionCount) {
       html += '<p class="sx-meta" style="margin:0 0 8px">' +
@@ -213,7 +260,14 @@
       html += '<div class="sx-alert info"><b>راهنمای آزمون</b>' + esc(ex.instructions).replace(/\n/g, "<br>") + "</div>";
     }
 
-    if (ex.pdf) {
+    if (ex.pdfFileId) {
+      var fsrc = "/api/schoolfile/raw?id=" + encodeURIComponent(ex.pdfFileId);
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+        '<a class="sx-btn" style="text-decoration:none" href="' + fsrc + '" target="_blank" rel="noopener">باز کردن برگهٔ آزمون در زبانهٔ تازه</a>' +
+        '<a class="sx-btn ghost" style="text-decoration:none" href="' + fsrc + '&dl=1">دانلود PDF</a></div>' +
+        '<div class="sx-pdfview" style="border:1px solid var(--border,#e5e7eb);border-radius:16px;overflow:hidden;margin-bottom:12px;background:#fff">' +
+        '<iframe src="' + fsrc + '#toolbar=1&navpanes=0&view=FitH" title="برگهٔ آزمون" style="width:100%;height:72vh;min-height:460px;border:0;display:block"></iframe></div>';
+    } else if (ex.pdf) {
       html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
         '<a class="sx-btn" style="text-decoration:none" href="' + ex.pdf + '" target="_blank" rel="noopener">باز کردن برگهٔ آزمون (PDF)</a>' +
         '<a class="sx-btn ghost" style="text-decoration:none" href="' + ex.pdf + '" download="' + esc(ex.pdfName || "exam.pdf") + '">دانلود PDF</a></div>';
@@ -262,7 +316,7 @@
           return '<figure><img src="' + s + '" alt="پاسخنامه" loading="lazy" decoding="async"><button data-del="' + esc(ex.id) + '" data-i="' + i + '">حذف</button></figure>';
         }).join("") + "</div>" +
         '<textarea class="sx-note" data-note="' + esc(ex.id) + '" placeholder="توضیح اختیاری: مثلاً عکس صفحهٔ ۲ ناخوانا بود.">' + esc((mine && mine.note) || "") + "</textarea>" +
-        '<div style="margin-top:10px"><button class="sx-btn" data-send="' + esc(ex.id) + '"' + (shots.length ? "" : " disabled") + ">فرستادن پاسخنامه</button>" +
+        '<div style="margin-top:10px"><button class="sx-btn" data-send="' + esc(ex.id) + '"' + ((shots.length || (up && up.done)) ? "" : " disabled") + ">فرستادن پاسخنامه</button>" +
         '<span class="sx-meta" data-msg="' + esc(ex.id) + '" style="margin:0 10px"></span></div>';
     }
     html += "</div>";
@@ -310,6 +364,28 @@
   }
 
   document.addEventListener("change", function (e) {
+    var pdfPick = e.target.getAttribute && e.target.getAttribute("data-pdfpick");
+    if (pdfPick) {
+      var pf = e.target.files && e.target.files[0];
+      if (!pf) return;
+      if (pf.size > 20 * 1024 * 1024) { alert("حجم فایل بیش از ۲۰ مگابایت است."); e.target.value = ""; return; }
+      state.pdfUp[pdfPick] = { name: pf.name, size: pf.size, pct: 0, done: false };
+      render();
+      uploadPdf(pf, "answer", pdfPick, function (pct) {
+        if (state.pdfUp[pdfPick]) { state.pdfUp[pdfPick].pct = pct; }
+        var lab = document.querySelector('[data-pdfpick="' + pdfPick + '"]');
+        var box = lab && lab.closest("div") && lab.closest("div").parentNode;
+        render();
+      }).then(function (r) {
+        state.pdfUp[pdfPick] = { id: r.id, name: r.name, size: r.size, pct: 100, done: true };
+        render();
+      }).catch(function (err) {
+        delete state.pdfUp[pdfPick];
+        alert(err.message || "بارگذاری PDF ناموفق بود.");
+        render();
+      });
+      return;
+    }
     var pick = e.target.getAttribute && e.target.getAttribute("data-pick");
     if (!pick) return;
     var files = Array.prototype.slice.call(e.target.files || []);
@@ -369,16 +445,19 @@
     var send = t.send;
     if (!send || state.busy) return;
     var shots = state.shots[send] || [];
-    if (!shots.length) return;
+    var ansPdf = state.pdfUp[send] && state.pdfUp[send].done ? state.pdfUp[send] : null;
+    if (!shots.length && !ansPdf) return;
     state.busy = true;
     var noteEl = document.querySelector('[data-note="' + send + '"]');
     var msgEl = document.querySelector('[data-msg="' + send + '"]');
     if (msgEl) msgEl.textContent = "در حال ارسال…";
-    api("POST", "/api/school/exams/submit", { examId: send, photos: shots, note: noteEl ? noteEl.value : "" })
+    api("POST", "/api/school/exams/submit", { examId: send, photos: shots, note: noteEl ? noteEl.value : "",
+      answerFileId: ansPdf ? ansPdf.id : "", answerFileName: ansPdf ? ansPdf.name : "", answerFileSize: ansPdf ? ansPdf.size : 0 })
       .then(function (j) {
         var ex = state.exams.filter(function (x) { return x.id === send; })[0];
         if (ex) ex.mine = { at: j.at, photos: j.photos, note: noteEl ? noteEl.value : "", score: ex.mine && ex.mine.score, comment: ex.mine && ex.mine.comment };
         state.shots[send] = [];
+        delete state.pdfUp[send];
         state.busy = false;
         render();
       })

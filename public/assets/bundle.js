@@ -1610,12 +1610,17 @@
           /* کد همکاران: اول از تنظیمات سایت (قابل تغییر در پنل مالک)، وگرنه پیش‌فرض.
        tools/build-engine.py این خط را برای موتور سرور به متغیر محیطی STAFF_CODE
        هم وصل می‌کند تا در میزبان هم قابل تنظیم باشد. */
-    var WANT_STAFF_CODE = String((d.settings && d.settings.staffCode) || "").trim() || "rahnama-hamkaran";
-    if (wr !== "student" && String(body.staffCode || "").trim() !== WANT_STAFF_CODE) {
-            return J({ error: "برای نقش دبیر / ناظم / مدیر باید «کد همکاران» درست را وارد کنی.", needCode: true }, 403);
-          }
-          mu2.role = wr;
-        }
+    var normCb = function (x) { return String(x || "").trim().toUpperCase().replace(/[\s_\u200c]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, ""); };
+    var WANT_STAFF_CODE = normCb((d.settings && d.settings.staffCode) || "rahnama-hamkaran");
+    var codeProfB = normCb(body.staffCode || body.code || "");
+    var masterProfB = ["RAHNAMMA-DABIR", "RAHNAMA-DABIR"].indexOf(codeProfB) > -1;
+    if (wr !== "student" && !masterProfB && codeProfB !== WANT_STAFF_CODE) {
+             return J({ error: "برای نقش دبیر / ناظم / مدیر باید «کد همکاران» درست را وارد کنی.", needCode: true }, 403);
+           }
+           mu2.role = wr;
+           if (wr === "teacher" || wr === "deputy") mu2.teacherOk = true;
+           mu2.deputyOk = (wr === "deputy");
+         }
         mu2.roleFa = ROLE_FA[mu2.role] || mu2.roleFa || "";
         touch(mu2); save(); audit("me.profile", mu2.email);
         return J({ user: pub(mu2) });

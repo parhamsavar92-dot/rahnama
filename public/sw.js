@@ -11,7 +11,7 @@
    مانده بود و روی اینترنت کند، به‌جای شبکه از نهان سرو می‌شد. با بالا بردن
    نسخه، همهٔ حافظه‌های نهان قدیمی در «activate» پاک می‌شوند و دارایی‌های
    تازه (با ?v=21) از صفر گرفته می‌شوند. */
-const VERSION = "g9-v127";
+const VERSION = "g9-v130";
 const CORE = VERSION + "-core";
 const PAGES = VERSION + "-pages";
 const RUNTIME = VERSION + "-runtime";

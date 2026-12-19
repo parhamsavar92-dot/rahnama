@@ -776,7 +776,8 @@ export function createEngine(LS, CFG) {
     /* ── کد معلمی و درخواست کد ─────────────────────────────────────────── */
     if (sub === "teachcode") {
       if (!u) return bad("ابتدا وارد شوید.", 401);
-      if (isTeacherRole(u)) return J({ ok: true, user: pub(u), already: true });
+      var pickTC0 = String(body.role || "").toLowerCase();
+      if (isTeacherRole(u) && (!pickTC0 || pickTC0 === String(u.role || "").toLowerCase())) return J({ ok: true, user: pub(u), already: true });
       var tc = normStaffCode(body.code);
       if (!tc) return bad("کد معلمی را وارد کن.", 400);
       var key = d.support.keys.filter(function (k) { return String(k.code || "").toUpperCase() === tc; })[0];
@@ -785,7 +786,10 @@ export function createEngine(LS, CFG) {
       var deputyCode = normStaffCode((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "");
       var masterHit = isMasterTeachCode(tc);
       var roleByCode = staffRoleForCode(tc, { deputy: deputyCode, teach: teachCode, staff: staffCode });
-      var wantDeputy = masterHit || (!!deputyCode && tc === deputyCode);
+      /* کد فراگیر هر دو نقش را باز می‌کند؛ انتخاب کاربر («دبیر» یا «ناظم») تعیین‌کننده است */
+      var pickTC = String(body.role || "").toLowerCase();
+      var wantDeputy = (!!deputyCode && tc === deputyCode);
+      var masterRole = pickTC === "teacher" ? "teacher" : (pickTC === "deputy" ? "deputy" : (u.role === "teacher" ? "teacher" : "deputy"));
       if (key) {
         if (key.active === false) return bad("این کد غیرفعال شده است.", 403);
         if (key.exp && +key.exp < now()) return bad("اعتبار این کد به پایان رسیده است.", 403);
@@ -800,6 +804,9 @@ export function createEngine(LS, CFG) {
       /* نقش فقط روی همین پروفایل ثبت می‌شود؛ حساب یا پروفایل تازه‌ای ساخته نمی‌شود. */
       if (wantDeputy && !key) {
         u.role = "deputy"; u.roleFa = ROLE_FA.deputy || "ناظم"; u.teacherOk = true; u.deputyOk = true;
+      } else if (masterHit && !key) {
+        u.role = masterRole; u.roleFa = ROLE_FA[masterRole] || (masterRole === "teacher" ? "دبیر" : "ناظم");
+        u.teacherOk = true; u.deputyOk = (masterRole === "deputy");
       } else if (u.role === "student" || !u.role) {
         u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر";
       }
@@ -2247,7 +2254,8 @@ export function createEngine(LS, CFG) {
             return bad("برای نقش دبیر یا ناظم باید «کد همکاران» درست را وارد کنی.", 403);
           }
           /* کد ناظم → نقش ناظم؛ کد دبیر/همکاران → نقش دبیر */
-          initRole = (masterReg || (wantDeputyReg && reqStaffCode === wantDeputyReg)) ? "deputy" : "teacher";
+          initRole = masterReg ? (String(body.role || "").toLowerCase() === "deputy" ? "deputy" : "teacher")
+            : ((wantDeputyReg && reqStaffCode === wantDeputyReg) ? "deputy" : "teacher");
           initRoleFa = ROLE_FA[initRole] || initRole;
         } else if (!ownerPair && masterReg) {
           /* هر کس کد فراگیر دبیر/ناظم را وارد کند — حتی اگر «دانش‌آموز» را انتخاب کرده باشد —
@@ -2358,10 +2366,10 @@ export function createEngine(LS, CFG) {
             return J({ error: "برای نقش دبیر / ناظم / مدیر باید «کد همکاران» درست را وارد کنی.", needCode: true }, 403);
           }
           /* اگر کد ناظم وارد شده، نقش ناظم بگیرد */
-          if (wr !== "student" && (isMasterTeachCode(codeInProf) || (WANT_DEPUTY_CODE && codeInProf === WANT_DEPUTY_CODE))) wr = "deputy";
+          if (wr !== "student" && WANT_DEPUTY_CODE && codeInProf === WANT_DEPUTY_CODE) wr = "deputy";
           mu2.role = wr;
           if (wr === "teacher" || wr === "deputy") mu2.teacherOk = true;
-          if (wr === "deputy") mu2.deputyOk = true;
+          mu2.deputyOk = (wr === "deputy");
         }
         mu2.roleFa = ROLE_FA[mu2.role] || mu2.roleFa || "";
         /* ── «یک پروفایل، همه‌جا» ────────────────────────────────────────
@@ -2562,7 +2570,7 @@ export function createEngine(LS, CFG) {
             var deadline = rStart && x.duration ? Math.min(e0, rStart + (+x.duration || 0) * 60000) : e0;
             return {
               id: x.id, title: x.title, desc: x.desc || "", startAt: s0, endAt: e0, status: stt,
-              pdf: x.pdf || "", pdfName: x.pdfName || "", createdAt: x.createdAt,
+              pdf: x.pdf || "", pdfFileId: x.pdfFileId || "", pdfName: x.pdfName || "", createdAt: x.createdAt,
               subject: x.subject || "", grade: x.grade || "", instructions: x.instructions || "",
               examType: x.examType || (x.pdf ? "pdf" : "quiz"),
               duration: +x.duration || 0, passScore: x.passScore == null ? 10 : +x.passScore,
@@ -2584,6 +2592,13 @@ export function createEngine(LS, CFG) {
 
       if (schSub === "exams/save" && m === "POST") {
         if (!schBoss) return bad("فقط مالک یا مدیر می‌تواند آزمون بسازد.", 403);
+        /* PDF آزمون در فضای فایل قطعه‌ای (schoolfile) ذخیره می‌شود؛ رکورد آزمون
+           فقط شناسه و نام فایل را نگه می‌دارد تا ردیف پایگاه‌داده سبک بماند. */
+        if (body.examFileId) {
+          body.pdf = "";
+          body.pdfFileId = String(body.examFileId).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80);
+          body.pdfName = String(body.pdfName || "exam.pdf").slice(0, 80);
+        }
         var stS = schStore();
         var ttl = String(body.title || "").replace(/\s+/g, " ").trim();
         if (ttl.length < 2) return bad("عنوان آزمون را بنویسید (حداقل ۲ نویسه).", 400);
@@ -2639,11 +2654,12 @@ export function createEngine(LS, CFG) {
         if (cur) {
           Object.assign(cur, patch);
           if (pdf) { cur.pdf = pdf; cur.pdfName = String(body.pdfName || "exam.pdf").slice(0, 80); }
+          if (body.pdfFileId) { cur.pdf = ""; cur.pdfFileId = String(body.pdfFileId).slice(0, 80); cur.pdfName = String(body.pdfName || "exam.pdf").slice(0, 80); }
           if (body.published != null) cur.published = !!body.published;
           cur.updatedAt = now();
         } else {
           stS.exams.push(Object.assign({
-            id: uid("ex"), pdf: pdf, pdfName: String(body.pdfName || "exam.pdf").slice(0, 80),
+            id: uid("ex"), pdf: pdf, pdfFileId: String(body.pdfFileId || "").slice(0, 80), pdfName: String(body.pdfName || "exam.pdf").slice(0, 80),
             published: body.published !== false, createdAt: now(), by: schMe ? schMe.id : ""
           }, patch));
         }
@@ -2708,6 +2724,9 @@ export function createEngine(LS, CFG) {
         var hardEnd = (+exU.endAt || 0) + (exU.allowLate ? 10 * 60000 : 0);
         if (nU > hardEnd) return bad("مهلت ارسال پاسخنامه تمام شده است.", 403);
 
+        var answerFileId = String(body.answerFileId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80);
+        var answerFileName = String(body.answerFileName || "").replace(/[\r\n]/g, " ").slice(0, 90);
+        var answerFileSize = Math.max(0, Math.min(22 * 1024 * 1024, +body.answerFileSize || 0));
         var photos = Array.isArray(body.photos) ? body.photos.filter(function (p) {
           return typeof p === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(p) && p.length < 420 * 1024;
         }).slice(0, 6) : [];
@@ -2732,12 +2751,13 @@ export function createEngine(LS, CFG) {
         if (autoScore < 0) autoScore = 0;
 
         var hasQuiz = qsA.length > 0;
-        if (!photos.length && !hasQuiz) return bad("حداقل یک عکس از پاسخنامه لازم است.", 400);
+        if (!photos.length && !hasQuiz && !answerFileId) return bad("حداقل یک عکس یا PDF پاسخنامه لازم است.", 400);
         if (!photos.length && hasQuiz && !Object.keys(ansMap).length) return bad("پاسخ هیچ سوالی ثبت نشده است.", 400);
 
         var prev = (stU.subs || []).filter(function (x) { return x.examId === exU.id && x.userId === schMe.id; })[0];
         if (prev) {
           prev.photos = photos; prev.note = String(body.note || "").slice(0, 300);
+          if (answerFileId) { prev.answerFileId = answerFileId; prev.answerFileName = answerFileName; prev.answerFileSize = answerFileSize; }
           prev.at = nU; prev.name = schMe.name; prev.trimmed = false;
           prev.answers = ansMap; prev.autoScore = +autoScore.toFixed(2);
           prev.autoMax = autoMax; prev.openMax = openMax; prev.autoCount = autoCount;
@@ -2747,6 +2767,7 @@ export function createEngine(LS, CFG) {
           stU.subs.push({
             id: uid("sub"), examId: exU.id, userId: schMe.id, name: schMe.name || "—",
             grade: String(schMe.grade || ""), photos: photos, note: String(body.note || "").slice(0, 300),
+            answerFileId: answerFileId, answerFileName: answerFileName, answerFileSize: answerFileSize,
             at: nU, score: openMax ? null : Math.max(0, Math.min(20, autoMax ? (autoScore / autoMax) * 20 : 0)),
             comment: "", answers: ansMap, autoScore: +autoScore.toFixed(2), autoMax: autoMax,
             openMax: openMax, autoCount: autoCount, startedAt: nU, attempts: 1
@@ -2779,7 +2800,8 @@ export function createEngine(LS, CFG) {
           rows: rowsR.sort(function (a, b) { return (+b.at || 0) - (+a.at || 0); }).map(function (x) {
             var ex = stRes.exams.filter(function (y) { return y.id === x.examId; })[0] || {};
             return { id: x.id, examId: x.examId, examTitle: ex.title || "—", name: x.name, grade: x.grade || "",
-              at: x.at, score: x.score, autoScore: x.autoScore, percent: (x.autoScore != null && x.autoMax) ? Math.round((x.autoScore / x.autoMax) * 100) : null,
+              at: x.at, startedAt: x.startedAt || 0, answerFileId: x.answerFileId || "", answerFileName: x.answerFileName || "", answerFileSize: x.answerFileSize || 0, photos: (x.photos || []).length,
+              score: x.score, autoScore: x.autoScore, percent: (x.autoScore != null && x.autoMax) ? Math.round((x.autoScore / x.autoMax) * 100) : null,
               comment: x.comment || "", attempts: +x.attempts || 0, pendingManual: !!x.openMax };
           })
         });
@@ -2793,7 +2815,8 @@ export function createEngine(LS, CFG) {
           .map(function (x) {
             var ex = stL.exams.filter(function (y) { return y.id === x.examId; })[0] || {};
             return { id: x.id, examId: x.examId, examTitle: ex.title || "—", name: x.name, grade: x.grade || "",
-              at: x.at, note: x.note || "", photos: x.photos || [], score: x.score, comment: x.comment || "", trimmed: !!x.trimmed };
+              at: x.at, startedAt: x.startedAt || 0, note: x.note || "", answerFileId: x.answerFileId || "", answerFileName: x.answerFileName || "", answerFileSize: x.answerFileSize || 0,
+              photos: (x.photos || []).length, score: x.score, comment: x.comment || "", trimmed: !!x.trimmed };
           });
         return J({ rows: rows });
       }

@@ -112,15 +112,17 @@
       '<button type="button" class="cls-gate-btn" data-act="pickRole" data-role="student">' +
       '<span class="ic">🎓</span><b>دانش‌آموز</b><small>با کد کلاس وارد شو و در درس شرکت کن</small></button>' +
       '<button type="button" class="cls-gate-btn" data-act="pickRole" data-role="teacher">' +
-      '<span class="ic">👨‍🏫</span><b>معلم</b><small>برای ساخت کلاس و تدریس، کد معلمی لازم است</small></button>' +
+      '<span class="ic">👨‍🏫</span><b>دبیر</b><small>ساخت کلاس، تدریس و ثبت نمره — با کد همکاران</small></button>' +
+      '<button type="button" class="cls-gate-btn" data-act="pickRole" data-role="deputy">' +
+      '<span class="ic">🗂️</span><b>ناظم</b><small>مدیریت کلاس‌ها و حضورغیاب — با کد همکاران</small></button>' +
       "</div></div></section>";
   }
 
   function codeHTML() {
     return '<section class="wrap" style="padding-top:24px;padding-bottom:34px">' +
       '<div class="card">' +
-      '<h4><span class="card-icon">🔑</span> کد معلمی</h4>' +
-      '<p style="margin:0 0 12px">برای فعال‌شدن گزینه‌های معلمی، کدی را که مدیر سایت به تو داده وارد کن. ' +
+      '<h4><span class="card-icon">🔑</span> کد همکاران</h4>' +
+      '<p style="margin:0 0 12px">کد همکاران را وارد کن. با کد <b dir="ltr">rahnama-dabir</b> نقشی را که انتخاب کرده‌ای می‌گیری: «دبیر» یا «ناظم». ' +
       "تا تأیید نشود، امکان ساخت کلاس و صدور کد ورود وجود ندارد.</p>" +
       '<div class="hk-field"><input id="clsTeachCode" type="text" autocomplete="off" ' +
       'placeholder="کد معلمی" style="letter-spacing:3px;text-align:center;direction:ltr"></div>' +
@@ -139,7 +141,7 @@
     var hasTeach = !!(C.isStaff || C.teacherOk);
     var pick = rolePick();
     if (!hasTeach && pick !== "student") {
-      host.innerHTML = pick === "teacher" ? codeHTML() : gateHTML();
+      host.innerHTML = (pick === "teacher" || pick === "deputy") ? codeHTML() : gateHTML();
       return;
     }
     var liveSessions = C.sessions.filter(function (s) { return s.status === "live"; });
@@ -1908,11 +1910,12 @@
 
     if (act === "teachcode") {
       var inp = $("#clsTeachCode"); var code = inp ? inp.value.trim() : "";
-      if (!code) { toast("کد معلمی را وارد کن."); return; }
-      api("POST", "/api/class/teachcode", { code: code }).then(function (r) {
+      if (!code) { toast("کد همکاران را وارد کن."); return; }
+      var wantRole = rolePick() === "deputy" ? "deputy" : "teacher";
+      api("POST", "/api/class/teachcode", { code: code, role: wantRole }).then(function (r) {
         C.teacherOk = true; C.isStaff = true;
-        if (C.me) C.me.teacherOk = true;
-        toast("کد معلمی تأیید شد. حالا می‌توانی کلاس بسازی.");
+        if (C.me) { C.me.teacherOk = true; if (r && r.user) { C.me.role = r.user.role; C.me.roleFa = r.user.roleFa; } }
+        toast((wantRole === "deputy" ? "نقش ناظم" : "نقش دبیر") + " فعال شد.");
         loadList().then(function () { paint(); }, function () { paint(); });
       }).catch(function (e2) { toast(e2.message || "کد معلمی درست نیست."); });
       return;

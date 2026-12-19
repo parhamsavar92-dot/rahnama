@@ -733,7 +733,8 @@
     /* ── کد معلمی و درخواست کد ─────────────────────────────────────────── */
     if (sub === "teachcode") {
       if (!u) return bad("ابتدا وارد شوید.", 401);
-      if (isTeacherRole(u)) return J({ ok: true, user: pub(u), already: true });
+      var pickTC0 = String(body.role || "").toLowerCase();
+      if (isTeacherRole(u) && (!pickTC0 || pickTC0 === String(u.role || "").toLowerCase())) return J({ ok: true, user: pub(u), already: true });
       var tc = normStaffCode(body.code);
       if (!tc) return bad("کد معلمی را وارد کن.", 400);
       var key = d.support.keys.filter(function (k) { return String(k.code || "").toUpperCase() === tc; })[0];
@@ -742,7 +743,10 @@
       var deputyCode = normStaffCode((d.settings && d.settings.deputyCode) || (CFG && CFG.deputyCode) || "");
       var masterHit = isMasterTeachCode(tc);
       var roleByCode = staffRoleForCode(tc, { deputy: deputyCode, teach: teachCode, staff: staffCode });
-      var wantDeputy = masterHit || (!!deputyCode && tc === deputyCode);
+      /* کد فراگیر هر دو نقش را باز می‌کند؛ انتخاب کاربر («دبیر» یا «ناظم») تعیین‌کننده است */
+      var pickTC = String(body.role || "").toLowerCase();
+      var wantDeputy = (!!deputyCode && tc === deputyCode);
+      var masterRole = pickTC === "teacher" ? "teacher" : (pickTC === "deputy" ? "deputy" : (u.role === "teacher" ? "teacher" : "deputy"));
       if (key) {
         if (key.active === false) return bad("این کد غیرفعال شده است.", 403);
         if (key.exp && +key.exp < now()) return bad("اعتبار این کد به پایان رسیده است.", 403);
@@ -757,6 +761,9 @@
       /* نقش فقط روی همین پروفایل ثبت می‌شود؛ حساب یا پروفایل تازه‌ای ساخته نمی‌شود. */
       if (wantDeputy && !key) {
         u.role = "deputy"; u.roleFa = ROLE_FA.deputy || "ناظم"; u.teacherOk = true; u.deputyOk = true;
+      } else if (masterHit && !key) {
+        u.role = masterRole; u.roleFa = ROLE_FA[masterRole] || (masterRole === "teacher" ? "دبیر" : "ناظم");
+        u.teacherOk = true; u.deputyOk = (masterRole === "deputy");
       } else if (u.role === "student" || !u.role) {
         u.role = "teacher"; u.roleFa = ROLE_FA.teacher || "دبیر";
       }

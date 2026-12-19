@@ -47,7 +47,34 @@
     el.style.color = ok ? "#16a34a" : "#dc2626";
   }
 
-  var S = { exams: [], questions: [], pdf: "", pdfName: "", editing: null };
+  var S = { exams: [], questions: [], pdf: "", pdfName: "", editing: null, examFile: null };
+
+  /* ── بارگذاری PDF برگهٔ آزمون تا ۲۰ مگابایت (قطعه‌قطعه) ──────────────── */
+  var UP_CHUNK = 500000;
+  function uploadExamPdf(file, examId, onProg) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error("فایلی انتخاب نشده است."));
+      if (file.size > 20 * 1024 * 1024) return reject(new Error("حجم PDF بیش از ۲۰ مگابایت است."));
+      var rd = new FileReader();
+      rd.onerror = function () { reject(new Error("خواندن فایل ممکن نشد.")); };
+      rd.onload = function () {
+        var durl = String(rd.result || "");
+        var b64 = durl.slice(durl.indexOf(",") + 1);
+        var total = Math.max(1, Math.ceil(b64.length / UP_CHUNK));
+        var id = "exf" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        var i = 0;
+        function next() {
+          if (i >= total) { resolve({ id: id, name: file.name, size: file.size }); return; }
+          var part = b64.slice(i * UP_CHUNK, (i + 1) * UP_CHUNK);
+          api("POST", "/api/schoolfile/put", { id: id, index: i, total: total, data: part, name: file.name, size: file.size, kind: "exam", examId: examId || "" })
+            .then(function () { i++; if (onProg) onProg(Math.round((i / total) * 100)); next(); })
+            .catch(reject);
+        }
+        next();
+      };
+      rd.readAsDataURL(file);
+    });
+  }
 
   /* ---------------------------------------------------------- کارت سوال */
   function qCard(q0, i) {
@@ -180,6 +207,8 @@
   /* ---------------------------------------------------------- فرم */
   function openForm(ex) {
     S.editing = ex || null;
+    S.editedPdfFileId = ex ? (ex.pdfFileId || "") : "";
+    S.editedPdfName = ex ? (ex.pdfName || "") : "";
     S.questions = ex ? (ex.questions || []).map(function (q0) {
       return { type: q0.type, text: q0.text, options: (q0.options || []).slice(), correct: q0.correct, score: q0.score, explain: q0.explain || "" };
     }) : [];
@@ -202,7 +231,8 @@
     if ($("#exAllowLate")) $("#exAllowLate").checked = !!(ex && ex.allowLate);
     if ($("#exPass")) $("#exPass").value = ex ? (ex.passScore == null ? 10 : ex.passScore) : 10;
     if ($("#exPdf")) $("#exPdf").value = "";
-    if ($("#exPdfNote")) $("#exPdfNote").textContent = ex && ex.pdfName ? "PDF فعلی: " + ex.pdfName + " (برای جایگزینی فایل جدید انتخاب کن)" : "حداکثر ۸۰۰ کیلوبایت";
+    S.examFile = null;
+    if ($("#exPdfNote")) $("#exPdfNote").textContent = ex && ex.pdfName ? "PDF فعلی: " + ex.pdfName + " (برای جایگزینی فایل جدید انتخاب کن)" : "فایل PDF تا ۲۰ مگابایت";
     msg("");
     paintQuestions();
     $("#exFormWrap").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -210,7 +240,7 @@
 
   function closeForm() {
     $("#exFormWrap").hidden = true;
-    S.editing = null; S.questions = []; S.pdf = ""; S.pdfName = "";
+    S.editing = null; S.questions = []; S.pdf = ""; S.pdfName = ""; S.examFile = null;
     if ($("#exQList")) $("#exQList").innerHTML = "";
   }
 
@@ -245,8 +275,17 @@
       questions: S.questions
     };
     if (S.pdf) { payload.pdf = S.pdf; payload.pdfName = S.pdfName; }
+    if (payload.pdfFileId === undefined && S.editedPdfFileId) { payload.examFileId = S.editedPdfFileId; payload.pdfName = S.editedPdfName || ""; }
 
-    api("POST", "/api/school/exams/save", payload).then(function (j) {
+    var pre = S.examFile
+      ? uploadExamPdf(S.examFile, payload.id || "", function (pc) { var n = $("#exPdfNote"); if (n) n.textContent = "در حال بارگذاری PDF: " + fa(pc) + "٪"; }).then(function (f) {
+          payload.examFileId = f.id; payload.pdfName = f.name;
+        })
+      : Promise.resolve();
+
+    pre.then(function () {
+      return api("POST", "/api/school/exams/save", payload);
+    }).then(function (j) {
       msg("✓ آزمون ذخیره شد (" + fa(j.questions || 0) + " سوال).", true);
       closeForm();
       load();
@@ -282,13 +321,22 @@
         return;
       }
       host.innerHTML = '<table class="os-table" style="width:100%;font-size:12.5px">' +
-        '<thead><tr><th>دانش‌آموز</th><th>آزمون</th><th>پایه</th><th>درصد خودکار</th><th>نمره</th><th>وضعیت</th><th>زمان</th><th>تصحیح</th></tr></thead><tbody>' +
+        '<thead><tr><th>دانش‌آموز</th><th>آزمون</th><th>پایه</th><th>شروع</th><th>پایان/ارسال</th><th>پاسخنامه</th><th>درصد خودکار</th><th>نمره</th><th>وضعیت</th><th>تصحیح</th></tr></thead><tbody>' +
         rows.map(function (r) {
+          var dlCell = "—";
+          if (r.answerFileId) {
+            dlCell = '<a class="os-btn os-btn-ghost" style="font-size:11px;padding:3px 8px;text-decoration:none" target="_blank" rel="noopener" href="/api/schoolfile/raw?id=' + encodeURIComponent(r.answerFileId) + '&dl=1" title="دانلود پاسخنامهٔ ' + esc(r.name) + '">⬇ دانلود پاسخنامه — ' + esc(r.name) + '</a>' +
+              (r.answerFileSize ? ' <small style="color:var(--muted)">' + fa(Math.max(1, Math.round(r.answerFileSize / 1024))) + ' KB</small>' : '');
+          } else if (r.photos) {
+            dlCell = '<span style="color:var(--muted)">' + fa(r.photos) + ' عکس</span>';
+          }
           return '<tr><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.examTitle) + '</td><td>' + fa(r.grade || "—") + '</td>' +
+            '<td>' + (r.startedAt ? fdt(r.startedAt) : '—') + '</td>' +
+            '<td>' + (r.at ? fdt(r.at) : '—') + '</td>' +
+            '<td>' + dlCell + '</td>' +
             '<td>' + (r.percent == null ? '—' : fa(r.percent) + '٪') + '</td>' +
             '<td><b>' + (r.score == null ? '—' : fa(r.score)) + '</b></td>' +
             '<td>' + (r.pendingManual ? '<span style="color:#d97706">در انتظار تصحیح</span>' : '<span style="color:#16a34a">تصحیح‌شده</span>') + '</td>' +
-            '<td>' + fdt(r.at) + '</td>' +
             '<td><button class="os-btn os-btn-ghost" data-exgrade="' + esc(r.id) + '" data-exscore="' + (r.score == null ? '' : r.score) + '" style="font-size:11px;padding:3px 8px">ثبت نمره</button></td></tr>';
         }).join("") + '</tbody></table>';
     }).catch(function (e) {
@@ -314,15 +362,11 @@
       $("#exPdf").onchange = function () {
         var f = this.files && this.files[0];
         if (!f) return;
-        if (f.size > 800 * 1024) { msg("حجم PDF بیش از ۸۰۰ کیلوبایت است."); this.value = ""; return; }
-        var rd = new FileReader();
-        rd.onload = function () {
-          S.pdf = String(rd.result || "");
-          S.pdfName = f.name;
-          if ($("#exPdfNote")) $("#exPdfNote").textContent = "✓ " + f.name + " آمادهٔ ذخیره";
-          msg("");
-        };
-        rd.readAsDataURL(f);
+        if (f.size > 20 * 1024 * 1024) { msg("حجم PDF بیش از ۲۰ مگابایت است."); this.value = ""; return; }
+        if (f.type && f.type !== "application/pdf" && !/\.pdf$/i.test(f.name || "")) { msg("فقط فایل PDF پذیرفته می‌شود."); this.value = ""; return; }
+        S.pdf = ""; S.pdfName = f.name; S.examFile = f;
+        if ($("#exPdfNote")) $("#exPdfNote").textContent = "✓ " + f.name + " (" + fa(Math.max(1, Math.round(f.size / 1024))) + " کیلوبایت) — هنگام ذخیره بارگذاری می‌شود";
+        msg("");
       };
     }
 

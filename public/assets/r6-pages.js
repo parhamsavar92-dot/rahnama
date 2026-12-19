@@ -469,7 +469,24 @@
       "</section>" +
       "</div>" +
       '<section class="card" style="margin-top:16px"><h4><span class="card-icon">▤</span> کلاس‌های من</h4><div id="tcList"><div class="r6-empty">در حال بارگذاری…</div></div></section>' +
-      '<section class="card" style="margin-top:16px"><h4><span class="card-icon">◔</span> آمار مدرسه</h4><div id="tcStats"><div class="r6-empty">در حال بارگذاری…</div></div></section>';
+      '<section class="card" style="margin-top:16px"><h4><span class="card-icon">◔</span> آمار مدرسه</h4><div id="tcStats"><div class="r6-empty">در حال بارگذاری…</div></div></section>' +
+      /* ── دفتر نمرهٔ دبیر: ثبت نمرهٔ دانش‌آموز که مستقیم در کارنامهٔ او می‌نشیند ── */
+      '<section class="card" style="margin-top:16px" id="tcGradeCard"><h4><span class="card-icon">✎</span> دفتر نمره — ثبت نمرهٔ دانش‌آموز</h4>' +
+      '<p class="r6-prof-note">نمره‌ای که این‌جا ثبت کنی همان لحظه در کارنامهٔ دانش‌آموز دیده می‌شود. دانش‌آموز را از فهرست واقعی سایت انتخاب کن.</p>' +
+      '<div class="r6-grid2" style="gap:10px">' +
+      '<div class="r6-field"><label for="tgStudent">دانش‌آموز</label><select id="tgStudent"><option value="">در حال بارگذاری…</option></select></div>' +
+      '<div class="r6-field"><label for="tgSubject">درس</label><input id="tgSubject" list="tgSubjects" placeholder="مثلاً ریاضی"></div>' +
+      '<div class="r6-field"><label for="tgType">نوع نمره</label><select id="tgType"><option>مستمر</option><option>میان‌ترم</option><option>پایانی</option><option>شبه‌نهایی</option><option>شفاهی</option></select></div>' +
+      '<div class="r6-field"><label for="tgScore">نمره</label><input id="tgScore" type="number" step="0.25" min="0" max="100" placeholder="مثلاً ۱۸.۵"></div>' +
+      '<div class="r6-field"><label for="tgMax">از بارم</label><input id="tgMax" type="number" min="1" max="100" value="20"></div>' +
+      '<div class="r6-field"><label for="tgNote">توضیح (اختیاری)</label><input id="tgNote" maxlength="200" placeholder="مثلاً آزمون فصل ۲"></div>' +
+      "</div>" +
+      '<datalist id="tgSubjects"></datalist>' +
+      '<div class="r6-actions"><button class="btn btn-primary" data-tc="gradeSave">ثبت در کارنامه</button></div>' +
+      '<div id="tgMsg" style="margin-top:8px"></div>' +
+      '<h5 style="margin:18px 0 8px;font-size:.9rem">نمره‌های ثبت‌شده</h5>' +
+      '<div id="tgList"><div class="r6-empty">در حال بارگذاری…</div></div>' +
+      "</section>";
 
     function loadList() {
       api("GET", "/api/class/list").then(function (r) {
@@ -515,6 +532,7 @@
           }).catch(function () { toast("ساخت کلاس نشد.", "warn"); b.disabled = false; });
           return;
         }
+        if (w === "gradeSave") { saveGrade(b); return; }
         if (w === "join") {
           var code = (($("#tcCode") || {}).value || "").trim().toUpperCase();
           if (code.length < 4) return toast("کد کلاس را کامل وارد کن.", "warn");
@@ -528,7 +546,84 @@
       });
     });
 
-    function render() { loadList(); loadStats(); }
+    /* ── دفتر نمره ───────────────────────────────────────────────────── */
+    var gradeRows = [];
+    function gradeMsg(t, ok) {
+      var m = $("#tgMsg");
+      if (!m) return;
+      m.innerHTML = t ? '<div class="r6-pill ' + (ok ? "ok" : "warn") + '">' + esc(t) + "</div>" : "";
+    }
+    function loadStudents() {
+      var sel = $("#tgStudent");
+      if (!sel) return;
+      api("GET", "/api/teacher/students").then(function (r) {
+        var list = (r && r.students) || [];
+        if (!list.length) { sel.innerHTML = '<option value="">دانش‌آموزی ثبت نشده</option>'; return; }
+        var keep = sel.value;
+        var h = '<option value="">— انتخاب دانش‌آموز —</option>';
+        list.forEach(function (st) {
+          h += '<option value="' + esc(st.id) + '">' + esc(st.name) + (st.grade ? " · پایه " + fa(st.grade) : "") + (st.school ? " · " + esc(st.school) : "") + "</option>";
+        });
+        sel.innerHTML = h;
+        if (keep) sel.value = keep;
+      }).catch(function () { sel.innerHTML = '<option value="">فهرست دانش‌آموزان در دسترس نیست</option>'; });
+    }
+    function loadGrades() {
+      var host = $("#tgList");
+      if (!host) return;
+      api("GET", "/api/teacher/grades/list").then(function (r) {
+        gradeRows = (r && r.grades) || [];
+        var dl = $("#tgSubjects");
+        if (dl) dl.innerHTML = ((r && r.subjects) || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
+        if (!gradeRows.length) { host.innerHTML = '<div class="r6-empty">هنوز نمره‌ای ثبت نشده است.</div>'; return; }
+        var h = '<div class="r6-tbl-wrap"><table class="r6-tbl"><thead><tr><th>دانش‌آموز</th><th>درس</th><th>نوع</th><th>نمره</th><th>توضیح</th><th>ثبت‌کننده</th><th></th></tr></thead><tbody>';
+        gradeRows.slice(0, 200).forEach(function (g) {
+          h += "<tr><td>" + esc(g.studentName || "—") + (g.grade ? ' <small style="color:var(--muted)">پایه ' + fa(g.grade) + "</small>" : "") +
+            "</td><td>" + esc(g.subject || "—") + "</td><td>" + esc(g.type || "—") +
+            '</td><td><b>' + fa(g.score) + "</b> / " + fa(g.maxScore || 20) +
+            "</td><td>" + esc(g.comment || "—") + "</td><td>" + esc(g.teacherName || g.updatedBy || "—") +
+            '</td><td><button class="btn btn-sm" data-tg-del="' + esc(g.id) + '">حذف</button></td></tr>';
+        });
+        h += "</tbody></table></div>";
+        host.innerHTML = h;
+      }).catch(function () { host.innerHTML = '<div class="r6-empty">دفتر نمره در دسترس نیست.</div>'; });
+    }
+    function saveGrade(btn) {
+      var sid = (($("#tgStudent") || {}).value || "").trim();
+      var subj = (($("#tgSubject") || {}).value || "").trim();
+      var scoreRaw = (($("#tgScore") || {}).value || "").trim();
+      var maxRaw = (($("#tgMax") || {}).value || "20").trim();
+      if (!sid) return gradeMsg("اول دانش‌آموز را از فهرست انتخاب کن.", false);
+      if (!subj) return gradeMsg("نام درس را بنویس.", false);
+      if (scoreRaw === "" || isNaN(+scoreRaw)) return gradeMsg("نمره را درست وارد کن.", false);
+      var score = +scoreRaw, maxScore = Math.max(1, Math.min(100, +maxRaw || 20));
+      if (score < 0 || score > maxScore) return gradeMsg("نمره باید بین ۰ تا " + fa(maxScore) + " باشد.", false);
+      btn.disabled = true;
+      api("POST", "/api/teacher/grades/save", {
+        studentId: sid, subject: subj, type: (($("#tgType") || {}).value || "مستمر"),
+        score: score, maxScore: maxScore, comment: (($("#tgNote") || {}).value || "").trim()
+      }).then(function () {
+        gradeMsg("نمره ثبت شد و در کارنامهٔ دانش‌آموز آمد.", true);
+        toast("نمره ثبت شد.", "ok");
+        var sc = $("#tgScore"); if (sc) sc.value = "";
+        var nt = $("#tgNote"); if (nt) nt.value = "";
+        loadGrades(); btn.disabled = false;
+      }).catch(function (e2) { gradeMsg((e2 && e2.message) || "ثبت نمره نشد.", false); btn.disabled = false; });
+    }
+    if (box && box.addEventListener) {
+      box.addEventListener("click", function (e) {
+        var d = e.target && e.target.closest ? e.target.closest("[data-tg-del]") : null;
+        if (!d) return;
+        var id = d.getAttribute("data-tg-del");
+        if (!id || !W.confirm("این نمره حذف شود؟")) return;
+        d.disabled = true;
+        api("POST", "/api/teacher/grades/delete", { ids: [id] }).then(function () {
+          toast("نمره حذف شد.", "ok"); loadGrades();
+        }).catch(function () { toast("حذف نشد.", "warn"); d.disabled = false; });
+      });
+    }
+
+    function render() { loadList(); loadStats(); loadStudents(); loadGrades(); }
     render();
     try { refreshMe().then(function () { }); } catch (e) { }
   }

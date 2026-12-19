@@ -21,7 +21,7 @@ import { handleOs } from "./os.js";
    حالت بدون سرور (اپ اندروید / فایل محلی) هم یکسان رفتار شود. */
 const OWNER_DEFAULT = "parham.savar92@gmail.com";
 const OWNER_PASSWORD_DEFAULT = "Parham2273";
-const VERSION = "9.5.0";
+const VERSION = "9.6.0";
 const ITER = 100000;               // سقف PBKDF2 در Workers
 const SESSION_MS = 30 * 864e5;
 const MAX_BODY = 2 * 1024 * 1024;
@@ -783,7 +783,10 @@ async function handleRegister(env, req, body) {
       return err("برای نقش دبیر یا ناظم باید «کد همکاران» درست را وارد کنید.", 403);
     }
     /* کد ناظم → ناظم، کد دبیر → دبیر؛ کد عمومی همکاران همان نقش انتخاب‌شده را می‌دهد */
-    if (masterReg || (deputyCodeWant && codeIn === deputyCodeWant)) assignedRole = "deputy";
+    /* کد فراگیر rahnama-dabir هر دو نقش را باز می‌کند؛ انتخاب خود کاربر تعیین‌کننده است:
+       «دبیر» → دبیر، «ناظم» → ناظم. کدهای اختصاصی همان نقش خودشان را می‌دهند. */
+    if (masterReg) assignedRole = wantRoleReg === "deputy" ? "deputy" : "teacher";
+    else if (deputyCodeWant && codeIn === deputyCodeWant) assignedRole = "deputy";
     else if (teachCodeWant && codeIn === teachCodeWant) assignedRole = "teacher";
     else assignedRole = wantRoleReg;
     assignedRoleFa = assignedRole === "teacher" ? "دبیر" : "ناظم";
@@ -1117,6 +1120,112 @@ async function boardLockOn(env, cls) {
     if (!r || !r.v) return false;
     return JSON.parse(r.v).on === true;
   } catch (e) { return false; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   فایل‌های آزمون مدرسه (PDF برگهٔ آزمون و PDF پاسخ‌نامهٔ دانش‌آموز)
+   --------------------------------------------------------------------------
+   هر فایل ≤ ۲۰ مگابایت به قطعه‌های ۵۰۰ هزارنویسه‌ای base64 شکسته می‌شود و هر
+   قطعه در یک سطر جدول kv می‌نشیند؛ متادیتا در کلید sfm:<id> است. این‌گونه
+   سقف ۱ مگابایتی «ردیف» پایگاه‌دادهٔ D1 هرگز رد نمی‌شود.
+   مسیرها:  POST /api/schoolfile/put {id,index,total,data,name,size,kind,examId}
+            GET  /api/schoolfile/raw?id=..[&dl=1]   (PDF خام، inline یا دانلود)
+            GET  /api/schoolfile/info?id=..
+            POST /api/schoolfile/del {id}
+   دسترسی: کادر آموزشی (دبیر/ناظم/مدیر/مالک) همه فایل‌ها را می‌بینند؛
+   دانش‌آموز فقط فایلی را که خودش بارگذاری کرده است.
+   ══════════════════════════════════════════════════════════════════════════ */
+const SNF_MAX_CHUNK = 520 * 1024;
+const SNF_MAX_CHUNKS = 60;            /* ۶۰ × ۵۰۰KB ≈ ۳۰MB base64 ≈ ۲۲MB فایل */
+
+async function handleSchoolFile(env, ctx, req, url, uid, method, body) {
+  const me = (ctx.state.users || []).filter((x) => x.id === uid)[0] || null;
+  if (!me) return err("برای مدیریت فایل‌های آزمون وارد حساب شوید.", 401);
+  const staff = !!(me.isOwner || ["owner", "admin", "deputy", "teacher"].indexOf(me.role) > -1);
+  const sub = String(url.pathname || "").split("/").filter(Boolean).slice(2).join("/") || "";
+  const metaOf = async (id) => {
+    try {
+      const r = await env.DB.prepare("SELECT v FROM kv WHERE k = ?").bind("sfm:" + id).first();
+      return r && r.v ? JSON.parse(r.v) : null;
+    } catch (e) { return null; }
+  };
+
+  if (sub === "put" && method === "POST") {
+    const id = String(body.id || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60);
+    if (id.length < 6) return err("شناسهٔ فایل نامعتبر است.");
+    const total = Math.max(1, Math.min(SNF_MAX_CHUNKS, parseInt(body.total, 10) || 1));
+    const idx = Math.max(0, Math.min(total - 1, parseInt(body.index, 10) || 0));
+    const data = String(body.data || "");
+    if (!data || data.length > SNF_MAX_CHUNK || !/^[A-Za-z0-9+/=]+$/.test(data)) return err("قطعهٔ فایل نامعتبر است.", 400);
+    const prev = await metaOf(id);
+    if (prev && prev.by !== uid && !staff) return err("این فایل متعلق به حساب شما نیست.", 403);
+    try {
+      await env.DB.prepare("DELETE FROM kv WHERE k = ?").bind("sf:" + id + ":" + idx).run();
+      await env.DB.prepare("INSERT INTO kv (k, v, rev) VALUES (?, ?, 1)").bind("sf:" + id + ":" + idx, data).run();
+    } catch (e) { return err("ذخیرهٔ قطعهٔ فایل ناموفق بود.", 500); }
+    if (idx === total - 1) {
+      const meta = {
+        id: id, kind: body.kind === "exam" ? "exam" : "answer",
+        name: String(body.name || "file.pdf").replace(/[\r\n]/g, " ").slice(0, 90),
+        size: Math.max(0, Math.min(60 * 1024 * 1024, +body.size || 0)),
+        chunks: total, examId: String(body.examId || "").slice(0, 60),
+        by: prev ? prev.by : uid, byName: prev ? prev.byName : String(me.name || ""),
+        at: prev ? prev.at : Date.now()
+      };
+      try {
+        await env.DB.prepare("DELETE FROM kv WHERE k = ?").bind("sfm:" + id).run();
+        await env.DB.prepare("INSERT INTO kv (k, v, rev) VALUES (?, ?, 1)").bind("sfm:" + id, JSON.stringify(meta)).run();
+      } catch (e) { return err("ثبت اطلاعات فایل ناموفق بود.", 500); }
+      return json({ ok: true, id: id, done: true, file: meta }, 200, { "Cache-Control": "no-store" });
+    }
+    return json({ ok: true, id: id, index: idx, total: total }, 200, { "Cache-Control": "no-store" });
+  }
+
+  if (sub === "info" && method === "GET") {
+    const id = String(url.searchParams.get("id") || "").slice(0, 80);
+    const m = await metaOf(id);
+    if (!m) return err("فایل پیدا نشد.", 404);
+    if (!staff && m.by !== uid) return err("دسترسی ندارید.", 403);
+    return json({ ok: true, file: m }, 200, { "Cache-Control": "no-store" });
+  }
+
+  if (sub === "raw" && method === "GET") {
+    const id = String(url.searchParams.get("id") || "").slice(0, 80);
+    const m = await metaOf(id);
+    if (!m) return err("فایل پیدا نشد.", 404);
+    if (!staff && m.by !== uid) return err("دسترسی ندارید.", 403);
+    let b64 = "";
+    for (let i = 0; i < m.chunks; i += 1) {
+      let r = null;
+      try { r = await env.DB.prepare("SELECT v FROM kv WHERE k = ?").bind("sf:" + id + ":" + i).first(); } catch (e) { r = null; }
+      if (!r || !r.v) return err("قطعهٔ " + (i + 1) + " فایل پیدا نشد.", 409);
+      b64 += r.v;
+    }
+    let bin;
+    try { bin = b64ToBytes(b64); } catch (e) { return err("فایل خراب است.", 500); }
+    const name = String(m.name || "file.pdf").replace(/[\r\n"]/g, "").slice(0, 90);
+    const isPdf = m.kind === "exam" || /\.pdf$/i.test(name);
+    const h = new Headers();
+    h.set("Content-Type", isPdf ? "application/pdf" : "application/octet-stream");
+    h.set("Content-Disposition", (url.searchParams.get("dl") === "1" ? "attachment" : "inline") + "; filename*=UTF-8''" + encodeURIComponent(name));
+    h.set("Cache-Control", "private, no-store");
+    h.set("X-Content-Type-Options", "nosniff");
+    return new Response(bin, { status: 200, headers: h });
+  }
+
+  if (sub === "del" && method === "POST") {
+    const id = String(body.id || "").slice(0, 80);
+    const m = await metaOf(id);
+    if (m && m.by !== uid && !staff) return err("دسترسی ندارید.", 403);
+    const n = m ? m.chunks : SNF_MAX_CHUNKS;
+    for (let i = 0; i < n; i += 1) {
+      try { await env.DB.prepare("DELETE FROM kv WHERE k = ?").bind("sf:" + id + ":" + i).run(); } catch (e) { }
+    }
+    try { await env.DB.prepare("DELETE FROM kv WHERE k = ?").bind("sfm:" + id).run(); } catch (e) { }
+    return json({ ok: true }, 200, { "Cache-Control": "no-store" });
+  }
+
+  return err("مسیر فایل نامعتبر است.", 404);
 }
 
 async function handleBoard(env, ctx, req, url, uid, method, body) {
@@ -1657,7 +1766,40 @@ function aiOptsPrompt(o, grade) {
 }
 const dec = new TextDecoder();
 
+/* ── مدل یگانهٔ «رهنما» ──────────────────────────────────────────────────
+   همهٔ مدل‌های API گروق پشت یک نام گرد می‌آیند: «رهنما». کاربر فقط یک مدل
+   می‌بیند؛ سرور بسته به نیاز (بینایی، تفکر، پاسخ سریع) مدل مناسب را از
+   زنجیرهٔ زیر انتخاب می‌کند و اگر یکی خطا داد بعدی را می‌آزماید. */
+const GROQ_API = "https://api.groq.com/openai/v1";
+const GROQ_CHAIN_THINK = ["openai/gpt-oss-120b", "deepseek-r1-distill-llama-70b", "qwen/qwen3-32b", "llama-3.3-70b-versatile"];
+const GROQ_CHAIN_TEXT = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.1-8b-instant"];
+const GROQ_CHAIN_VISION = ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
+function aiGroqKey(env) { return String((env && env.GROQ_API_KEY) || "").trim(); }
+function groqChain(gen) {
+  const seen = [];
+  const push = (m) => { if (m && seen.indexOf(m) === -1) seen.push(m); };
+  if (gen && gen.thinking) GROQ_CHAIN_THINK.forEach(push);
+  GROQ_CHAIN_TEXT.forEach(push);
+  return seen;
+}
+
 function aiPlan(env, pref) {
+  /* اگر کلید گروق هست، فقط «رهنما» فعال است: همهٔ مدل‌ها زیر همین یک نام.
+     Workers AI فقط پشتوانهٔ پنهانی است اگر گروق جواب نداد. */
+  if (aiGroqKey(env)) {
+    const gcfg = aiCfgFor(env, "groq");
+    if (gcfg) {
+      const order = ["groq"];
+      const have = { groq: Object.assign({}, gcfg, { rahnama: true }) };
+      if (env.AI && env.AI.run) {
+        try {
+          const wcfg = aiCfgFor(env, "workersai");
+          if (wcfg) { order.push("workersai"); have.workersai = wcfg; }
+        } catch (e) { }
+      }
+      return { order: order, have: have };
+    }
+  }
   /* AI_PROVIDER می‌تواند یک نام یا فهرستی جداشده با ویرگول باشد؛
      مثلاً AI_PROVIDER=groq,openrouter,gemini */
   const wants = String(pref || env.AI_PROVIDER || "")
@@ -1675,6 +1817,9 @@ function aiPlan(env, pref) {
 }
 
 function aiEngines(plan) {
+  if (plan && plan.have && plan.have.groq && plan.have.groq.rahnama) {
+    return [{ id: "rahnama", label: "رهنما", model: "rahnama" }];
+  }
   return plan.order.map((id) => ({
     id,
     label: (AI_DEFAULTS[id] && AI_DEFAULTS[id].label) || id,
@@ -1766,18 +1911,38 @@ async function aiRun(env, provider, cfg, sys, conv, stream, gen) {
       h["HTTP-Referer"] = "https://rahnama.com";
       h["X-Title"] = "Rahnama";
     }
-    const r = await fetch(cfg.base + "/chat/completions", {
-      method: "POST",
-      headers: h,
-      body: JSON.stringify({ model: cfg.model, messages: [{ role: "system", content: sys }].concat(msgs), max_tokens: maxTok, temperature: temp, stream: !!stream })
-    });
-    if (!r.ok) throw new Error(provider + " " + r.status);
-    if (!stream) {
-      const j = await r.json();
-      const c = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
-      return { text: String(c || "") };
+    /* مدل «رهنما» روی گروق: زنجیرهٔ مدل‌ها با انتخاب خودکار */
+    const isRahnama = provider === "groq" && !!cfg.rahnama;
+    const models = isRahnama ? groqChain(gen) : [cfg.model];
+    let lastGErr = null;
+    for (const mdl of models) {
+      try {
+        const payload = {
+          model: mdl,
+          messages: [{ role: "system", content: sys }].concat(msgs),
+          max_tokens: maxTok, temperature: temp, stream: !!stream
+        };
+        if (provider === "groq") {
+          const reasoningModel = /gpt-oss|qwen3|deepseek-r1/i.test(mdl);
+          if (reasoningModel) {
+            payload.reasoning_format = "parsed";
+            payload.reasoning_effort = (gen && gen.thinking) ? "high" : "low";
+          }
+          if (mdl.indexOf("deepseek-r1") === 0) delete payload.temperature;
+        }
+        const r = await fetch(cfg.base + "/chat/completions", {
+          method: "POST", headers: h, body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error(provider + " " + mdl + " " + r.status);
+        if (!stream) {
+          const j = await r.json();
+          const c = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
+          return { text: String(c || ""), model: mdl };
+        }
+        return { stream: toOpenAIStream(r.body, (o) => (o.choices && o.choices[0] && o.choices[0].delta ? o.choices[0].delta.content : "") || ""), model: mdl };
+      } catch (e) { lastGErr = e; }
     }
-    return { stream: toOpenAIStream(r.body, (o) => (o.choices && o.choices[0] && o.choices[0].delta ? o.choices[0].delta.content : "") || "") };
+    throw lastGErr || new Error(provider + " unavailable");
   }
 
   if (provider === "gemini") {
@@ -1945,7 +2110,7 @@ async function handleTranslate(env, body) {
 /* ══════════════════════════════════════════════════════════════════════════
    پیوست‌های دستیار: تصویر (تحلیل بینایی)، فایل متنی، و ساخت تصویر
    ══════════════════════════════════════════════════════════════════════════ */
-const AI_VISION_CHAIN = ["@cf/meta/llama-3.2-11b-vision-instruct", "@cf/llava-hf/llava-1.5-7b-hf"];
+const AI_VISION_CHAIN = ["@cf/meta/llama-3.2-11b-vision-instruct"];
 
 /* تصاویر پیوست‌شده به شکل data:image/...;base64,... — حداکثر ۳ تصویر */
 function aiImagesOf(body) {
@@ -1996,36 +2161,66 @@ function bytesToB64(u8) {
   return btoa(bin);
 }
 
-/* تحلیل تصویر با مدل بینایی Workers AI؛ خروجی: متن توصیف و پاسخ به پرسش */
+/* تحلیل تصویر با مدل بینایی Workers AI؛ خروجی: متن توصیف و پاسخ به پرسش.
+   نکته: مدل llama-3.2-11b-vision-instruct پیش از نخستین استفاده باید مجوز خود را
+   با فرستادن `prompt: "agree"` بپذیرد؛ اگر خطای مجوز برگشت، همان لحظه یک‌بار
+   می‌پذیریم و درخواست را دوباره می‌فرستیم. هر تصویر جدا تحلیل می‌شود چون این
+   مدل در هر نوبت یک تصویر را با دقت می‌بیند. */
 async function aiVision(env, images, question) {
-  if (!env.AI) throw new Error("no-vision-binding");
-  const prompt = "تو مدل بینایی دقیق دستیار آموزشی «رهنما» هستی. تصویر(های) پیوست‌شده را با دقت ببین و تحلیل کن. " +
+  const gk = aiGroqKey(env);
+  const model = AI_VISION_CHAIN[0];
+  const base = "تو مدل بینایی دقیق دستیار آموزشی «رهنما» هستی. تصویر پیوست‌شده را با دقت ببین و تحلیل کن. " +
     "۱) هرچه می‌بینی توصیف کن: متن‌ها را عیناً و کامل بازنویسی کن، شکل‌ها و نمودارها را توضیح بده، شماره‌ها، گزینه‌ها و جدول‌ها را دقیق بنویس. " +
     "۲) اگر تصویر صفحهٔ کتاب، جزوه، تمرین یا آزمون است، همهٔ سؤال‌ها و گزینه‌ها را بازنویسی کن و سپس اگر پرسش کاربر آمده به آن پاسخ بده. " +
     "۳) اگر تصویر عکس واقعی یا شیء است، اجزای آن را نام ببر و کاربردش را بگو. " +
     "۴) هرگز چیزی که در تصویر نیست نساز؛ اگر بخشی خوانا نیست صریح بگو خوانا نیست. " +
     "پاسخ را فارسی و منظم بنویس.\n\nپرسش کاربر:\n" + String(question || "این تصویر را کامل تحلیل کن.").slice(0, 1500);
-  let lastErr = null;
-  for (const model of AI_VISION_CHAIN) {
-    try {
-      let txt = "";
-      if (model.indexOf("llava") > -1) {
-        const bytes = images.map((u) => b64ToBytes(u.slice(u.indexOf(",") + 1)));
-        const out = await env.AI.run(model, { image: bytes, prompt, max_tokens: 1400 });
-        txt = (out && (out.response || out.result || out.description)) || "";
-      } else {
-        const messages = [{
-          role: "user",
-          content: [{ type: "text", text: prompt }].concat(images.map((u) => ({ type: "image_url", image_url: { url: u } })))
-        }];
-        const out = await env.AI.run(model, { messages, max_tokens: 1400, temperature: 0.2 });
-        txt = (out && (out.response || out.result || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content))) || "";
+  async function one(u) {
+    const messages = [{
+      role: "user",
+      content: [{ type: "text", text: base }, { type: "image_url", image_url: { url: u } }]
+    }];
+    /* ۱) اول مدل‌های بینایی گروق (بخشی از خانوادهٔ «رهنما») */
+    if (gk) {
+      for (const gm of GROQ_CHAIN_VISION) {
+        try {
+          const gr = await fetch(GROQ_API + "/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + gk },
+            body: JSON.stringify({ model: gm, messages: messages, max_tokens: 1400, temperature: 0.2 })
+          });
+          if (!gr.ok) continue;
+          const gj = await gr.json();
+          const gt = gj && gj.choices && gj.choices[0] && gj.choices[0].message ? String(gj.choices[0].message.content || "").trim() : "";
+          if (gt) return gt;
+        } catch (e2) { }
       }
-      txt = String(txt || "").trim();
-      if (txt) return txt;
+    }
+    /* ۲) پشتوانه: مدل بینایی Workers AI */
+    if (!env.AI || !env.AI.run) throw new Error("no-vision-binding");
+    const input = { messages, max_tokens: 1400, temperature: 0.2 };
+    let out;
+    try {
+      out = await env.AI.run(model, input);
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      if (/agree/i.test(msg)) {
+        try { await env.AI.run(model, { prompt: "agree" }); } catch (e2) { }
+        out = await env.AI.run(model, input);
+      } else throw e;
+    }
+    return String((out && (out.response || out.result || (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content))) || "").trim();
+  }
+  const parts = [];
+  let lastErr = null;
+  for (let i = 0; i < images.length; i++) {
+    try {
+      const t = await one(images[i]);
+      if (t) parts.push((images.length > 1 ? "— تصویر " + (i + 1) + " —\n" : "") + t);
     } catch (e) { lastErr = e; }
   }
-  throw lastErr || new Error("vision unavailable");
+  if (parts.length) return parts.join("\n\n");
+  throw lastErr || new Error("vision empty");
 }
 
 /* خروجی مدل‌های تصویرساز را به data URL تبدیل می‌کند */
@@ -2084,11 +2279,7 @@ async function handleAI(env, req, body, uid, store) {
   const reqPath = new URL(req.url).pathname.replace(/\/+$/, "");
   if (/\/api\/ai\/options$/.test(reqPath) && (req.method === "GET" || req.method === "HEAD")) {
     const plan = aiPlan(env, "");
-    const engines = plan.order.map((id) => ({
-      id,
-      label: (AI_DEFAULTS[id] && AI_DEFAULTS[id].label) || id,
-      model: plan.have[id] ? plan.have[id].model : ""
-    }));
+    const engines = aiEngines(plan);
     return json({
       ok: true,
       engines,
@@ -2211,11 +2402,13 @@ async function handleAI(env, req, body, uid, store) {
     SYS += "\n\n— فایل‌های پیوست کاربر (محتوای واقعی؛ این‌ها را کامل بخوان، خلاصه یا تحلیل کن و پاسخ را بر پایهٔ همین‌ها بده) —\n" +
       FILES.map((f) => "«" + f.name + "»:\n" + f.text).join("\n\n");
   }
+  let VT_DEBUG = "";
   if (IMGS.length) {
     let vt = "";
     try {
       vt = await aiVision(env, IMGS, (lastUserMsg ? lastUserMsg.content : "") + (FILES.length ? "\n\nمتن فایل پیوست:\n" + FILES.map((f) => f.text).join("\n").slice(0, 3000) : ""));
     } catch (e) { vt = ""; }
+    VT_DEBUG = String(vt || "");
     if (vt) {
       SYS += "\n\n— تحلیل تصویر پیوست (نتیجهٔ مدل بینایی روی همین تصویرها؛ آن را مبنای پاسخ قرار بده، متن‌های خوانده‌شده را بازنویسی کن و چیزی که در تصویر نیست نساز) —\n" + vt;
     } else {
@@ -2280,7 +2473,7 @@ async function handleAI(env, req, body, uid, store) {
   }
   const wantStream = !!body.stream;
   /* دما و سقف توکن از پنل گزینه‌های دستیار می‌آید (سقف‌داری و امن) */
-  const GEN = { temperature: opt.temperature, maxTokens: opt.maxTokens };
+  const GEN = { temperature: opt.temperature, maxTokens: opt.maxTokens, thinking: !!(body.thinking || opt.depth === "deep") };
 
   /* نکته: پیش‌تر این‌جا برای پرسش‌های کوتاه به یک «مدل سبک» سوییچ می‌شد،
      ولی نام آن مدل روی Workers AI معتبر نبود و همهٔ پاسخ‌ها ۵۰۲ می‌شد.
@@ -2362,7 +2555,7 @@ async function handleAI(env, req, body, uid, store) {
         });
       }
       return json(
-        Object.assign({ provider: id, model: use.model, sources: SRC, aiQuota: { limit: aiLimit, used: q.used + 1, left: Math.max(0, q.left - 1) } }, aiBody(deCyrillic(String(out.text || "")))),
+        Object.assign({ provider: id, model: use.model, sources: SRC, aiQuota: { limit: aiLimit, used: q.used + 1, left: Math.max(0, q.left - 1) } }, aiBody(deCyrillic(String(out.text || ""))), (isOwner && body.debug) ? { visionDebug: VT_DEBUG.slice(0, 2000), sysLen: SYS.length } : {}),
         200,
         { "X-AI-Provider": id, "X-AI-Model": use.model, "X-AI-Quota-Left": String(Math.max(0, q.left - 1)), "X-AI-Sources": String(SRC.length) }
       );
@@ -2970,6 +3163,9 @@ async function apiInner(req, env, url) {
 
   /* تختهٔ اشتراکی کلاس مجازی */
   if (seg[0] === "board") return handleBoard(env, ctx, req, url, uid, method, body);
+
+  /* فایل‌های PDF آزمون‌های مدرسه (برگهٔ آزمون و پاسخ‌نامه‌ها) */
+  if (seg[0] === "schoolfile") return handleSchoolFile(env, ctx, req, url, uid, method, body);
 
   // آمار مصرف دستیار روی سرور (فقط مدیر/مالک)
   /* ── مالکان همکار: افزودن / حذف / فهرست ────────────────────────────────────

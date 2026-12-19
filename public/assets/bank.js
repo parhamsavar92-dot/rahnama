@@ -83,7 +83,9 @@
         var g = btn.getAttribute("data-g");
         if (!GRADES[g] || g === ST.grade) return;
         ST.grade = g; ST.book = "all"; ST.chapter = "all";
+        ST.chaps = null;
         if (chapRow) chapRow.hidden = true;
+        if (chapChips) chapChips.innerHTML = "";
         markGrade(); load();
       });
     });
@@ -93,6 +95,7 @@
       btn.addEventListener("click", function () {
         ST.view = btn.getAttribute("data-view") || "all";
         ST.chapter = "all";
+        if (chapChips) Array.prototype.slice.call(chapChips.children).forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-key") === "all" ? "true" : "false"); });
         markView(); render();
       });
     });
@@ -193,6 +196,31 @@
   }
 
   /* ---------- فصل‌های کتاب انتخاب‌شده ---------- */
+  /* یافتن مرور اختصاصی یک درس در notes-gX (لیست تخت کتاب) با تطبیق عنوان یا شمارهٔ درس */
+  function findNote(nb, l) {
+    if (!nb || !nb.lessons || !nb.lessons.length || !l) return null;
+    var t = norm(l.t || "").replace(/\s+/g, "");
+    var b = norm(l.b || "").replace(/\s+/g, "");
+    var i, nt;
+    if (t) {
+      for (i = 0; i < nb.lessons.length; i++) {
+        nt = norm(nb.lessons[i].t || "").replace(/\s+/g, "");
+        if (!nt) continue;
+        if (nt === t) return nb.lessons[i];
+      }
+      for (i = 0; i < nb.lessons.length; i++) {
+        nt = norm(nb.lessons[i].t || "").replace(/\s+/g, "");
+        if (nt && t.length > 6 && (nt.indexOf(t) === 0 || t.indexOf(nt) === 0)) return nb.lessons[i];
+      }
+    }
+    if (b) {
+      for (i = 0; i < nb.lessons.length; i++) {
+        if (norm(nb.lessons[i].n || "").replace(/\s+/g, "") === b) return nb.lessons[i];
+      }
+    }
+    return null;
+  }
+
   function paintChapters() {
     if (!chapRow || !chapChips) return;
     var M = CACHE[ST.grade];
@@ -205,14 +233,7 @@
       lb.chapters.forEach(function (c, i) {
         var key = "c" + (i + 1);
         var lessons = c.lessons.map(function (l, k) {
-          var nl = null;
-          if (nb && nb.lessons && nb.lessons[k]) {
-            /* تطبیق با احتیاط: فقط اگر عنوان یکی بود */
-            var a = (nb.lessons[k].t || "").replace(/\s+/g, "");
-            var b2 = (l.t || "").replace(/\s+/g, "");
-            if (a === b2 || a.indexOf(b2.slice(0, 12)) === 0) nl = nb.lessons[k];
-          }
-          return { b: l.b, t: l.t, note: nl };
+          return { b: l.b, t: l.t, note: findNote(nb, l) };
         });
         chaps.push({ key: key, s: c.s, lessons: lessons });
       });
@@ -226,12 +247,20 @@
     chapChips.appendChild(all);
     chaps.forEach(function (c, i) {
       var n = chaps.length > 9 ? fa(i + 1) + ". " : "";
-      var btn = el("button", "bk-chip", esc(n + c.s));
+      /* برچسب کوتاه: اگر فصل یک درس دارد، نام همان درس؛ وگرنه عنوان فصل.
+         متن کامل فصل در title می‌ماند تا با نگه‌داشتن انگشت دیده شود. */
+      var full = String(c.s || "").trim();
+      var one = c.lessons && c.lessons.length === 1 ? String(c.lessons[0].t || "").trim() : "";
+      var label = one || full;
+      if (label.length > 46) label = label.slice(0, 44).replace(/[\s،,؛;.-]+$/, "") + "…";
+      var btn = el("button", "bk-chip", esc(n + label));
       btn.type = "button"; btn.setAttribute("data-key", c.key);
+      btn.setAttribute("title", full);
       btn.setAttribute("aria-pressed", "false");
       btn.addEventListener("click", function () { setChap(c.key); });
       chapChips.appendChild(btn);
     });
+    chapRow.setAttribute("data-count", String(chaps.length));
     chapRow.hidden = !chaps.length;
   }
   function setChap(key) {
@@ -239,6 +268,10 @@
     Array.prototype.slice.call(chapChips.children).forEach(function (x) {
       x.setAttribute("aria-pressed", x.getAttribute("data-key") === key ? "true" : "false");
     });
+    /* مرور درس‌به‌درس تنها نمایی است که محتوای فصل‌به‌فصل دارد؛ اگر کاربر در
+       نمای دیگری باشد، با انتخاب فصل خودکار به همان نما می‌رویم تا کلیک بی‌اثر نماند. */
+    if (key !== "all" && ST.view !== "lesson") { ST.view = "lesson"; markView(); }
+    if (key === "all" && ST.view === "lesson") { ST.view = "all"; markView(); }
     render();
     /* فصل انتخابی را جلوی چشم بیاور */
     if (key !== "all") {
@@ -279,8 +312,7 @@
           return {
             key: "c" + (i + 1), s: c.s,
             lessons: c.lessons.map(function (l, k) {
-              var nl = nb && nb.lessons && nb.lessons[k] ? nb.lessons[k] : null;
-              return { b: l.b, t: l.t, note: nl };
+              return { b: l.b, t: l.t, note: findNote(nb, l) };
             })
           };
         });
